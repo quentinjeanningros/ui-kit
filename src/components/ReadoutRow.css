@@ -1,0 +1,10 @@
+/* Nothing to press on a readout: it keeps the resting look. */
+.uk-readout,
+.uk-readout:hover,
+.uk-readout:active {
+  background: var(--color-field);
+}
+
+.uk-readout--action {
+  padding-right: 0;
+}

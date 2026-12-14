@@ -1,0 +1,99 @@
+.uk-segmented {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--radius-sm);
+  background: var(--color-field);
+}
+
+/* With a label: a regular row, segments packed on the right. */
+.uk-segmented-row {
+  padding-right: 2px;
+}
+
+.uk-segmented-row,
+.uk-segmented-row:hover,
+.uk-segmented-row:active {
+  background: var(--color-field);
+}
+
+.uk-segmented-row > .uk-row__label {
+  flex: none;
+}
+
+.uk-segmented-row .uk-segmented {
+  margin-left: auto;
+  padding: 0;
+  background: transparent;
+}
+
+.uk-segmented__option {
+  position: relative;
+  display: grid;
+  flex: 1;
+  place-items: center;
+  height: calc(var(--row-height) - 4px);
+  padding: 0 var(--space-2);
+  border-radius: calc(var(--radius-sm) - 2px);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+.uk-segmented-row .uk-segmented__option {
+  flex: none;
+  min-width: 36px;
+  padding: 0 6px;
+}
+
+.uk-segmented__option:hover {
+  background: var(--color-field-hover);
+  color: var(--color-text);
+}
+
+.uk-segmented__option:active {
+  background: var(--color-field-fill);
+  color: var(--color-text);
+}
+
+.uk-segmented__option[data-checked] {
+  background: var(--color-field-active);
+  color: var(--color-text);
+}
+
+.uk-segmented__option:has(:focus-visible) {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+.uk-segmented__option[data-disabled] {
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}
+
+.uk-segmented:not([aria-disabled]) .uk-segmented__option[data-disabled] {
+  opacity: var(--opacity-disabled);
+}
+
+.uk-segmented__option[data-disabled][data-checked] {
+  background: var(--color-field-active);
+}
+
+/* Native radio kept for keyboard and screen readers, hidden visually. */
+.uk-segmented__native {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+:not(.uk-segmented-row) > .uk-segmented[aria-disabled] {
+  opacity: var(--opacity-disabled);
+}

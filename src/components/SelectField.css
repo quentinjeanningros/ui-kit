@@ -1,0 +1,31 @@
+.uk-select {
+  padding-right: var(--space-2);
+  cursor: pointer;
+}
+
+.uk-select__native {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  padding: 0 var(--space-1) 0 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  text-align: right;
+  text-align-last: right;
+  appearance: none;
+  cursor: pointer;
+}
+
+.uk-select__native option {
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+}
+
+.uk-select__chevron {
+  position: relative;
+  flex: none;
+  color: var(--color-text-subtle);
+}
