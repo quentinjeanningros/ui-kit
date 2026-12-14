@@ -1,0 +1,11 @@
+.uk-panel {
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-panel);
+  backdrop-filter: blur(16px);
+}
+
+.uk-panel--raised {
+  background: var(--color-surface-raised);
+}

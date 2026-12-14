@@ -1,0 +1,49 @@
+.uk-section__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 28px;
+  padding: 0 var(--space-1);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-subtle);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  transition: color var(--duration-fast) var(--ease-out);
+}
+
+.uk-section__header:hover,
+.uk-section__header:active {
+  color: var(--color-text-muted);
+}
+
+.uk-section__header:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: -2px;
+}
+
+.uk-section__chevron {
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.uk-section__header[aria-expanded="false"] .uk-section__chevron {
+  transform: rotate(-90deg);
+}
+
+.uk-section__content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-bottom: var(--space-3);
+}
+
+/* Two compact fields per line (X / Y, W / H…). */
+.uk-field-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-1);
+}
