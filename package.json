@@ -3,7 +3,9 @@
   "version": "0.1.0",
   "description": "Shared React interface kit, from Decalab's design system.",
   "type": "module",
-  "files": ["dist"],
+  "files": [
+    "dist"
+  ],
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
@@ -14,7 +16,9 @@
     "./styles.css": "./dist/styles.css",
     "./package.json": "./package.json"
   },
-  "sideEffects": ["**/*.css"],
+  "sideEffects": [
+    "**/*.css"
+  ],
   "scripts": {
     "dev": "vite --config showcase/vite.config.ts",
     "build": "bun scripts/build.ts",
@@ -22,7 +26,12 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "lint": "biome check .",
     "format": "biome check --write .",
-    "test": "vitest run"
+    "test": "vitest run",
+    "check": "bun run typecheck && bun run lint && bun run test && bun run check:dist"
+  },
+  "dependencies": {
+    "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/geist-mono": "^5.3.1"
   },
   "peerDependencies": {
     "lucide-react": "^1.91.0",
@@ -31,8 +40,6 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.11",
-    "@fontsource-variable/geist": "^5.3.1",
-    "@fontsource-variable/geist-mono": "^5.3.1",
     "@testing-library/react": "^16.3.3",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",

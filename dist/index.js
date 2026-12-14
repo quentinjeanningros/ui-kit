@@ -1,0 +1,966 @@
+import { jsx, jsxs } from "react/jsx-runtime";
+import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { ChevronDown, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen } from "lucide-react";
+// src/lib/cx.ts
+/** Join class names, skipping falsy values. */
+function cx(...classes) {
+	return classes.filter(Boolean).join(" ");
+}
+// src/components/Button.tsx
+function Button({ variant = "secondary", block = false, icon, className, children, type = "button", ...rest }) {
+	return /* @__PURE__ */ jsxs("button", {
+		type,
+		className: cx("uk-button", `uk-button--${variant}`, block && "uk-button--block", className),
+		...rest,
+		children: [icon, children]
+	});
+}
+/** Square button with only an icon. Pass `aria-pressed` for a toggle. */
+function IconButton({ label, icon, variant = "ghost", className, type = "button", ...rest }) {
+	return /* @__PURE__ */ jsx("button", {
+		type,
+		"aria-label": label,
+		title: label,
+		className: cx("uk-button", `uk-button--${variant}`, "uk-button--icon", className),
+		...rest,
+		children: icon
+	});
+}
+// src/hooks/useDismiss.ts
+/** Close a popover-like element on outside pointer press or Escape, while `active`. */
+function useDismiss(ref, onDismiss, active) {
+	useEffect(() => {
+		if (!active) return;
+		const onPointerDown = (event) => {
+			if (event.target instanceof Node && !ref.current?.contains(event.target)) onDismiss();
+		};
+		const onKeyDown = (event) => {
+			if (event.key === "Escape") onDismiss();
+		};
+		document.addEventListener("pointerdown", onPointerDown);
+		document.addEventListener("keydown", onKeyDown);
+		return () => {
+			document.removeEventListener("pointerdown", onPointerDown);
+			document.removeEventListener("keydown", onKeyDown);
+		};
+	}, [
+		ref,
+		onDismiss,
+		active
+	]);
+}
+// src/lib/color.ts
+/** Accepts "#abc", "abc", "#aabbcc" or "aabbcc"; returns "#aabbcc" or null. */
+function normalizeHex(input) {
+	const raw = input.trim().replace(/^#/, "").toLowerCase();
+	if (/^[0-9a-f]{3}$/.test(raw)) return `#${[...raw].map((digit) => digit + digit).join("")}`;
+	return /^[0-9a-f]{6}$/.test(raw) ? `#${raw}` : null;
+}
+function hexToHsv(hex) {
+	const value = Number.parseInt((normalizeHex(hex) ?? "#000000").slice(1), 16);
+	const r = (value >> 16 & 255) / 255;
+	const g = (value >> 8 & 255) / 255;
+	const b = (value & 255) / 255;
+	const max = Math.max(r, g, b);
+	const delta = max - Math.min(r, g, b);
+	let h = 0;
+	if (delta > 0) {
+		if (max === r) h = (g - b) / delta % 6;
+		else if (max === g) h = (b - r) / delta + 2;
+		else h = (r - g) / delta + 4;
+		h = (h * 60 + 360) % 360;
+	}
+	return {
+		h,
+		s: max === 0 ? 0 : delta / max,
+		v: max
+	};
+}
+function hsvToHex({ h, s, v }) {
+	const channel = (n) => {
+		const k = (n + h / 60) % 6;
+		const value = v - v * s * Math.max(0, Math.min(k, 4 - k, 1));
+		return Math.round(value * 255).toString(16).padStart(2, "0");
+	};
+	return `#${channel(5)}${channel(3)}${channel(1)}`;
+}
+// src/lib/math.ts
+function clamp(value, min, max) {
+	return Math.min(max, Math.max(min, value));
+}
+/** Number of decimals in a step, e.g. 0.01 → 2, 5 → 0. */
+function decimalsOf(step) {
+	const [, fraction = ""] = String(step).split(".");
+	return fraction.length;
+}
+/** Snap `value` to the grid `origin + k * step`, without float noise. */
+function roundToStep(value, step, origin = 0) {
+	const snapped = origin + Math.round((value - origin) / step) * step;
+	return Number(snapped.toFixed(decimalsOf(step)));
+}
+// src/components/ColorPicker.tsx
+/** Neutral basics and a spread of hues. Apps pass their own palette through `swatches`. */
+var DEFAULT_SWATCHES = [
+	"#000000",
+	"#404040",
+	"#9a9a9a",
+	"#ffffff",
+	"#e5322d",
+	"#ff8a00",
+	"#ffcc00",
+	"#2fbf71",
+	"#2f6fe4",
+	"#7b3fe4"
+];
+/** Saturation/brightness area, hue bar, hex input and swatches. No alpha. */
+function ColorPicker({ value, onChange, swatches = DEFAULT_SWATCHES, id }) {
+	const [hsv, setHsv] = useState(() => hexToHsv(value));
+	const [seenValue, setSeenValue] = useState(value);
+	if (value !== seenValue) {
+		setSeenValue(value);
+		if (value.toLowerCase() !== hsvToHex(hsv)) setHsv(hexToHsv(value));
+	}
+	const update = (next) => {
+		setHsv(next);
+		const hex = hsvToHex(next);
+		if (hex !== value.toLowerCase()) onChange(hex);
+	};
+	const fromArea = (event) => {
+		const box = event.currentTarget.getBoundingClientRect();
+		update({
+			...hsv,
+			s: clamp((event.clientX - box.left) / box.width, 0, 1),
+			v: 1 - clamp((event.clientY - box.top) / box.height, 0, 1)
+		});
+	};
+	const fromHue = (event) => {
+		const box = event.currentTarget.getBoundingClientRect();
+		update({
+			...hsv,
+			h: clamp((event.clientX - box.left) / box.width, 0, 1) * 360
+		});
+	};
+	const onAreaKey = (event) => {
+		const step = event.shiftKey ? .1 : .01;
+		const move = {
+			ArrowLeft: { s: clamp(hsv.s - step, 0, 1) },
+			ArrowRight: { s: clamp(hsv.s + step, 0, 1) },
+			ArrowDown: { v: clamp(hsv.v - step, 0, 1) },
+			ArrowUp: { v: clamp(hsv.v + step, 0, 1) }
+		}[event.key];
+		if (!move) return;
+		event.preventDefault();
+		update({
+			...hsv,
+			...move
+		});
+	};
+	const onHueKey = (event) => {
+		const step = event.shiftKey ? 10 : 1;
+		const delta = {
+			ArrowLeft: -step,
+			ArrowDown: -step,
+			ArrowRight: step,
+			ArrowUp: step
+		}[event.key];
+		if (delta === void 0) return;
+		event.preventDefault();
+		update({
+			...hsv,
+			h: (hsv.h + delta + 360) % 360
+		});
+	};
+	const capture = (event) => event.currentTarget.setPointerCapture?.(event.pointerId);
+	const captured = (event) => event.currentTarget.hasPointerCapture?.(event.pointerId) ?? false;
+	const current = hsvToHex(hsv);
+	const pureHue = hsvToHex({
+		h: hsv.h,
+		s: 1,
+		v: 1
+	});
+	return /* @__PURE__ */ jsxs("div", {
+		id,
+		className: "uk-picker",
+		children: [
+			/* @__PURE__ */ jsx("div", {
+				className: "uk-picker__area",
+				style: { backgroundColor: pureHue },
+				role: "slider",
+				tabIndex: 0,
+				"aria-label": "Saturation and brightness",
+				"aria-valuemin": 0,
+				"aria-valuemax": 100,
+				"aria-valuenow": Math.round(hsv.s * 100),
+				"aria-valuetext": `saturation ${Math.round(hsv.s * 100)}%, brightness ${Math.round(hsv.v * 100)}%`,
+				onPointerDown: (event) => {
+					capture(event);
+					fromArea(event);
+				},
+				onPointerMove: (event) => {
+					if (captured(event)) fromArea(event);
+				},
+				onKeyDown: onAreaKey,
+				children: /* @__PURE__ */ jsx("span", {
+					className: "uk-picker__thumb",
+					style: {
+						left: `${hsv.s * 100}%`,
+						top: `${(1 - hsv.v) * 100}%`,
+						background: current
+					}
+				})
+			}),
+			/* @__PURE__ */ jsx("div", {
+				className: "uk-picker__hue",
+				role: "slider",
+				tabIndex: 0,
+				"aria-label": "Hue",
+				"aria-valuemin": 0,
+				"aria-valuemax": 360,
+				"aria-valuenow": Math.round(hsv.h),
+				onPointerDown: (event) => {
+					capture(event);
+					fromHue(event);
+				},
+				onPointerMove: (event) => {
+					if (captured(event)) fromHue(event);
+				},
+				onKeyDown: onHueKey,
+				children: /* @__PURE__ */ jsx("span", {
+					className: "uk-picker__thumb",
+					style: {
+						left: `${hsv.h / 360 * 100}%`,
+						background: pureHue
+					}
+				})
+			}),
+			/* @__PURE__ */ jsx(HexInput, {
+				value: current,
+				onCommit: (hex) => update(hexToHsv(hex))
+			}, current),
+			swatches.length > 0 && /* @__PURE__ */ jsx("div", {
+				className: "uk-picker__swatches",
+				children: swatches.map((swatch) => /* @__PURE__ */ jsx("button", {
+					type: "button",
+					className: "uk-picker__swatch",
+					style: { background: swatch },
+					"aria-label": swatch.toUpperCase(),
+					title: swatch.toUpperCase(),
+					"aria-pressed": swatch.toLowerCase() === current,
+					onClick: () => update(hexToHsv(swatch))
+				}, swatch))
+			})
+		]
+	});
+}
+/** Hex text field: commits on Enter or blur, reverts if the text is not a color. */
+function HexInput({ value, onCommit }) {
+	const [draft, setDraft] = useState(value.slice(1));
+	const commit = () => {
+		const hex = normalizeHex(draft);
+		if (hex) onCommit(hex);
+		else setDraft(value.slice(1));
+	};
+	return /* @__PURE__ */ jsxs("label", {
+		className: "uk-picker__hex",
+		children: [/* @__PURE__ */ jsx("span", {
+			className: "uk-picker__hex-label",
+			children: "#"
+		}), /* @__PURE__ */ jsx("input", {
+			className: "uk-picker__hex-input",
+			"aria-label": "Hex color",
+			value: draft,
+			maxLength: 7,
+			spellCheck: false,
+			onChange: (event) => setDraft(event.currentTarget.value),
+			onBlur: commit,
+			onKeyDown: (event) => {
+				if (event.key === "Enter") commit();
+			}
+		})]
+	});
+}
+// src/components/ColorField.tsx
+/** Color row; clicking it unfolds the color picker right below. */
+function ColorField({ label, value, swatches, disabled = false, onChange }) {
+	const [open, setOpen] = useState(false);
+	const wrapperRef = useRef(null);
+	const pickerId = useId();
+	useDismiss(wrapperRef, useCallback(() => setOpen(false), []), open);
+	return /* @__PURE__ */ jsxs("div", {
+		ref: wrapperRef,
+		className: "uk-color",
+		children: [/* @__PURE__ */ jsxs("button", {
+			type: "button",
+			className: "uk-row uk-color__row",
+			"aria-expanded": open,
+			"aria-controls": open ? pickerId : void 0,
+			disabled,
+			"aria-disabled": disabled || void 0,
+			onClick: () => setOpen((current) => !current),
+			children: [
+				/* @__PURE__ */ jsx("span", {
+					className: "uk-row__label",
+					children: label
+				}),
+				/* @__PURE__ */ jsx("span", {
+					className: "uk-row__value",
+					children: value.toUpperCase()
+				}),
+				/* @__PURE__ */ jsx("span", {
+					className: "uk-color__swatch",
+					style: { background: value }
+				})
+			]
+		}), open && !disabled && /* @__PURE__ */ jsx(ColorPicker, {
+			id: pickerId,
+			value,
+			swatches,
+			onChange
+		})]
+	});
+}
+// src/components/DebugDock.tsx
+/**
+* Debug panel docked to a side of the window. The page shrinks beside it
+* (never under it); collapsed, it leaves a thin rail with the expand button.
+* Render one per side.
+*/
+function DebugDock({ title = "Debug", side = "right", defaultCollapsed = false, collapsed: controlled, onCollapsedChange, className, children }) {
+	const [uncontrolled, setUncontrolled] = useState(defaultCollapsed);
+	const collapsed = controlled ?? uncontrolled;
+	const bodyId = useId();
+	useLayoutEffect(() => {
+		const root = document.documentElement;
+		const attribute = `data-dock-${side}`;
+		root.setAttribute(attribute, collapsed ? "collapsed" : "open");
+		return () => root.removeAttribute(attribute);
+	}, [side, collapsed]);
+	const toggle = () => {
+		setUncontrolled(!collapsed);
+		onCollapsedChange?.(!collapsed);
+	};
+	const Icon = collapsed ? side === "right" ? PanelRightOpen : PanelLeftOpen : side === "right" ? PanelRightClose : PanelLeftClose;
+	return /* @__PURE__ */ jsxs("aside", {
+		className: cx("uk-dock", `uk-dock--${side}`, className),
+		"aria-label": title,
+		"data-collapsed": collapsed || void 0,
+		children: [
+			/* @__PURE__ */ jsxs("div", {
+				className: "uk-dock__header",
+				children: [/* @__PURE__ */ jsx("h2", {
+					className: "uk-dock__title",
+					children: title
+				}), /* @__PURE__ */ jsx(IconButton, {
+					label: collapsed ? `Expand ${title}` : `Collapse ${title}`,
+					icon: /* @__PURE__ */ jsx(Icon, { size: 16 }),
+					"aria-expanded": !collapsed,
+					"aria-controls": bodyId,
+					onClick: toggle
+				})]
+			}),
+			collapsed && /* @__PURE__ */ jsx("span", {
+				className: "uk-dock__rail-title",
+				"aria-hidden": true,
+				children: title
+			}),
+			/* @__PURE__ */ jsx("div", {
+				id: bodyId,
+				className: "uk-dock__body",
+				hidden: collapsed,
+				children
+			})
+		]
+	});
+}
+// src/components/FieldHint.tsx
+/** Small muted mono line under a row, e.g. "2048 × 2048 px". */
+function FieldHint({ children }) {
+	return /* @__PURE__ */ jsx("p", {
+		className: "uk-hint",
+		children
+	});
+}
+// src/components/Panel.tsx
+/** Floating surface. Position it from the parent. */
+function Panel({ raised = false, className, ...rest }) {
+	return /* @__PURE__ */ jsx("div", {
+		className: cx("uk-panel", raised && "uk-panel--raised", className),
+		...rest
+	});
+}
+// src/components/Popover.tsx
+var PopoverContext = createContext(null);
+/** Closes the popover the component is in (no-op outside one). */
+function usePopoverClose() {
+	return useContext(PopoverContext) ?? noop;
+}
+function noop() {}
+var FOCUSABLE = "[role=\"menuitem\"]:not(:disabled), button:not(:disabled), input, select, textarea, [tabindex=\"0\"]";
+/**
+* A button that opens a floating panel next to it. Closes on outside press,
+* Escape, or a MenuItem pick; focus moves into the panel on open and back to
+* the trigger on close.
+*/
+function Popover({ trigger, title, kind = "dialog", placement = "bottom-start", width, className, children }) {
+	const [open, setOpen] = useState(false);
+	const anchorRef = useRef(null);
+	const triggerRef = useRef(null);
+	const panelRef = useRef(null);
+	const panelId = useId();
+	const close = useCallback(() => {
+		if (panelRef.current?.contains(document.activeElement)) triggerRef.current?.focus();
+		setOpen(false);
+	}, []);
+	useDismiss(anchorRef, close, open);
+	useEffect(() => {
+		if (open) panelRef.current?.querySelector(FOCUSABLE)?.focus();
+	}, [open]);
+	return /* @__PURE__ */ jsxs("div", {
+		ref: anchorRef,
+		className: cx("uk-popover", className),
+		children: [trigger({
+			ref: triggerRef,
+			"aria-expanded": open,
+			"aria-haspopup": kind,
+			"aria-controls": open ? panelId : void 0,
+			onClick: () => setOpen((current) => !current)
+		}), open && /* @__PURE__ */ jsxs(Panel, {
+			ref: panelRef,
+			raised: true,
+			id: panelId,
+			className: "uk-popover__panel",
+			"data-placement": placement,
+			role: kind === "dialog" ? "dialog" : void 0,
+			"aria-label": kind === "dialog" ? title : void 0,
+			style: width ? { "--uk-popover-width": `${width}px` } : void 0,
+			children: [title && /* @__PURE__ */ jsx("p", {
+				className: "uk-popover__title",
+				children: title
+			}), /* @__PURE__ */ jsx(PopoverContext, {
+				value: close,
+				children
+			})]
+		})]
+	});
+}
+// src/components/Menu.tsx
+var ITEM = "[role=\"menuitem\"]:not(:disabled)";
+/** Moves focus between a menu's items: Up / Down wrap around, Home / End jump. */
+function onMenuKey(event) {
+	const items = [...event.currentTarget.querySelectorAll(ITEM)];
+	if (items.length === 0) return;
+	const index = items.indexOf(document.activeElement);
+	const last = items.length - 1;
+	const target = {
+		ArrowDown: index < 0 || index === last ? 0 : index + 1,
+		ArrowUp: index <= 0 ? last : index - 1,
+		Home: 0,
+		End: last
+	}[event.key];
+	if (target === void 0) return;
+	event.preventDefault();
+	items[target]?.focus();
+}
+/** Vertical list of actions, usually inside a Popover with `kind="menu"`. */
+function Menu({ label, children }) {
+	return /* @__PURE__ */ jsx("div", {
+		className: "uk-menu",
+		role: "menu",
+		"aria-label": label,
+		onKeyDown: onMenuKey,
+		children
+	});
+}
+function MenuItem({ icon, hint, disabled, current, keepOpen = false, onSelect, children }) {
+	const close = usePopoverClose();
+	return /* @__PURE__ */ jsxs(Button, {
+		variant: "ghost",
+		role: "menuitem",
+		className: "uk-menu__item",
+		icon,
+		disabled,
+		"aria-current": current || void 0,
+		onClick: () => {
+			onSelect();
+			if (!keepOpen) close();
+		},
+		children: [children, hint && /* @__PURE__ */ jsx("span", {
+			className: "uk-menu__hint",
+			children: hint
+		})]
+	});
+}
+/** Small uppercase heading between groups of items. */
+function MenuLabel({ children }) {
+	return /* @__PURE__ */ jsx("div", {
+		className: "uk-menu__label",
+		role: "presentation",
+		children
+	});
+}
+function MenuSeparator() {
+	return /* @__PURE__ */ jsx("hr", { className: "uk-menu__separator" });
+}
+/** Value after a scrub of `dx` pixels, unrounded so slow drags accumulate. */
+function scrubValue(raw, dx, span, min, max, fine) {
+	const speed = fine ? .1 : 1;
+	return clamp(raw + dx / span * (max - min) * speed, min, max);
+}
+/**
+* Number editing shared by SliderField, NumberField and ScrubNumber: drag
+* horizontally to scrub, click (or Enter) to type, arrows to nudge, Page
+* Up/Down for big steps, Home/End for min/max, Escape to cancel typing.
+* Spread `targetProps` on the always-mounted focusable element; render an
+* input with `inputProps` while `editing`.
+*/
+function useNumberScrub({ value, min, max, step = 1, disabled = false, onChange, pixelsPerRange }) {
+	const [editing, setEditing] = useState(false);
+	const [scrubbing, setScrubbing] = useState(false);
+	const drag = useRef(null);
+	const targetRef = useRef(null);
+	const editDone = useRef(false);
+	const formatted = value.toFixed(decimalsOf(step));
+	const commit = (next) => {
+		const snapped = clamp(roundToStep(next, step, min), min, max);
+		if (snapped !== value) onChange(snapped);
+	};
+	const startEditing = () => {
+		editDone.current = false;
+		setEditing(true);
+	};
+	const finishEditing = (text) => {
+		if (editDone.current) return;
+		editDone.current = true;
+		if (text !== null) {
+			const parsed = Number.parseFloat(text.replace(",", "."));
+			if (Number.isFinite(parsed)) commit(parsed);
+		}
+		setEditing(false);
+		targetRef.current?.focus();
+	};
+	const endDrag = () => {
+		drag.current = null;
+		setScrubbing(false);
+	};
+	return {
+		editing,
+		scrubbing,
+		formatted,
+		targetProps: {
+			ref: targetRef,
+			onPointerDown: (event) => {
+				if (disabled || editing || event.button !== 0) return;
+				event.currentTarget.setPointerCapture?.(event.pointerId);
+				drag.current = {
+					pointerId: event.pointerId,
+					lastX: event.clientX,
+					travelled: 0,
+					raw: value
+				};
+			},
+			onPointerMove: (event) => {
+				const state = drag.current;
+				if (!state || state.pointerId !== event.pointerId) return;
+				const dx = event.clientX - state.lastX;
+				state.lastX = event.clientX;
+				state.travelled += Math.abs(dx);
+				if (state.travelled < 3) return;
+				if (!scrubbing) setScrubbing(true);
+				const span = pixelsPerRange ?? (event.currentTarget.offsetWidth || 1);
+				state.raw = scrubValue(state.raw, dx, span, min, max, event.shiftKey);
+				commit(state.raw);
+			},
+			onPointerUp: (event) => {
+				const state = drag.current;
+				if (!state || state.pointerId !== event.pointerId) return;
+				endDrag();
+				if (state.travelled < 3) startEditing();
+			},
+			onPointerCancel: endDrag,
+			onKeyDown: (event) => {
+				if (disabled || editing) return;
+				const big = step * 10;
+				const nudge = event.shiftKey ? big : step;
+				switch (event.key) {
+					case "ArrowRight":
+					case "ArrowUp":
+						commit(value + nudge);
+						break;
+					case "ArrowLeft":
+					case "ArrowDown":
+						commit(value - nudge);
+						break;
+					case "PageUp":
+						commit(value + big);
+						break;
+					case "PageDown":
+						commit(value - big);
+						break;
+					case "Home":
+						commit(min);
+						break;
+					case "End":
+						commit(max);
+						break;
+					case "Enter":
+						startEditing();
+						break;
+					default: return;
+				}
+				event.preventDefault();
+			}
+		},
+		inputProps: {
+			defaultValue: formatted,
+			inputMode: "decimal",
+			onFocus: (event) => event.currentTarget.select(),
+			onBlur: (event) => finishEditing(event.currentTarget.value),
+			onKeyDown: (event) => {
+				if (event.key === "Enter") finishEditing(event.currentTarget.value);
+				if (event.key === "Escape") finishEditing(null);
+				event.stopPropagation();
+			},
+			onPointerDown: (event) => event.stopPropagation()
+		}
+	};
+}
+// src/components/NumberField.tsx
+/**
+* Compact numeric row for values without a meaningful range to fill
+* (positions, sizes, angles). Drag sideways to scrub, click to type.
+*/
+function NumberField({ label, ariaLabel, value, min, max, step = 1, unit, perPixel = step, disabled = false, onChange }) {
+	const { editing, scrubbing, formatted, targetProps, inputProps } = useNumberScrub({
+		value,
+		min,
+		max,
+		step,
+		disabled,
+		onChange,
+		pixelsPerRange: (max - min) / perPixel
+	});
+	const name = ariaLabel ?? label;
+	return /* @__PURE__ */ jsxs("div", {
+		...targetProps,
+		className: "uk-row uk-number",
+		role: "slider",
+		tabIndex: disabled ? -1 : 0,
+		"aria-label": name,
+		"aria-valuemin": min,
+		"aria-valuemax": max,
+		"aria-valuenow": value,
+		"aria-valuetext": unit ? `${formatted} ${unit}` : formatted,
+		"aria-disabled": disabled || void 0,
+		"data-editing": editing || void 0,
+		"data-active": scrubbing || void 0,
+		title: name,
+		children: [/* @__PURE__ */ jsx("span", {
+			className: "uk-row__label",
+			children: label
+		}), editing ? /* @__PURE__ */ jsx("input", {
+			...inputProps,
+			className: "uk-row__input",
+			"aria-label": name,
+			autoFocus: true
+		}) : /* @__PURE__ */ jsxs("span", {
+			className: "uk-row__value",
+			children: [formatted, unit && /* @__PURE__ */ jsx("span", {
+				className: "uk-row__unit",
+				children: unit
+			})]
+		})]
+	});
+}
+// src/components/ReadoutRow.tsx
+/** Read-only row: label, mono value and an optional action on the right. */
+function ReadoutRow({ label, value, action }) {
+	return /* @__PURE__ */ jsxs("div", {
+		className: cx("uk-row", "uk-readout", action !== void 0 && "uk-readout--action"),
+		children: [
+			/* @__PURE__ */ jsx("span", {
+				className: "uk-row__label",
+				children: label
+			}),
+			/* @__PURE__ */ jsx("output", {
+				className: "uk-row__value",
+				children: value
+			}),
+			action
+		]
+	});
+}
+// src/components/ScrubNumber.tsx
+/** Inline number you drag sideways to change (or click to type). */
+function ScrubNumber({ label, value, min, max, step = 1, unit, disabled = false, onChange }) {
+	const { editing, scrubbing, formatted, targetProps, inputProps } = useNumberScrub({
+		value,
+		min,
+		max,
+		step,
+		disabled,
+		onChange,
+		pixelsPerRange: 200
+	});
+	return /* @__PURE__ */ jsxs("span", {
+		...targetProps,
+		className: "uk-scrub",
+		role: "slider",
+		tabIndex: disabled ? -1 : 0,
+		"aria-label": label,
+		"aria-valuemin": min,
+		"aria-valuemax": max,
+		"aria-valuenow": value,
+		"aria-valuetext": unit ? `${formatted}${unit}` : formatted,
+		"aria-disabled": disabled || void 0,
+		"data-editing": editing || void 0,
+		"data-active": scrubbing || void 0,
+		children: [editing ? /* @__PURE__ */ jsx("input", {
+			...inputProps,
+			className: "uk-scrub__input",
+			"aria-label": label,
+			autoFocus: true
+		}) : formatted, unit && /* @__PURE__ */ jsx("span", {
+			className: "uk-scrub__unit",
+			children: unit
+		})]
+	});
+}
+// src/components/Section.tsx
+/** Collapsible group of rows with a small uppercase title. */
+function Section({ title, defaultOpen = true, children }) {
+	const [open, setOpen] = useState(defaultOpen);
+	const contentId = useId();
+	return /* @__PURE__ */ jsxs("section", {
+		className: "uk-section",
+		"aria-label": title,
+		children: [/* @__PURE__ */ jsxs("button", {
+			type: "button",
+			className: "uk-section__header",
+			"aria-expanded": open,
+			"aria-controls": contentId,
+			onClick: () => setOpen((current) => !current),
+			children: [title, /* @__PURE__ */ jsx(ChevronDown, {
+				size: 12,
+				className: "uk-section__chevron",
+				"aria-hidden": true
+			})]
+		}), /* @__PURE__ */ jsx("div", {
+			id: contentId,
+			className: "uk-section__content",
+			hidden: !open,
+			children
+		})]
+	});
+}
+/** Lays fields out two per line, e.g. X / Y and W / H. */
+function FieldGrid({ className, ...rest }) {
+	return /* @__PURE__ */ jsx("div", {
+		className: cx("uk-field-grid", className),
+		...rest
+	});
+}
+// src/components/SegmentedControl.tsx
+/**
+* One-of-N choice. Built on native radio inputs, so arrow keys and
+* focus order come from the browser.
+*/
+function SegmentedControl({ label, ariaLabel, options, value, disabled = false, onChange }) {
+	const groupName = useId();
+	const labelId = useId();
+	const group = /* @__PURE__ */ jsx("div", {
+		className: "uk-segmented",
+		role: "radiogroup",
+		"aria-labelledby": label ? labelId : void 0,
+		"aria-label": label ? void 0 : ariaLabel,
+		"aria-disabled": disabled || void 0,
+		children: options.map((option) => {
+			const off = disabled || option.disabled;
+			return /* @__PURE__ */ jsxs("label", {
+				className: "uk-segmented__option",
+				"data-checked": option.value === value || void 0,
+				"data-disabled": off || void 0,
+				children: [/* @__PURE__ */ jsx("input", {
+					type: "radio",
+					className: "uk-segmented__native",
+					name: groupName,
+					checked: option.value === value,
+					disabled: off,
+					"aria-label": option.ariaLabel,
+					onChange: () => onChange(option.value)
+				}), option.label]
+			}, String(option.value));
+		})
+	});
+	if (!label) return group;
+	return /* @__PURE__ */ jsxs("div", {
+		className: "uk-row uk-segmented-row",
+		"aria-disabled": disabled || void 0,
+		children: [/* @__PURE__ */ jsx("span", {
+			id: labelId,
+			className: "uk-row__label",
+			children: label
+		}), group]
+	});
+}
+// src/components/SelectField.tsx
+/** Row with a native dropdown, for choices too long for a segmented control. */
+function SelectField({ label, value, options, disabled = false, onChange }) {
+	return /* @__PURE__ */ jsxs("label", {
+		className: "uk-row uk-select",
+		children: [
+			/* @__PURE__ */ jsx("span", {
+				className: "uk-row__label",
+				children: label
+			}),
+			/* @__PURE__ */ jsx("select", {
+				className: "uk-select__native",
+				value,
+				disabled,
+				onChange: (event) => {
+					const picked = options.find((option) => option.value === event.currentTarget.value);
+					if (picked) onChange(picked.value);
+				},
+				children: options.map((option) => /* @__PURE__ */ jsx("option", {
+					value: option.value,
+					children: option.label
+				}, option.value))
+			}),
+			/* @__PURE__ */ jsx(ChevronDown, {
+				size: 12,
+				className: "uk-select__chevron",
+				"aria-hidden": true
+			})
+		]
+	});
+}
+// src/components/SliderField.tsx
+/**
+* Fill-bar slider: the whole row is the track.
+* Drag horizontally to scrub (Shift = fine), click to type a value,
+* arrow keys to nudge (Shift = ×10), Page Up/Down for ×10, Home/End for min/max.
+*/
+function SliderField({ label, value, min, max, step = 1, unit, disabled = false, onChange }) {
+	const labelId = useId();
+	const { editing, scrubbing, formatted, targetProps, inputProps } = useNumberScrub({
+		value,
+		min,
+		max,
+		step,
+		disabled,
+		onChange
+	});
+	const ratio = max > min ? (clamp(value, min, max) - min) / (max - min) : 0;
+	return /* @__PURE__ */ jsxs("div", {
+		...targetProps,
+		className: "uk-row uk-slider",
+		style: { "--uk-ratio": ratio },
+		role: "slider",
+		tabIndex: disabled ? -1 : 0,
+		"aria-labelledby": labelId,
+		"aria-valuemin": min,
+		"aria-valuemax": max,
+		"aria-valuenow": value,
+		"aria-valuetext": unit ? `${formatted} ${unit}` : formatted,
+		"aria-disabled": disabled || void 0,
+		"data-editing": editing || void 0,
+		"data-active": scrubbing || void 0,
+		children: [
+			/* @__PURE__ */ jsx("span", { className: "uk-slider__fill" }),
+			/* @__PURE__ */ jsx("span", {
+				id: labelId,
+				className: "uk-row__label",
+				children: label
+			}),
+			editing ? /* @__PURE__ */ jsx("input", {
+				...inputProps,
+				className: "uk-row__input",
+				"aria-label": label,
+				autoFocus: true
+			}) : /* @__PURE__ */ jsxs("span", {
+				className: "uk-row__value",
+				children: [formatted, unit && /* @__PURE__ */ jsx("span", {
+					className: "uk-row__unit",
+					children: unit
+				})]
+			})
+		]
+	});
+}
+// src/components/TextAreaField.tsx
+/** Multi-line text with a small label above it. */
+function TextAreaField({ label, value, rows = 2, maxLength, placeholder, disabled = false, ref, onChange }) {
+	return /* @__PURE__ */ jsxs("label", {
+		className: "uk-textarea",
+		children: [/* @__PURE__ */ jsx("span", {
+			className: "uk-textarea__label",
+			children: label
+		}), /* @__PURE__ */ jsx("textarea", {
+			ref,
+			className: "uk-textarea__input",
+			value,
+			rows,
+			maxLength,
+			placeholder,
+			disabled,
+			spellCheck: false,
+			onChange: (event) => onChange(event.currentTarget.value)
+		})]
+	});
+}
+// src/components/TextField.tsx
+/** Single-line text row: label on the left, the text typed on the right. */
+function TextField({ label, value, placeholder, maxLength, disabled = false, onChange }) {
+	return /* @__PURE__ */ jsxs("label", {
+		className: "uk-row uk-text",
+		children: [/* @__PURE__ */ jsx("span", {
+			className: "uk-row__label",
+			children: label
+		}), /* @__PURE__ */ jsx("input", {
+			className: "uk-row__input",
+			value,
+			placeholder,
+			maxLength,
+			disabled,
+			spellCheck: false,
+			onChange: (event) => onChange(event.currentTarget.value)
+		})]
+	});
+}
+// src/components/Toolbar.tsx
+/** Left / Right / Home / End move focus between the bar's own buttons, skipping open popovers. */
+function onToolbarKey(event) {
+	if (event.target.closest(".uk-popover__panel")) return;
+	const buttons = [...event.currentTarget.querySelectorAll("button:not(:disabled)")].filter((button) => !button.closest(".uk-popover__panel"));
+	const index = buttons.indexOf(document.activeElement);
+	const last = buttons.length - 1;
+	const target = {
+		ArrowRight: index === last ? 0 : index + 1,
+		ArrowLeft: index <= 0 ? last : index - 1,
+		Home: 0,
+		End: last
+	}[event.key];
+	if (target === void 0 || last < 0) return;
+	event.preventDefault();
+	buttons[target]?.focus();
+}
+/**
+* Horizontal bar of IconButtons (tools, toggles with `aria-pressed`) and
+* Popovers with `placement="top"` for a bar at the bottom. Position it from the parent.
+*/
+function Toolbar({ label, className, children }) {
+	return /* @__PURE__ */ jsx(Panel, {
+		className: cx("uk-toolbar", className),
+		role: "toolbar",
+		"aria-label": label,
+		"aria-orientation": "horizontal",
+		onKeyDown: onToolbarKey,
+		children
+	});
+}
+function ToolbarDivider() {
+	return /* @__PURE__ */ jsx("hr", {
+		className: "uk-toolbar__divider",
+		"aria-orientation": "vertical"
+	});
+}
+export { Button, ColorField, ColorPicker, DEFAULT_SWATCHES, DebugDock, FieldGrid, FieldHint, IconButton, Menu, MenuItem, MenuLabel, MenuSeparator, NumberField, Panel, Popover, ReadoutRow, ScrubNumber, Section, SegmentedControl, SelectField, SliderField, TextAreaField, TextField, Toolbar, ToolbarDivider, hexToHsv, hsvToHex, normalizeHex, useDismiss, useNumberScrub, usePopoverClose };

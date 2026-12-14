@@ -1,5 +1,3 @@
-import "./styles.css";
-
 export { Button, type ButtonProps, IconButton, type IconButtonProps } from "./components/Button";
 export { ColorField, type ColorFieldProps } from "./components/ColorField";
 export { ColorPicker, type ColorPickerProps, DEFAULT_SWATCHES } from "./components/ColorPicker";

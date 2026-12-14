@@ -7,9 +7,8 @@ const external = ["react", "react-dom", "react/jsx-runtime", "lucide-react"];
 export default defineConfig({
   plugins: [react()],
   build: {
-    lib: { entry: "src/index.ts", formats: ["es"], fileName: "index", cssFileName: "styles" },
+    lib: { entry: "src/index.ts", formats: ["es"], fileName: "index" },
     rollupOptions: { external },
-    assetsInlineLimit: 0,
     minify: false,
     sourcemap: false,
     emptyOutDir: true,

@@ -4,10 +4,12 @@
   "workspaces": {
     "": {
       "name": "@quentinjeanningros/ui-kit",
-      "devDependencies": {
-        "@biomejs/biome": "^2.6.11",
+      "dependencies": {
         "@fontsource-variable/geist": "^5.3.1",
         "@fontsource-variable/geist-mono": "^5.3.1",
+      },
+      "devDependencies": {
+        "@biomejs/biome": "^2.6.11",
         "@testing-library/react": "^16.3.3",
         "@types/react": "^19.3.4",
         "@types/react-dom": "^19.3.0",
