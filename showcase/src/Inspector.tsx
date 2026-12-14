@@ -29,6 +29,7 @@ export function Inspector() {
   const [opacity, setOpacity] = useState(100);
   const [align, setAlign] = useState("left");
   const [text, setText] = useState("CAUTION");
+  const [font, setFont] = useState("mono");
   const [seed, setSeed] = useState(4127);
   const set = (patch: Partial<typeof frame>) => setFrame((current) => ({ ...current, ...patch }));
 
@@ -53,7 +54,9 @@ export function Inspector() {
             background: paint,
           }}
         >
-          <span>{text}</span>
+          <span style={{ fontFamily: font === "mono" ? "var(--font-mono)" : "var(--font-sans)" }}>
+            {text}
+          </span>
         </div>
       </div>
       <Panel className="sc-inspector" aria-label="Sample inspector">
@@ -173,12 +176,12 @@ export function Inspector() {
           />
           <SelectField
             label="Font"
-            value="geist"
+            value={font}
             options={[
               { value: "geist", label: "Geist" },
               { value: "mono", label: "Geist Mono" },
             ]}
-            onChange={() => {}}
+            onChange={setFont}
           />
         </Section>
         <Section title="Export" defaultOpen={false}>
