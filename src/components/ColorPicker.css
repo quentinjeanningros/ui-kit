@@ -36,6 +36,13 @@
   touch-action: none;
 }
 
+/* A 24px hit area around the 12px bar. */
+.uk-picker__hue::before {
+  position: absolute;
+  inset: -6px 0;
+  content: "";
+}
+
 .uk-picker__thumb {
   position: absolute;
   width: 14px;
