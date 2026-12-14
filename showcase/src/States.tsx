@@ -73,6 +73,7 @@ const CONTROLS: readonly Control[] = [
       <NumberField
         label="W"
         ariaLabel="Width"
+        unit="px"
         value={1024}
         min={1}
         max={8192}

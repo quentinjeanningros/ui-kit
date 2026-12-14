@@ -48,6 +48,7 @@ describe("keyboard", () => {
     render(<Slider />);
     press("ArrowRight");
     expect(slider().getAttribute("aria-valuenow")).toBe("51");
+    expect(slider().getAttribute("aria-valuetext")).toBe("51%");
     press("ArrowDown");
     press("ArrowLeft");
     expect(slider().getAttribute("aria-valuenow")).toBe("49");

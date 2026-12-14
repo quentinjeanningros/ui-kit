@@ -234,6 +234,7 @@ function ColorPicker({ value, onChange, swatches = DEFAULT_SWATCHES, id }) {
 				"aria-valuemin": 0,
 				"aria-valuemax": 360,
 				"aria-valuenow": Math.round(hsv.h),
+				"aria-valuetext": `${Math.round(hsv.h)} degrees`,
 				onPointerDown: (event) => {
 					if (capture(event)) fromHue(event);
 				},
@@ -648,6 +649,16 @@ function useNumberScrub({ value, min, max, step = 1, disabled = false, onChange,
 		}
 	};
 }
+// src/lib/valueText.ts
+var SPOKEN_UNITS = {
+	"°": " degrees",
+	"%": "%"
+};
+/** Value for aria-valuetext: "45 degrees", "64%", "128 px", "1.00 ×". */
+function valueText(formatted, unit) {
+	if (!unit) return formatted;
+	return formatted + (SPOKEN_UNITS[unit] ?? ` ${unit}`);
+}
 // src/components/NumberField.tsx
 /**
 * Compact numeric row for values without a meaningful range to fill
@@ -691,7 +702,7 @@ function NumberField({ label, ariaLabel, value, min, max, step = 1, unit, perPix
 				"aria-valuemin": min,
 				"aria-valuemax": max,
 				"aria-valuenow": value,
-				"aria-valuetext": unit ? `${formatted} ${unit}` : formatted,
+				"aria-valuetext": valueText(formatted, unit),
 				"aria-disabled": disabled || void 0,
 				title: name
 			}),
@@ -752,7 +763,7 @@ function ScrubNumber({ label, value, min, max, step = 1, unit, disabled = false,
 				"aria-valuemin": min,
 				"aria-valuemax": max,
 				"aria-valuenow": value,
-				"aria-valuetext": unit ? `${formatted}${unit}` : formatted,
+				"aria-valuetext": valueText(formatted, unit),
 				"aria-disabled": disabled || void 0
 			}),
 			editing && /* @__PURE__ */ jsx("input", {
@@ -922,7 +933,7 @@ function SliderField({ label, value, min, max, step = 1, unit, disabled = false,
 				"aria-valuemin": min,
 				"aria-valuemax": max,
 				"aria-valuenow": value,
-				"aria-valuetext": unit ? `${formatted} ${unit}` : formatted,
+				"aria-valuetext": valueText(formatted, unit),
 				"aria-disabled": disabled || void 0
 			}),
 			editing && /* @__PURE__ */ jsx("input", {

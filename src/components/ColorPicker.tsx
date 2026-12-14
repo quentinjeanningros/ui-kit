@@ -130,6 +130,7 @@ export function ColorPicker({
         aria-valuemin={0}
         aria-valuemax={360}
         aria-valuenow={Math.round(hsv.h)}
+        aria-valuetext={`${Math.round(hsv.h)} degrees`}
         onPointerDown={(event) => {
           if (capture(event)) fromHue(event);
         }}

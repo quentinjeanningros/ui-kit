@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import { useNumberScrub } from "../hooks/useNumberScrub";
 import { clamp } from "../lib/math";
+import { valueText } from "../lib/valueText";
 
 export interface SliderFieldProps {
   label: string;
@@ -59,7 +60,7 @@ export function SliderField({
         aria-valuemin={min}
         aria-valuemax={max}
         aria-valuenow={value}
-        aria-valuetext={unit ? `${formatted} ${unit}` : formatted}
+        aria-valuetext={valueText(formatted, unit)}
         aria-disabled={disabled || undefined}
       />
       {editing && (

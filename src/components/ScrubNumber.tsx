@@ -1,4 +1,5 @@
 import { useNumberScrub } from "../hooks/useNumberScrub";
+import { valueText } from "../lib/valueText";
 
 export interface ScrubNumberProps {
   /** Accessible name, e.g. "Layer opacity". */
@@ -50,7 +51,7 @@ export function ScrubNumber({
         aria-valuemin={min}
         aria-valuemax={max}
         aria-valuenow={value}
-        aria-valuetext={unit ? `${formatted}${unit}` : formatted}
+        aria-valuetext={valueText(formatted, unit)}
         aria-disabled={disabled || undefined}
       />
       {editing && (

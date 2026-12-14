@@ -37,6 +37,7 @@ describe("ColorPicker", () => {
     const hue = screen.getByRole("slider", { name: "Hue" });
     fireEvent.keyDown(hue, { key: "ArrowUp", shiftKey: true });
     expect(hue.getAttribute("aria-valuenow")).toBe("10");
+    expect(hue.getAttribute("aria-valuetext")).toBe("10 degrees");
     fireEvent.keyDown(hue, { key: "ArrowDown", shiftKey: true });
     fireEvent.keyDown(hue, { key: "ArrowDown" });
     expect(hue.getAttribute("aria-valuenow")).toBe("359");

@@ -72,6 +72,7 @@ export function Inspector() {
           <FieldGrid>
             <NumberField
               label="X"
+              unit="px"
               value={frame.x}
               min={-4096}
               max={4096}
@@ -79,6 +80,7 @@ export function Inspector() {
             />
             <NumberField
               label="Y"
+              unit="px"
               value={frame.y}
               min={-4096}
               max={4096}
@@ -87,6 +89,7 @@ export function Inspector() {
             <NumberField
               label="W"
               ariaLabel="Width"
+              unit="px"
               value={frame.width}
               min={1}
               max={4096}
@@ -95,6 +98,7 @@ export function Inspector() {
             <NumberField
               label="H"
               ariaLabel="Height"
+              unit="px"
               value={frame.height}
               min={1}
               max={4096}
