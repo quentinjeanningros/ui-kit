@@ -1,0 +1,109 @@
+import {
+  type CSSProperties,
+  createContext,
+  type ReactNode,
+  type RefObject,
+  useCallback,
+  useContext,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from "react";
+import { useDismiss } from "../hooks/useDismiss";
+import { cx } from "../lib/cx";
+import { Panel } from "./Panel";
+
+export type PopoverPlacement = "bottom-start" | "bottom-end" | "top";
+
+export interface PopoverTriggerProps {
+  ref: RefObject<HTMLButtonElement | null>;
+  "aria-expanded": boolean;
+  "aria-haspopup": "menu" | "dialog";
+  "aria-controls": string | undefined;
+  onClick: () => void;
+}
+
+export interface PopoverProps {
+  /** Renders the button that opens the popover; spread the props on it. */
+  trigger: (props: PopoverTriggerProps) => ReactNode;
+  /** Small uppercase title at the top; also the panel's accessible name. */
+  title?: string;
+  /** "menu" when the content is a Menu, so assistive tech announces it. */
+  kind?: "menu" | "dialog";
+  placement?: PopoverPlacement;
+  /** Panel width in px. Default 260. */
+  width?: number;
+  className?: string;
+  children: ReactNode;
+}
+
+const PopoverContext = createContext<(() => void) | null>(null);
+
+/** Closes the popover the component is in (no-op outside one). */
+export function usePopoverClose(): () => void {
+  return useContext(PopoverContext) ?? noop;
+}
+
+function noop() {}
+
+const FOCUSABLE =
+  '[role="menuitem"]:not(:disabled), button:not(:disabled), input, select, textarea, [tabindex="0"]';
+
+/**
+ * A button that opens a floating panel next to it. Closes on outside press,
+ * Escape, or a MenuItem pick; focus moves into the panel on open and back to
+ * the trigger on close.
+ */
+export function Popover({
+  trigger,
+  title,
+  kind = "dialog",
+  placement = "bottom-start",
+  width,
+  className,
+  children,
+}: PopoverProps) {
+  const [open, setOpen] = useState(false);
+  const anchorRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const panelId = useId();
+
+  const close = useCallback(() => {
+    if (panelRef.current?.contains(document.activeElement)) triggerRef.current?.focus();
+    setOpen(false);
+  }, []);
+  useDismiss(anchorRef, close, open);
+
+  useEffect(() => {
+    if (open) panelRef.current?.querySelector<HTMLElement>(FOCUSABLE)?.focus();
+  }, [open]);
+
+  return (
+    <div ref={anchorRef} className={cx("uk-popover", className)}>
+      {trigger({
+        ref: triggerRef,
+        "aria-expanded": open,
+        "aria-haspopup": kind,
+        "aria-controls": open ? panelId : undefined,
+        onClick: () => setOpen((current) => !current),
+      })}
+      {open && (
+        <Panel
+          ref={panelRef}
+          raised
+          id={panelId}
+          className="uk-popover__panel"
+          data-placement={placement}
+          role={kind === "dialog" ? "dialog" : undefined}
+          aria-label={kind === "dialog" ? title : undefined}
+          style={width ? ({ "--uk-popover-width": `${width}px` } as CSSProperties) : undefined}
+        >
+          {title && <p className="uk-popover__title">{title}</p>}
+          <PopoverContext value={close}>{children}</PopoverContext>
+        </Panel>
+      )}
+    </div>
+  );
+}

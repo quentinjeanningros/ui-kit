@@ -1,0 +1,75 @@
+import { fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, test, vi } from "vitest";
+import { Button } from "./Button";
+import { Menu, MenuItem } from "./Menu";
+import { Popover } from "./Popover";
+
+function BoardMenu({ onNew = vi.fn(), onOpen = vi.fn() }) {
+  return (
+    <>
+      <Popover kind="menu" title="Board" trigger={(props) => <Button {...props}>Menu</Button>}>
+        <Menu label="Board">
+          <MenuItem onSelect={onNew}>New board</MenuItem>
+          <MenuItem onSelect={onOpen} hint="⌘O">
+            Open…
+          </MenuItem>
+          <MenuItem disabled onSelect={vi.fn()}>
+            Save
+          </MenuItem>
+        </Menu>
+      </Popover>
+      <p>elsewhere</p>
+    </>
+  );
+}
+
+const trigger = () => screen.getByRole("button", { name: "Menu" });
+const item = (name: RegExp) => screen.getByRole("menuitem", { name });
+
+describe("Popover with a Menu", () => {
+  test("opens on click, announces the menu and focuses the first item", () => {
+    render(<BoardMenu />);
+    expect(trigger().getAttribute("aria-expanded")).toBe("false");
+    expect(trigger().getAttribute("aria-haspopup")).toBe("menu");
+    fireEvent.click(trigger());
+    expect(trigger().getAttribute("aria-expanded")).toBe("true");
+    expect(screen.getByRole("menu", { name: "Board" })).toBeTruthy();
+    expect(document.activeElement).toBe(item(/New board/));
+  });
+
+  test("arrow keys move between enabled items and wrap", () => {
+    render(<BoardMenu />);
+    fireEvent.click(trigger());
+    const menu = screen.getByRole("menu");
+    fireEvent.keyDown(menu, { key: "ArrowDown" });
+    expect(document.activeElement).toBe(item(/Open/));
+    fireEvent.keyDown(menu, { key: "ArrowDown" });
+    expect(document.activeElement).toBe(item(/New board/));
+    fireEvent.keyDown(menu, { key: "ArrowUp" });
+    expect(document.activeElement).toBe(item(/Open/));
+    fireEvent.keyDown(menu, { key: "Home" });
+    expect(document.activeElement).toBe(item(/New board/));
+  });
+
+  test("picking an item runs it, closes and gives focus back to the trigger", () => {
+    const onOpen = vi.fn();
+    render(<BoardMenu onOpen={onOpen} />);
+    fireEvent.click(trigger());
+    fireEvent.click(item(/Open/));
+    expect(onOpen).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("menu")).toBeNull();
+    expect(document.activeElement).toBe(trigger());
+  });
+
+  test("closes on Escape and on a press outside", () => {
+    render(<BoardMenu />);
+    fireEvent.click(trigger());
+    fireEvent.keyDown(document.activeElement ?? document, { key: "Escape" });
+    expect(screen.queryByRole("menu")).toBeNull();
+    expect(document.activeElement).toBe(trigger());
+
+    fireEvent.click(trigger());
+    fireEvent.pointerDown(screen.getByText("elsewhere"));
+    expect(screen.queryByRole("menu")).toBeNull();
+  });
+});
