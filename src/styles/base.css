@@ -1,0 +1,43 @@
+/* Page defaults every app gets with the kit. Layout (heights, overflow) stays with the app. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:root {
+  --dock-inset-left: 0px;
+  --dock-inset-right: 0px;
+}
+
+body {
+  margin: 0 var(--dock-inset-right) 0 var(--dock-inset-left);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: var(--text-md);
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  transition: margin var(--duration-normal) var(--ease-out);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--color-accent) 40%, transparent);
+}
