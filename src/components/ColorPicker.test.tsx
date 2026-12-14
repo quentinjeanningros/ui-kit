@@ -34,6 +34,20 @@ describe("ColorPicker", () => {
     expect(hue.getAttribute("aria-valuenow")).toBe("359");
   });
 
+  test("a right press on the area or the hue bar picks nothing", () => {
+    const onChange = vi.fn();
+    render(<ColorPicker value="#ff0000" onChange={onChange} />);
+    for (const name of ["Saturation and brightness", "Hue"]) {
+      fireEvent.pointerDown(screen.getByRole("slider", { name }), {
+        pointerId: 1,
+        button: 2,
+        clientX: 0,
+        clientY: 0,
+      });
+    }
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
   test("a swatch picks its color and shows as pressed", () => {
     render(<Controlled />);
     const blue = screen.getByRole("button", { name: "#2F6FE4" });

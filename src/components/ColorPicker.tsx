@@ -86,8 +86,11 @@ export function ColorPicker({
     update({ ...hsv, h: (hsv.h + delta + 360) % 360 });
   };
 
-  const capture = (event: PointerEvent<HTMLDivElement>) =>
+  const capture = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.button !== 0) return false;
     event.currentTarget.setPointerCapture?.(event.pointerId);
+    return true;
+  };
   const captured = (event: PointerEvent<HTMLDivElement>) =>
     event.currentTarget.hasPointerCapture?.(event.pointerId) ?? false;
   const current = hsvToHex(hsv);
@@ -106,8 +109,7 @@ export function ColorPicker({
         aria-valuenow={Math.round(hsv.s * 100)}
         aria-valuetext={`saturation ${Math.round(hsv.s * 100)}%, brightness ${Math.round(hsv.v * 100)}%`}
         onPointerDown={(event) => {
-          capture(event);
-          fromArea(event);
+          if (capture(event)) fromArea(event);
         }}
         onPointerMove={(event) => {
           if (captured(event)) fromArea(event);
@@ -129,8 +131,7 @@ export function ColorPicker({
         aria-valuemax={360}
         aria-valuenow={Math.round(hsv.h)}
         onPointerDown={(event) => {
-          capture(event);
-          fromHue(event);
+          if (capture(event)) fromHue(event);
         }}
         onPointerMove={(event) => {
           if (captured(event)) fromHue(event);

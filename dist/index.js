@@ -184,7 +184,11 @@ function ColorPicker({ value, onChange, swatches = DEFAULT_SWATCHES, id }) {
 			h: (hsv.h + delta + 360) % 360
 		});
 	};
-	const capture = (event) => event.currentTarget.setPointerCapture?.(event.pointerId);
+	const capture = (event) => {
+		if (event.button !== 0) return false;
+		event.currentTarget.setPointerCapture?.(event.pointerId);
+		return true;
+	};
 	const captured = (event) => event.currentTarget.hasPointerCapture?.(event.pointerId) ?? false;
 	const current = hsvToHex(hsv);
 	const pureHue = hsvToHex({
@@ -207,8 +211,7 @@ function ColorPicker({ value, onChange, swatches = DEFAULT_SWATCHES, id }) {
 				"aria-valuenow": Math.round(hsv.s * 100),
 				"aria-valuetext": `saturation ${Math.round(hsv.s * 100)}%, brightness ${Math.round(hsv.v * 100)}%`,
 				onPointerDown: (event) => {
-					capture(event);
-					fromArea(event);
+					if (capture(event)) fromArea(event);
 				},
 				onPointerMove: (event) => {
 					if (captured(event)) fromArea(event);
@@ -232,8 +235,7 @@ function ColorPicker({ value, onChange, swatches = DEFAULT_SWATCHES, id }) {
 				"aria-valuemax": 360,
 				"aria-valuenow": Math.round(hsv.h),
 				onPointerDown: (event) => {
-					capture(event);
-					fromHue(event);
+					if (capture(event)) fromHue(event);
 				},
 				onPointerMove: (event) => {
 					if (captured(event)) fromHue(event);
