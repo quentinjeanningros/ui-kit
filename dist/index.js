@@ -639,7 +639,7 @@ function useNumberScrub({ value, min, max, step = 1, disabled = false, onChange,
 		},
 		inputProps: {
 			defaultValue: formatted,
-			inputMode: "decimal",
+			inputMode: min < 0 ? "text" : "decimal",
 			onFocus: (event) => event.currentTarget.select(),
 			onBlur: (event) => finishEditing(event.currentTarget.value),
 			onKeyDown: (event) => {

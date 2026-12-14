@@ -152,7 +152,7 @@ export function useNumberScrub<T extends HTMLElement>({
 
   const inputProps = {
     defaultValue: formatted,
-    inputMode: "decimal" as const,
+    inputMode: min < 0 ? ("text" as const) : ("decimal" as const),
     onFocus: (event: FocusEvent<HTMLInputElement>) => event.currentTarget.select(),
     onBlur: (event: FocusEvent<HTMLInputElement>) => finishEditing(event.currentTarget.value),
     onKeyDown: (event: KeyboardEvent<HTMLInputElement>) => {

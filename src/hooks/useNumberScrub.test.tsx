@@ -196,6 +196,15 @@ describe("click to type", () => {
     expect(slider().parentElement?.contains(input)).toBe(true);
   });
 
+  test("asks for a keyboard with a minus sign only when the range goes below zero", () => {
+    const { unmount } = render(<Slider />);
+    expect(click().getAttribute("inputmode")).toBe("decimal");
+    unmount();
+    render(<NumberField label="X" value={0} min={-100} max={100} onChange={vi.fn()} />);
+    fireEvent.keyDown(screen.getByRole("slider", { name: "X" }), { key: "Enter" });
+    expect(screen.getByRole("textbox", { name: "X" }).getAttribute("inputmode")).toBe("text");
+  });
+
   test("Enter on the focused row opens the input", () => {
     render(<Slider />);
     press("Enter");

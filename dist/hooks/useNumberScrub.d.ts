@@ -38,7 +38,7 @@ export declare function useNumberScrub<T extends HTMLElement>({ value, min, max,
     };
     inputProps: {
         defaultValue: string;
-        inputMode: "decimal";
+        inputMode: "decimal" | "text";
         onFocus: (event: FocusEvent<HTMLInputElement>) => void;
         onBlur: (event: FocusEvent<HTMLInputElement>) => void;
         onKeyDown: (event: KeyboardEvent<HTMLInputElement>) => void;
