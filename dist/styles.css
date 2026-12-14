@@ -328,8 +328,8 @@ button {
 }
 
 .uk-row:focus-visible,
-.uk-row:has(> .uk-row__hit:focus-visible),
-.uk-row:has(select:focus-visible) {
+.uk-row:has(select:focus-visible),
+.uk-row:has(> .uk-row__hit:focus-visible) {
   outline: 2px solid var(--color-accent);
   outline-offset: 1px;
 }
@@ -481,7 +481,7 @@ button {
   cursor: text;
 }
 
-.uk-scrub:has(> [aria-disabled="true"]) {
+.uk-scrub:has(> .uk-scrub__hit[aria-disabled="true"]) {
   background: transparent;
   color: var(--color-text-muted);
   opacity: var(--opacity-disabled);

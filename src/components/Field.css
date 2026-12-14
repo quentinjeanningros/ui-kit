@@ -41,8 +41,8 @@
 }
 
 .uk-row:focus-visible,
-.uk-row:has(> .uk-row__hit:focus-visible),
-.uk-row:has(select:focus-visible) {
+.uk-row:has(select:focus-visible),
+.uk-row:has(> .uk-row__hit:focus-visible) {
   outline: 2px solid var(--color-accent);
   outline-offset: 1px;
 }
