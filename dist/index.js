@@ -553,7 +553,7 @@ function useNumberScrub({ value, min, max, step = 1, disabled = false, onChange,
 		editDone.current = false;
 		setEditing(true);
 	};
-	const finishEditing = (text) => {
+	const finishEditing = (text, refocus) => {
 		if (editDone.current) return;
 		editDone.current = true;
 		if (text !== null) {
@@ -561,7 +561,7 @@ function useNumberScrub({ value, min, max, step = 1, disabled = false, onChange,
 			if (Number.isFinite(parsed)) commit(parsed);
 		}
 		setEditing(false);
-		targetRef.current?.focus();
+		if (refocus) targetRef.current?.focus();
 	};
 	const endDrag = () => {
 		drag.current = null;
@@ -641,10 +641,10 @@ function useNumberScrub({ value, min, max, step = 1, disabled = false, onChange,
 			defaultValue: formatted,
 			inputMode: min < 0 ? "text" : "decimal",
 			onFocus: (event) => event.currentTarget.select(),
-			onBlur: (event) => finishEditing(event.currentTarget.value),
+			onBlur: (event) => finishEditing(event.currentTarget.value, false),
 			onKeyDown: (event) => {
-				if (event.key === "Enter") finishEditing(event.currentTarget.value);
-				if (event.key === "Escape") finishEditing(null);
+				if (event.key === "Enter") finishEditing(event.currentTarget.value, true);
+				if (event.key === "Escape") finishEditing(null, true);
 				event.stopPropagation();
 			},
 			onPointerDown: (event) => event.stopPropagation()

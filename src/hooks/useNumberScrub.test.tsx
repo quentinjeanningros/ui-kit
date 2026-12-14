@@ -196,6 +196,23 @@ describe("click to type", () => {
     expect(slider().getAttribute("aria-valuenow")).toBe("50");
   });
 
+  test("leaving the input commits without pulling focus back", () => {
+    const onChange = vi.fn();
+    render(
+      <>
+        <Slider onChange={onChange} />
+        <button type="button">Next</button>
+      </>,
+    );
+    const input = click();
+    const refocused = vi.fn();
+    slider().addEventListener("focus", refocused);
+    fireEvent.change(input, { target: { value: "30" } });
+    screen.getByRole("button", { name: "Next" }).focus();
+    expect(onChange).toHaveBeenLastCalledWith(30);
+    expect(refocused).not.toHaveBeenCalled();
+  });
+
   test("the input sits beside the slider, not inside it", () => {
     render(<Slider />);
     expect(slider().getAttribute("aria-description")).toBe("Enter to type a value");

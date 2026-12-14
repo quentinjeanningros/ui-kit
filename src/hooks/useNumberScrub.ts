@@ -72,7 +72,7 @@ export function useNumberScrub<T extends HTMLElement>({
     setEditing(true);
   };
 
-  const finishEditing = (text: string | null) => {
+  const finishEditing = (text: string | null, refocus: boolean) => {
     if (editDone.current) return;
     editDone.current = true;
     if (text !== null) {
@@ -80,7 +80,7 @@ export function useNumberScrub<T extends HTMLElement>({
       if (Number.isFinite(parsed)) commit(parsed);
     }
     setEditing(false);
-    targetRef.current?.focus();
+    if (refocus) targetRef.current?.focus();
   };
 
   const endDrag = () => {
@@ -155,10 +155,11 @@ export function useNumberScrub<T extends HTMLElement>({
     defaultValue: formatted,
     inputMode: min < 0 ? ("text" as const) : ("decimal" as const),
     onFocus: (event: FocusEvent<HTMLInputElement>) => event.currentTarget.select(),
-    onBlur: (event: FocusEvent<HTMLInputElement>) => finishEditing(event.currentTarget.value),
+    onBlur: (event: FocusEvent<HTMLInputElement>) =>
+      finishEditing(event.currentTarget.value, false),
     onKeyDown: (event: KeyboardEvent<HTMLInputElement>) => {
-      if (event.key === "Enter") finishEditing(event.currentTarget.value);
-      if (event.key === "Escape") finishEditing(null);
+      if (event.key === "Enter") finishEditing(event.currentTarget.value, true);
+      if (event.key === "Escape") finishEditing(null, true);
       event.stopPropagation();
     },
     onPointerDown: (event: PointerEvent<HTMLInputElement>) => event.stopPropagation(),
