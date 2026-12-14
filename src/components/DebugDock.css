@@ -92,6 +92,10 @@
   overflow-y: auto;
 }
 
+.uk-dock__body[hidden] {
+  display: none;
+}
+
 /* Collapsed, the rail's vertical title stands in for the body. */
 .uk-dock__rail-title {
   margin: var(--space-2) auto 0;
