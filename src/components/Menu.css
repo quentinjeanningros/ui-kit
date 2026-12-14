@@ -16,7 +16,7 @@
 
 .uk-menu__hint {
   margin-left: auto;
-  color: var(--color-text-subtle);
+  color: var(--color-text-muted);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   font-weight: 400;
@@ -24,7 +24,7 @@
 
 .uk-menu__label {
   padding: var(--space-3) var(--space-1) var(--space-2);
-  color: var(--color-text-subtle);
+  color: var(--color-text-muted);
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
   letter-spacing: var(--tracking-caps);

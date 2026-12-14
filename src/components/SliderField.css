@@ -18,6 +18,11 @@
   pointer-events: none;
 }
 
+/* The fill can reach under the unit, where subtle text would fade out. */
+.uk-slider .uk-row__unit {
+  color: var(--color-text-muted);
+}
+
 .uk-slider:hover .uk-slider__fill,
 .uk-slider[data-active] .uk-slider__fill {
   background: var(--color-field-active);

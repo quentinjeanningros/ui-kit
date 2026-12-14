@@ -241,7 +241,7 @@ button {
   border: 0;
   border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--color-text-subtle);
+  color: var(--color-text-muted);
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
   letter-spacing: var(--tracking-caps);
@@ -251,7 +251,7 @@ button {
 
 .uk-section__header:hover,
 .uk-section__header:active {
-  color: var(--color-text-muted);
+  color: var(--color-text);
 }
 
 .uk-section__header:focus-visible {
@@ -260,6 +260,7 @@ button {
 }
 
 .uk-section__chevron {
+  color: var(--color-text-subtle);
   transition: transform var(--duration-fast) var(--ease-out);
 }
 
@@ -374,13 +375,13 @@ button {
 }
 
 .uk-row__input::placeholder {
-  color: var(--color-text-subtle);
+  color: var(--color-text-muted);
 }
 
 .uk-hint {
   margin: 0;
   padding: 0 var(--space-1);
-  color: var(--color-text-subtle);
+  color: var(--color-text-muted);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
 }
@@ -402,6 +403,11 @@ button {
   transform: scaleX(var(--uk-ratio));
   transform-origin: left center;
   pointer-events: none;
+}
+
+/* The fill can reach under the unit, where subtle text would fade out. */
+.uk-slider .uk-row__unit {
+  color: var(--color-text-muted);
 }
 
 .uk-slider:hover .uk-slider__fill,
@@ -532,7 +538,7 @@ button {
 }
 
 .uk-textarea__input::placeholder {
-  color: var(--color-text-subtle);
+  color: var(--color-text-muted);
 }
 
 .uk-textarea__input:disabled {
@@ -851,7 +857,7 @@ button {
 .uk-popover__title {
   margin: 0;
   padding: 0 var(--space-1) var(--space-2);
-  color: var(--color-text-subtle);
+  color: var(--color-text-muted);
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
   letter-spacing: var(--tracking-caps);
@@ -875,7 +881,7 @@ button {
 
 .uk-menu__hint {
   margin-left: auto;
-  color: var(--color-text-subtle);
+  color: var(--color-text-muted);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   font-weight: 400;
@@ -883,7 +889,7 @@ button {
 
 .uk-menu__label {
   padding: var(--space-3) var(--space-1) var(--space-2);
-  color: var(--color-text-subtle);
+  color: var(--color-text-muted);
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
   letter-spacing: var(--tracking-caps);
@@ -997,7 +1003,7 @@ button {
   margin: 0;
   padding: 0 var(--space-2);
   overflow: hidden;
-  color: var(--color-text-subtle);
+  color: var(--color-text-muted);
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
   font-weight: 400;
@@ -1028,7 +1034,7 @@ button {
 /* Collapsed, the rail's vertical title stands in for the body. */
 .uk-dock__rail-title {
   margin: var(--space-2) auto 0;
-  color: var(--color-text-subtle);
+  color: var(--color-text-muted);
   font-family: var(--font-mono);
   font-size: var(--text-2xs);
   letter-spacing: var(--tracking-caps);

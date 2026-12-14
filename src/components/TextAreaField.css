@@ -43,7 +43,7 @@
 }
 
 .uk-textarea__input::placeholder {
-  color: var(--color-text-subtle);
+  color: var(--color-text-muted);
 }
 
 .uk-textarea__input:disabled {
