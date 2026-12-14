@@ -1,0 +1,111 @@
+/*
+ * Fixed to one side of the viewport. The page shrinks beside it: the dock
+ * sets --dock-inset-left / --dock-inset-right on <html>, which the body's
+ * margin uses (base.css). Full-bleed fixed layouts use the same variables.
+ */
+:root[data-dock-right] {
+  --dock-inset-right: var(--panel-width);
+}
+
+:root[data-dock-right="collapsed"] {
+  --dock-inset-right: var(--uk-dock-rail);
+}
+
+:root[data-dock-left] {
+  --dock-inset-left: var(--panel-width);
+}
+
+:root[data-dock-left="collapsed"] {
+  --dock-inset-left: var(--uk-dock-rail);
+}
+
+:root {
+  --uk-dock-rail: calc(var(--row-height) + 2 * var(--space-1) + 1px);
+}
+
+.uk-dock {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  width: var(--panel-width);
+  background: var(--color-surface-raised);
+  transition: width var(--duration-normal) var(--ease-out);
+}
+
+.uk-dock--right {
+  right: 0;
+  border-left: 1px solid var(--color-border);
+}
+
+.uk-dock--left {
+  left: 0;
+  border-right: 1px solid var(--color-border);
+}
+
+.uk-dock[data-collapsed] {
+  width: var(--uk-dock-rail);
+}
+
+.uk-dock__header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.uk-dock--left .uk-dock__header {
+  flex-direction: row-reverse;
+}
+
+.uk-dock__title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0 var(--space-2);
+  overflow: hidden;
+  color: var(--color-text-subtle);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  font-weight: 400;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.uk-dock[data-collapsed] .uk-dock__title {
+  display: none;
+}
+
+.uk-dock__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-height: 0;
+  padding: var(--space-2);
+  overflow-y: auto;
+}
+
+/* Collapsed, the rail's vertical title stands in for the body. */
+.uk-dock__rail-title {
+  margin: var(--space-2) auto 0;
+  color: var(--color-text-subtle);
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  writing-mode: vertical-rl;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .uk-dock,
+  body {
+    transition: none;
+  }
+}

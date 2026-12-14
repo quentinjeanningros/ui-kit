@@ -1,0 +1,79 @@
+import { PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen } from "lucide-react";
+import { type ReactNode, useId, useLayoutEffect, useState } from "react";
+import { cx } from "../lib/cx";
+import { IconButton } from "./Button";
+
+export interface DebugDockProps {
+  /** Shown in the header and used as the landmark's name. */
+  title?: string;
+  side?: "left" | "right";
+  /** Uncontrolled start state. */
+  defaultCollapsed?: boolean;
+  /** Controlled state; pair with `onCollapsedChange`. */
+  collapsed?: boolean;
+  onCollapsedChange?: (collapsed: boolean) => void;
+  className?: string;
+  /** Kit fields, sections, readouts… */
+  children: ReactNode;
+}
+
+/**
+ * Debug panel docked to a side of the window. The page shrinks beside it
+ * (never under it); collapsed, it leaves a thin rail with the expand button.
+ * Render one per side.
+ */
+export function DebugDock({
+  title = "Debug",
+  side = "right",
+  defaultCollapsed = false,
+  collapsed: controlled,
+  onCollapsedChange,
+  className,
+  children,
+}: DebugDockProps) {
+  const [uncontrolled, setUncontrolled] = useState(defaultCollapsed);
+  const collapsed = controlled ?? uncontrolled;
+  const bodyId = useId();
+
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    const attribute = `data-dock-${side}`;
+    root.setAttribute(attribute, collapsed ? "collapsed" : "open");
+    return () => root.removeAttribute(attribute);
+  }, [side, collapsed]);
+
+  const toggle = () => {
+    setUncontrolled(!collapsed);
+    onCollapsedChange?.(!collapsed);
+  };
+  const towardEdge = side === "right" ? PanelRightClose : PanelLeftClose;
+  const awayFromEdge = side === "right" ? PanelRightOpen : PanelLeftOpen;
+  const Icon = collapsed ? awayFromEdge : towardEdge;
+
+  return (
+    <aside
+      className={cx("uk-dock", `uk-dock--${side}`, className)}
+      aria-label={title}
+      data-collapsed={collapsed || undefined}
+    >
+      <div className="uk-dock__header">
+        <h2 className="uk-dock__title">{title}</h2>
+        <IconButton
+          label={collapsed ? `Expand ${title}` : `Collapse ${title}`}
+          icon={<Icon size={16} />}
+          aria-expanded={!collapsed}
+          aria-controls={bodyId}
+          onClick={toggle}
+        />
+      </div>
+      {collapsed && (
+        <span className="uk-dock__rail-title" aria-hidden>
+          {title}
+        </span>
+      )}
+      <div id={bodyId} className="uk-dock__body" hidden={collapsed}>
+        {children}
+      </div>
+    </aside>
+  );
+}
