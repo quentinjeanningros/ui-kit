@@ -57,15 +57,20 @@ code {
   font-size: var(--text-xs);
 }
 
+.sc-tokens code,
+.sc-tokens .sc-muted {
+  overflow-wrap: anywhere;
+}
+
 .sc-swatches {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(200px, 100%), 1fr));
   gap: var(--space-2);
 }
 
 .sc-swatch {
   display: grid;
-  grid-template-columns: 32px 1fr;
+  grid-template-columns: 32px minmax(0, 1fr);
   column-gap: var(--space-2);
   align-items: center;
   font-size: var(--text-xs);
@@ -93,7 +98,7 @@ code {
 
 .sc-scale__row {
   display: grid;
-  grid-template-columns: 160px 1fr auto;
+  grid-template-columns: minmax(0, 160px) minmax(0, 1fr) auto;
   gap: var(--space-3);
   align-items: center;
 }
