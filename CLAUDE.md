@@ -1,0 +1,74 @@
+# CLAUDE.md
+
+Guidance for Claude Code in this repository.
+
+## What this is
+
+The shared React interface kit for every current and future React project, ported from Decalab's
+`src/ui` (branch `canva`) and the generic parts of its editor (menu, popover, toolbar). Apps
+install it from GitHub at a tag or through `bun link` (see README). The Paper file "UI Kit"
+(board "00 — Tokens") is the design reference for the tokens; `src/styles/tokens.css` is the code
+source of truth. The `showcase/` app stands in for the Paper component page.
+
+## Rules
+
+- **Tokens only.** Component CSS uses `var(--…)` from `tokens.css`, never raw colors or sizes
+  (small fixed geometry like a 16px swatch is fine). The UI is pure gray; `--color-accent` is only
+  for focus and selection, `--color-danger` only for errors. A new token goes in both themes and
+  in the showcase's token list.
+- **No app state.** Components are controlled (`value` + `onChange`), know nothing about stores,
+  routing or storage, and never fetch.
+- **States are required.** Every interactive control has rest, hover, active, focus-visible and
+  disabled styles, and a row in the showcase's state matrix (`showcase/src/States.tsx`, forced
+  states mirrored in `showcase.css`).
+- **Debug panels dock.** Debug controls live in `DebugDock`: a fixed side panel the page shrinks
+  beside, never one floating over content. This is the owner's rule for all projects.
+- **No licensed assets.** Fonts are Geist and Geist Mono from `@fontsource-variable` only. Never
+  add Decalab's Dwight fonts or anything else under a license that forbids redistribution.
+- **Accessible.** Proper roles and names, every control usable from the keyboard, visible focus.
+- Ask before adding a dependency of any weight; runtime dependencies are the two Fontsource
+  packages and nothing else.
+
+## Layout
+
+- `src/components/Name.tsx` + `Name.css`: one component per file, classes prefixed `uk-`
+  (`uk-name`, `uk-name__part`, `uk-name--variant`). Rows share `Field.css` (`uk-row`,
+  `uk-row__label`, `uk-row__value`, `uk-row__input`).
+- `src/hooks/`: `useNumberScrub` (drag / type / keys for every number control), `useDismiss`.
+- `src/lib/`: pure helpers (math, color, cx) with tests.
+- `src/styles/`: `tokens.css`, `base.css` (page defaults, dock insets).
+- `src/styles.css`: the stylesheet entry, importing everything in order.
+- `src/index.ts`: the public API.
+- `dist/`: built output, committed so git installs need no build.
+
+## Adding a component
+
+1. `src/components/Name.tsx` and `Name.css`, tokens only, with all states.
+2. `@import "./components/Name.css";` in `src/styles.css`; export it from `src/index.ts`.
+3. Behaviour tests next to it (`Name.test.tsx`, Vitest + Testing Library on happy-dom).
+4. A showcase entry: live in `showcase/src/App.tsx` (or the inspector), and a row in `States.tsx`
+   if it is interactive.
+5. `bun run build` and commit `dist/` with the change; `bun run check` must pass.
+
+## Commands
+
+```sh
+bun install
+bun run dev          # showcase on http://localhost:5173
+bun run test         # Vitest
+bun run typecheck    # tsc --noEmit (TypeScript 7)
+bun run lint         # Biome (bun run format to fix)
+bun run build        # dist/: index.js, .d.ts, styles.css
+bun run check:dist   # fails if dist/ is not what the source builds
+bun run check        # all of the above checks
+```
+
+A release: bump `version` in `package.json`, `bun run build`, commit, tag `vX.Y.Z`. The owner
+pushes; never push, merge or open a PR.
+
+## Conventions
+
+- Strict TypeScript with `noUncheckedIndexedAccess`; prefer narrowing over non-null assertions.
+- Biome: 2 spaces, double quotes, 100 columns.
+- Code written to be reviewed: simple and readable. Comments are rare, only above genuinely
+  complex functions or blocks, never inside them.

@@ -1,0 +1,2 @@
+# Left out of the tarball a git dependency downloads.
+showcase export-ignore
