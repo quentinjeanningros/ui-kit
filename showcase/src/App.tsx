@@ -1,0 +1,203 @@
+import { Moon, Sun } from "lucide-react";
+import { type ReactNode, useEffect, useState } from "react";
+import {
+  Button,
+  ColorPicker,
+  DebugDock,
+  FieldHint,
+  NumberField,
+  Panel,
+  ReadoutRow,
+  ScrubNumber,
+  Section,
+  SegmentedControl,
+  SliderField,
+} from "../../src";
+import { Inspector } from "./Inspector";
+import { States } from "./States";
+import { Tokens } from "./Tokens";
+import { ToolbarDemo } from "./ToolbarDemo";
+
+type Theme = "dark" | "light";
+
+function initialTheme(): Theme {
+  const asked = new URLSearchParams(location.search).get("theme");
+  return asked === "light" ? "light" : "dark";
+}
+
+function useViewportWidth() {
+  const [width, setWidth] = useState(document.body.clientWidth);
+  useEffect(() => {
+    const observer = new ResizeObserver(() => setWidth(document.body.clientWidth));
+    observer.observe(document.body);
+    return () => observer.disconnect();
+  }, []);
+  return width;
+}
+
+function Block({
+  id,
+  title,
+  intro,
+  children,
+}: {
+  id: string;
+  title: string;
+  intro: string;
+  children: ReactNode;
+}) {
+  return (
+    <section id={id} className="sc-block" aria-labelledby={`${id}-title`}>
+      <h2 id={`${id}-title`} className="sc-title">
+        {title}
+      </h2>
+      <p className="sc-intro">{intro}</p>
+      {children}
+    </section>
+  );
+}
+
+export function App() {
+  const [theme, setTheme] = useState<Theme>(initialTheme);
+  const [color, setColor] = useState("#2f6fe4");
+  const [layers, setLayers] = useState(80);
+  const [gap, setGap] = useState(48);
+  const [scale, setScale] = useState(1);
+  const pageWidth = useViewportWidth();
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
+
+  const themeOptions = [
+    { value: "dark" as const, label: <Moon size={14} />, ariaLabel: "Dark" },
+    { value: "light" as const, label: <Sun size={14} />, ariaLabel: "Light" },
+  ];
+
+  return (
+    <>
+      <main className="sc-page" style={{ gap }}>
+        <header className="sc-header">
+          <div>
+            <h1 className="sc-h1">UI kit</h1>
+            <p className="sc-intro">
+              Decalab's interface, shared by every React project. Pure grays, one accent for focus
+              and selection, dark by default.
+            </p>
+          </div>
+          <SegmentedControl
+            ariaLabel="Theme"
+            value={theme}
+            options={themeOptions}
+            onChange={setTheme}
+          />
+        </header>
+
+        <Block
+          id="tokens"
+          title="Tokens"
+          intro="CSS custom properties from tokens.css. Values follow the theme."
+        >
+          <Tokens key={theme} />
+        </Block>
+
+        <Block
+          id="states"
+          title="States"
+          intro="Rest, hover, active, focus-visible and disabled for every control. Hover, active and focus are forced here for display; everything is live too."
+        >
+          <States />
+        </Block>
+
+        <Block id="components" title="Components" intro="The rest of the kit, live.">
+          <div className="sc-grid">
+            <Panel className="sc-card">
+              <Section title="Buttons">
+                <div className="sc-row">
+                  <Button variant="primary">Export PNG</Button>
+                  <Button>Save JSON</Button>
+                  <Button variant="ghost">Cancel</Button>
+                </div>
+                <Button block>Block button</Button>
+              </Section>
+              <Section title="Numbers">
+                <SliderField
+                  label="Scale"
+                  value={scale}
+                  min={0.25}
+                  max={4}
+                  step={0.05}
+                  unit="×"
+                  onChange={setScale}
+                />
+                <NumberField label="Layers" value={layers} min={0} max={500} onChange={setLayers} />
+                <ReadoutRow
+                  label="Inline scrub"
+                  value={
+                    <ScrubNumber
+                      label="Inline opacity"
+                      value={layers}
+                      min={0}
+                      max={500}
+                      onChange={setLayers}
+                    />
+                  }
+                />
+                <FieldHint>Drag sideways, click to type, arrows to nudge (Shift ×10).</FieldHint>
+              </Section>
+              <Section title="Closed section" defaultOpen={false}>
+                <FieldHint>Hidden until opened.</FieldHint>
+              </Section>
+            </Panel>
+            <Panel className="sc-card">
+              <Section title="ColorPicker">
+                <ColorPicker value={color} onChange={setColor} />
+                <FieldHint>{color.toUpperCase()}</FieldHint>
+              </Section>
+            </Panel>
+          </div>
+        </Block>
+
+        <Block
+          id="editor"
+          title="Menu, popover and toolbar"
+          intro="The generic primitives from Decalab's editor. Arrow keys move inside the toolbar and menus; Escape closes and returns focus."
+        >
+          <ToolbarDemo />
+        </Block>
+
+        <Block
+          id="inspector"
+          title="Sample inspector"
+          intro="A layer inspector built only from kit components."
+        >
+          <Inspector />
+        </Block>
+      </main>
+
+      <DebugDock title="Debug">
+        <Section title="Showcase">
+          <SegmentedControl
+            label="Theme"
+            value={theme}
+            options={themeOptions}
+            onChange={setTheme}
+          />
+          <SliderField
+            label="Block gap"
+            value={gap}
+            min={16}
+            max={96}
+            unit="px"
+            onChange={setGap}
+          />
+        </Section>
+        <Section title="Readouts">
+          <ReadoutRow label="Page width" value={`${pageWidth} px`} />
+          <ReadoutRow label="Layers" value={layers} />
+        </Section>
+        <FieldHint>The page shrinks beside this dock. Collapse it with the button above.</FieldHint>
+      </DebugDock>
+    </>
+  );
+}
