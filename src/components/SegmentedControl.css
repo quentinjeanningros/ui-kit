@@ -8,7 +8,7 @@
 
 /* With a label: a regular row, segments packed on the right. */
 .uk-segmented-row {
-  padding-right: 2px;
+  padding-right: var(--space-3);
 }
 
 .uk-segmented-row,

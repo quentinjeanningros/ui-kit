@@ -565,7 +565,7 @@ button {
   cursor: not-allowed;
 }
 .uk-select {
-  padding-right: var(--space-2);
+  padding-right: var(--space-3);
   cursor: pointer;
 }
 
@@ -605,7 +605,7 @@ button {
 
 /* With a label: a regular row, segments packed on the right. */
 .uk-segmented-row {
-  padding-right: 2px;
+  padding-right: var(--space-3);
 }
 
 .uk-segmented-row,
