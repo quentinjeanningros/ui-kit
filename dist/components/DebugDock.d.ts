@@ -3,7 +3,7 @@ export interface DebugDockProps {
     /** Shown in the header and used as the landmark's name. */
     title?: string;
     side?: "left" | "right";
-    /** Uncontrolled start state. */
+    /** Uncontrolled start state. Default: collapsed when the window is narrower than 600px. */
     defaultCollapsed?: boolean;
     /** Controlled state; pair with `onCollapsedChange`. */
     collapsed?: boolean;

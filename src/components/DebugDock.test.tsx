@@ -1,8 +1,12 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import { DebugDock } from "./DebugDock";
 
 const root = () => document.documentElement;
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 describe("DebugDock", () => {
   test("reserves its side of the page while mounted", () => {
@@ -30,5 +34,23 @@ describe("DebugDock", () => {
     expect(screen.getByText("fields").closest("[hidden]")).not.toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Expand Debug" }));
     expect(screen.getByText("fields").closest("[hidden]")).toBeNull();
+  });
+
+  test("starts collapsed on a narrow window unless the app says otherwise", () => {
+    vi.stubGlobal("innerWidth", 375);
+    const { unmount } = render(<DebugDock>fields</DebugDock>);
+    expect(root().getAttribute("data-dock-right")).toBe("collapsed");
+    unmount();
+    const opened = render(<DebugDock defaultCollapsed={false}>fields</DebugDock>);
+    expect(root().getAttribute("data-dock-right")).toBe("open");
+    opened.unmount();
+    render(<DebugDock collapsed={false}>fields</DebugDock>);
+    expect(root().getAttribute("data-dock-right")).toBe("open");
+  });
+
+  test("starts open on a wide window", () => {
+    vi.stubGlobal("innerWidth", 1280);
+    render(<DebugDock>fields</DebugDock>);
+    expect(root().getAttribute("data-dock-right")).toBe("open");
   });
 });

@@ -342,13 +342,15 @@ function ColorField({ label, value, swatches, disabled = false, onChange }) {
 	});
 }
 // src/components/DebugDock.tsx
+var NARROW_WINDOW_PX = 600;
+var isNarrowWindow = () => typeof window !== "undefined" && window.innerWidth < NARROW_WINDOW_PX;
 /**
 * Debug panel docked to a side of the window. The page shrinks beside it
 * (never under it); collapsed, it leaves a thin rail with the expand button.
 * Render one per side.
 */
-function DebugDock({ title = "Debug", side = "right", defaultCollapsed = false, collapsed: controlled, onCollapsedChange, className, children }) {
-	const [uncontrolled, setUncontrolled] = useState(defaultCollapsed);
+function DebugDock({ title = "Debug", side = "right", defaultCollapsed, collapsed: controlled, onCollapsedChange, className, children }) {
+	const [uncontrolled, setUncontrolled] = useState(() => defaultCollapsed ?? isNarrowWindow());
 	const collapsed = controlled ?? uncontrolled;
 	const bodyId = useId();
 	useLayoutEffect(() => {

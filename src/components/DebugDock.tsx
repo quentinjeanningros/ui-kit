@@ -7,7 +7,7 @@ export interface DebugDockProps {
   /** Shown in the header and used as the landmark's name. */
   title?: string;
   side?: "left" | "right";
-  /** Uncontrolled start state. */
+  /** Uncontrolled start state. Default: collapsed when the window is narrower than 600px. */
   defaultCollapsed?: boolean;
   /** Controlled state; pair with `onCollapsedChange`. */
   collapsed?: boolean;
@@ -17,6 +17,10 @@ export interface DebugDockProps {
   children: ReactNode;
 }
 
+const NARROW_WINDOW_PX = 600;
+
+const isNarrowWindow = () => typeof window !== "undefined" && window.innerWidth < NARROW_WINDOW_PX;
+
 /**
  * Debug panel docked to a side of the window. The page shrinks beside it
  * (never under it); collapsed, it leaves a thin rail with the expand button.
@@ -25,13 +29,13 @@ export interface DebugDockProps {
 export function DebugDock({
   title = "Debug",
   side = "right",
-  defaultCollapsed = false,
+  defaultCollapsed,
   collapsed: controlled,
   onCollapsedChange,
   className,
   children,
 }: DebugDockProps) {
-  const [uncontrolled, setUncontrolled] = useState(defaultCollapsed);
+  const [uncontrolled, setUncontrolled] = useState(() => defaultCollapsed ?? isNarrowWindow());
   const collapsed = controlled ?? uncontrolled;
   const bodyId = useId();
 
