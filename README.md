@@ -7,18 +7,30 @@ Run `bun run dev` for the showcase: every token and component, in every state, i
 
 ## Install
 
-The kit is not on npm. `dist/` is committed, so neither way needs a build step in the app.
-React 19, React DOM and `lucide-react` are peer dependencies: the app provides them.
+The kit is published to GitHub Packages, not npm. React 19, React DOM and `lucide-react` are peer
+dependencies: the app provides them.
 
-### From GitHub, at a tagged version
+### From GitHub Packages
 
-```sh
-bun add github:quentinjeanningros/ui-kit#v0.1.0
-# private repo over SSH:
-bun add git+ssh://git@github.com/quentinjeanningros/ui-kit.git#v0.1.0
+Commit this `.npmrc` at the app's root, exactly:
+
+```ini
+@quentinjeanningros:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=${NPM_TOKEN}
 ```
 
-Upgrade by changing the tag.
+Set `NPM_TOKEN` to a GitHub token with `read:packages` (in the shell profile locally), then:
+
+```sh
+bun add @quentinjeanningros/ui-kit
+```
+
+The `.npmrc` only names the variable: a token is never committed. On Vercel, add `NPM_TOKEN` as a
+project environment variable (Settings → Environment Variables, for every environment that builds);
+the install step reads it through the committed `.npmrc`.
+
+`dist/` is also committed, so `bun add github:quentinjeanningros/ui-kit#v0.1.0` still works without
+a registry or a build step.
 
 ### Local link, while working on the kit
 
@@ -77,3 +89,14 @@ Debug controls go in a `DebugDock`, never in a panel floating over the content:
 The page shrinks beside it: the dock sets `--dock-inset-right` (or `-left`) on `<html>` and the
 body's margin follows. A layout that is `position: fixed` to the viewport uses the same variables,
 e.g. `right: var(--dock-inset-right)`.
+
+## Release
+
+1. Bump `version` in `package.json`.
+2. `bun run build`, then `bun run check`.
+3. Commit (with `dist/`) and tag `vX.Y.Z`.
+
+The owner pushes and publishes with `bun publish`. Publishing needs a GitHub token with
+`write:packages`, either in `NPM_TOKEN` (read by the `.npmrc` above) or in `~/.npmrc` as
+`//npm.pkg.github.com/:_authToken=<token>`. `publishConfig` in `package.json` sends it to GitHub
+Packages, and `files` ships only `dist/`, the README and `package.json`.

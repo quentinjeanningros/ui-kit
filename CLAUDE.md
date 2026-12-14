@@ -6,7 +6,7 @@ Guidance for Claude Code in this repository.
 
 The shared React interface kit for every current and future React project, ported from Decalab's
 `src/ui` (branch `canva`) and the generic parts of its editor (menu, popover, toolbar). Apps
-install it from GitHub at a tag or through `bun link` (see README). The Paper file "UI Kit"
+install it from GitHub Packages or through `bun link` (see README). The Paper file "UI Kit"
 (board "00 — Tokens") is the design reference for the tokens; `src/styles/tokens.css` is the code
 source of truth. The `showcase/` app stands in for the Paper component page.
 
@@ -63,8 +63,13 @@ bun run check:dist   # fails if dist/ is not what the source builds
 bun run check        # all of the above checks
 ```
 
-A release: bump `version` in `package.json`, `bun run build`, commit, tag `vX.Y.Z`. The owner
-pushes; never push, merge or open a PR.
+A release: bump `version` in `package.json`, `bun run build`, commit with `dist/`, tag `vX.Y.Z`.
+The owner pushes and runs `bun publish` (GitHub Packages, via `publishConfig`; needs a token with
+`write:packages` in `NPM_TOKEN` or `~/.npmrc`). Never push, publish, merge or open a PR.
+
+Apps install from GitHub Packages with a committed `.npmrc` (exactly the two lines in the README)
+and `NPM_TOKEN` set to a `read:packages` token; on Vercel it is a project environment variable.
+A token is never committed. `files` ships only `dist/`: check with `bun pm pack --dry-run`.
 
 ## Conventions
 
