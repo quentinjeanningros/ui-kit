@@ -931,7 +931,7 @@ button {
  * margin uses (base.css). Full-bleed fixed layouts use the same variables.
  */
 :root[data-dock-right] {
-  --dock-inset-right: var(--panel-width);
+  --dock-inset-right: var(--uk-dock-width);
 }
 
 :root[data-dock-right="collapsed"] {
@@ -939,14 +939,16 @@ button {
 }
 
 :root[data-dock-left] {
-  --dock-inset-left: var(--panel-width);
+  --dock-inset-left: var(--uk-dock-width);
 }
 
 :root[data-dock-left="collapsed"] {
   --dock-inset-left: var(--uk-dock-rail);
 }
 
+/* On a phone the open dock takes at most half the window, so the page keeps the other half. */
 :root {
+  --uk-dock-width: min(var(--panel-width), 50vw);
   --uk-dock-rail: calc(var(--row-height) + 2 * var(--space-1) + 1px);
 }
 
@@ -957,7 +959,7 @@ button {
   z-index: 20;
   display: flex;
   flex-direction: column;
-  width: var(--panel-width);
+  width: var(--uk-dock-width);
   background: var(--color-surface-raised);
   transition: width var(--duration-normal) var(--ease-out);
 }
