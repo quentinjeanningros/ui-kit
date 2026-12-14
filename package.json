@@ -21,6 +21,7 @@
       "default": "./dist/index.js"
     },
     "./styles.css": "./dist/styles.css",
+    "./page.css": "./dist/page.css",
     "./package.json": "./package.json"
   },
   "sideEffects": [

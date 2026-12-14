@@ -1,5 +1,5 @@
 /**
- * Builds dist/: index.js (ESM), the .d.ts files and styles.css.
+ * Builds dist/: index.js (ESM), the .d.ts files, styles.css and the opt-in page.css.
  * With --check, builds into a temporary folder instead and fails if it differs
  * from the committed dist/, so a git dependency always gets current code.
  */
@@ -20,6 +20,7 @@ const tsc = spawnSync("node_modules/.bin/tsc", ["-p", "tsconfig.build.json", "--
 if (tsc.status !== 0) process.exit(tsc.status ?? 1);
 
 writeFileSync(join(outDir, "styles.css"), inlineImports("src/styles.css"));
+writeFileSync(join(outDir, "page.css"), inlineImports("src/styles/page.css"));
 
 if (check) {
   const stale = compare(outDir, "dist");

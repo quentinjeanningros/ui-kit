@@ -1,5 +1,5 @@
 import { PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen } from "lucide-react";
-import { type ReactNode, useId, useLayoutEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { cx } from "../lib/cx";
 import { IconButton } from "./Button";
 
@@ -50,6 +50,23 @@ export function DebugDock({
     root.setAttribute(attribute, collapsed ? "collapsed" : "open");
     return () => root.removeAttribute(attribute);
   }, [side, collapsed]);
+
+  /*
+   * The page margin only animates once the first inset has been painted, two
+   * frames after mount, so an app measuring its layout on load gets the final
+   * width rather than a frame of the transition.
+   */
+  useEffect(() => {
+    const root = document.documentElement;
+    const attribute = `data-dock-${side}-motion`;
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => root.setAttribute(attribute, ""));
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      root.removeAttribute(attribute);
+    };
+  }, [side]);
 
   const toggle = () => {
     setUncontrolled(!collapsed);

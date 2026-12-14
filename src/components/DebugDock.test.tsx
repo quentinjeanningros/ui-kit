@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { hydrateRoot, type Root } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, test, vi } from "vitest";
@@ -21,6 +21,15 @@ describe("DebugDock", () => {
     expect(screen.getByRole("complementary", { name: "Debug" })).toBeTruthy();
     unmount();
     expect(root().hasAttribute("data-dock-right")).toBe(false);
+  });
+
+  test("lets the page margin animate only after the first frames", async () => {
+    const { unmount } = render(<DebugDock>fields</DebugDock>);
+    expect(root().getAttribute("data-dock-right")).toBe("open");
+    expect(root().hasAttribute("data-dock-right-motion")).toBe(false);
+    await waitFor(() => expect(root().hasAttribute("data-dock-right-motion")).toBe(true));
+    unmount();
+    expect(root().hasAttribute("data-dock-right-motion")).toBe(false);
   });
 
   test("collapses to a rail that still reserves its width", () => {

@@ -1,4 +1,7 @@
-/* The kit's one stylesheet: fonts, tokens, page defaults, then every component. */
+/*
+ * The kit's stylesheet: fonts, tokens, defaults scoped to kit elements, then every component.
+ * Page-wide defaults are opt-in, in page.css.
+ */
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/geist-mono";
 /*
@@ -101,48 +104,43 @@
   --color-frame-edge: rgb(0 0 0 / 0.12);
   --shadow-panel: 0 12px 40px rgb(0 0 0 / 0.12), 0 0 0 1px var(--color-border);
 }
-/* Page defaults every app gets with the kit. Layout (heights, overflow) stays with the app. */
-*,
-*::before,
-*::after {
+/*
+ * Defaults scoped to the kit's own elements (any class starting with uk-), so
+ * the app's elements are untouched. Page-wide defaults are opt-in: page.css.
+ * Every selector sits in :where(), so a component rule always wins.
+ */
+:where([class^="uk-"], [class*=" uk-"]),
+:where([class^="uk-"], [class*=" uk-"]) *,
+:where([class^="uk-"], [class*=" uk-"]) *::before,
+:where([class^="uk-"], [class*=" uk-"]) *::after,
+:where([class^="uk-"], [class*=" uk-"])::before,
+:where([class^="uk-"], [class*=" uk-"])::after {
   box-sizing: border-box;
 }
 
-:root {
-  --dock-inset-left: 0px;
-  --dock-inset-right: 0px;
-}
-
-body {
-  margin: 0 var(--dock-inset-right) 0 var(--dock-inset-left);
-  background: var(--color-bg);
+/* The outermost kit element sets the type, whatever the app's body uses. */
+:where([class^="uk-"], [class*=" uk-"]):where(:not([class^="uk-"] *, [class*=" uk-"] *)) {
   color: var(--color-text);
   font-family: var(--font-sans);
   font-size: var(--text-md);
   line-height: 1.4;
   -webkit-font-smoothing: antialiased;
-  transition: margin var(--duration-normal) var(--ease-out);
 }
 
-button,
-input,
-select,
-textarea {
+:where(button, input, select, textarea):where([class^="uk-"], [class*=" uk-"]),
+:where([class^="uk-"], [class*=" uk-"]) :where(button, input, select, textarea) {
   font: inherit;
   color: inherit;
 }
 
-button {
+:where(button):where([class^="uk-"], [class*=" uk-"]),
+:where([class^="uk-"], [class*=" uk-"]) :where(button) {
   cursor: pointer;
 }
 
-:focus-visible {
+:where([class^="uk-"], [class*=" uk-"], [class^="uk-"] *, [class*=" uk-"] *):focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 1px;
-}
-
-::selection {
-  background: color-mix(in srgb, var(--color-accent) 40%, transparent);
 }
 .uk-panel {
   padding: var(--space-2);
@@ -960,9 +958,24 @@ button {
 }
 /*
  * Fixed to one side of the viewport. The page shrinks beside it: the dock
- * sets --dock-inset-left / --dock-inset-right on <html>, which the body's
- * margin uses (base.css). Full-bleed fixed layouts use the same variables.
+ * sets --dock-inset-left / --dock-inset-right on <html> and the body's side
+ * margins follow. Full-bleed fixed layouts use the same variables. The margin
+ * only animates once the dock has settled (data-dock-*-motion), never on load.
  */
+:root {
+  --dock-inset-left: 0px;
+  --dock-inset-right: 0px;
+}
+
+:root:is([data-dock-left], [data-dock-right]) body {
+  margin-right: var(--dock-inset-right);
+  margin-left: var(--dock-inset-left);
+}
+
+:root:is([data-dock-left-motion], [data-dock-right-motion]) body {
+  transition: margin var(--duration-normal) var(--ease-out);
+}
+
 :root[data-dock-right] {
   --dock-inset-right: var(--uk-dock-width);
 }
@@ -1071,7 +1084,7 @@ button {
 
 @media (prefers-reduced-motion: reduce) {
   .uk-dock,
-  body {
+  :root:is([data-dock-left-motion], [data-dock-right-motion]) body {
     transition: none;
   }
 }

@@ -16,6 +16,8 @@ source of truth. The `showcase/` app stands in for the Paper component page.
   (small fixed geometry like a 16px swatch is fine). The UI is pure gray; `--color-accent` is only
   for focus and selection, `--color-danger` only for errors. A new token goes in both themes and
   in the showcase's token list.
+- **Nothing global.** `styles.css` only styles `uk-` elements (and the body's side margins while a
+  dock is mounted). Page-wide rules go in `page.css`, which apps opt into.
 - **No app state.** Components are controlled (`value` + `onChange`), know nothing about stores,
   routing or storage, and never fetch.
 - **States are required.** Every interactive control has rest, hover, active, focus-visible and
@@ -36,8 +38,13 @@ source of truth. The `showcase/` app stands in for the Paper component page.
   `uk-row__label`, `uk-row__value`, `uk-row__input`).
 - `src/hooks/`: `useNumberScrub` (drag / type / keys for every number control), `useDismiss`.
 - `src/lib/`: pure helpers (math, color, cx) with tests.
-- `src/styles/`: `tokens.css`, `base.css` (page defaults, dock insets).
-- `src/styles.css`: the stylesheet entry, importing everything in order.
+- `src/styles/`: `tokens.css`, `base.css` (defaults scoped to `uk-` elements: box sizing, type,
+  focus ring), `page.css` (opt-in page defaults, shipped as `dist/page.css`).
+- `src/styles.css`: the stylesheet entry (fonts, tokens, `base.css`, every component), never
+  styling the app's own elements. Full apps add `page.css` after it; partial users leave it out.
+  The dock's page inset lives in `DebugDock.css`: while mounted, the dock sets `data-dock-<side>` on
+  `<html>`, which drives `--dock-inset-*` and the body's side margins; the margin transition waits
+  for `data-dock-<side>-motion`, set two frames after mount.
 - `src/index.ts`: the public API.
 - `dist/`: built output, committed so git installs need no build.
 

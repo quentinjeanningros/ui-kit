@@ -1,43 +1,38 @@
-/* Page defaults every app gets with the kit. Layout (heights, overflow) stays with the app. */
-*,
-*::before,
-*::after {
+/*
+ * Defaults scoped to the kit's own elements (any class starting with uk-), so
+ * the app's elements are untouched. Page-wide defaults are opt-in: page.css.
+ * Every selector sits in :where(), so a component rule always wins.
+ */
+:where([class^="uk-"], [class*=" uk-"]),
+:where([class^="uk-"], [class*=" uk-"]) *,
+:where([class^="uk-"], [class*=" uk-"]) *::before,
+:where([class^="uk-"], [class*=" uk-"]) *::after,
+:where([class^="uk-"], [class*=" uk-"])::before,
+:where([class^="uk-"], [class*=" uk-"])::after {
   box-sizing: border-box;
 }
 
-:root {
-  --dock-inset-left: 0px;
-  --dock-inset-right: 0px;
-}
-
-body {
-  margin: 0 var(--dock-inset-right) 0 var(--dock-inset-left);
-  background: var(--color-bg);
+/* The outermost kit element sets the type, whatever the app's body uses. */
+:where([class^="uk-"], [class*=" uk-"]):where(:not([class^="uk-"] *, [class*=" uk-"] *)) {
   color: var(--color-text);
   font-family: var(--font-sans);
   font-size: var(--text-md);
   line-height: 1.4;
   -webkit-font-smoothing: antialiased;
-  transition: margin var(--duration-normal) var(--ease-out);
 }
 
-button,
-input,
-select,
-textarea {
+:where(button, input, select, textarea):where([class^="uk-"], [class*=" uk-"]),
+:where([class^="uk-"], [class*=" uk-"]) :where(button, input, select, textarea) {
   font: inherit;
   color: inherit;
 }
 
-button {
+:where(button):where([class^="uk-"], [class*=" uk-"]),
+:where([class^="uk-"], [class*=" uk-"]) :where(button) {
   cursor: pointer;
 }
 
-:focus-visible {
+:where([class^="uk-"], [class*=" uk-"], [class^="uk-"] *, [class*=" uk-"] *):focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 1px;
-}
-
-::selection {
-  background: color-mix(in srgb, var(--color-accent) 40%, transparent);
 }

@@ -1,8 +1,23 @@
 /*
  * Fixed to one side of the viewport. The page shrinks beside it: the dock
- * sets --dock-inset-left / --dock-inset-right on <html>, which the body's
- * margin uses (base.css). Full-bleed fixed layouts use the same variables.
+ * sets --dock-inset-left / --dock-inset-right on <html> and the body's side
+ * margins follow. Full-bleed fixed layouts use the same variables. The margin
+ * only animates once the dock has settled (data-dock-*-motion), never on load.
  */
+:root {
+  --dock-inset-left: 0px;
+  --dock-inset-right: 0px;
+}
+
+:root:is([data-dock-left], [data-dock-right]) body {
+  margin-right: var(--dock-inset-right);
+  margin-left: var(--dock-inset-left);
+}
+
+:root:is([data-dock-left-motion], [data-dock-right-motion]) body {
+  transition: margin var(--duration-normal) var(--ease-out);
+}
+
 :root[data-dock-right] {
   --dock-inset-right: var(--uk-dock-width);
 }
@@ -111,7 +126,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .uk-dock,
-  body {
+  :root:is([data-dock-left-motion], [data-dock-right-motion]) body {
     transition: none;
   }
 }

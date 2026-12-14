@@ -52,8 +52,22 @@ export default defineConfig({
 
 ## Use
 
-Import the stylesheet once, at the app's entry. It holds the Geist fonts, the tokens, page
-defaults and every component's styles.
+Import the stylesheet once, at the app's entry. It holds the Geist fonts, the tokens and every
+component's styles, plus defaults scoped to the kit's own elements (box sizing, type, the focus
+ring): it never styles the app's `body` or elements.
+
+A full app built on the kit (Decalab) also imports `page.css`, after it: the kit's background, type,
+focus ring and selection colour on the whole page, and no body margin. An app that only borrows a
+few components, say a debug dock (Seed Journal), leaves it out and keeps its own page styles.
+
+```tsx
+// Full app
+import "@quentinjeanningros/ui-kit/styles.css";
+import "@quentinjeanningros/ui-kit/page.css";
+
+// Only some components
+import "@quentinjeanningros/ui-kit/styles.css";
+```
 
 ```tsx
 import "@quentinjeanningros/ui-kit/styles.css";
@@ -86,9 +100,11 @@ Debug controls go in a `DebugDock`, never in a panel floating over the content:
 </DebugDock>;
 ```
 
-The page shrinks beside it: the dock sets `--dock-inset-right` (or `-left`) on `<html>` and the
-body's margin follows. A layout that is `position: fixed` to the viewport uses the same variables,
-e.g. `right: var(--dock-inset-right)`.
+The page shrinks beside it, with or without `page.css`: while a dock is mounted it sets
+`--dock-inset-right` (or `-left`) on `<html>` and sets the body's side margins to them. A layout
+that is `position: fixed` to the viewport uses the same variables, e.g.
+`right: var(--dock-inset-right)`; they are `0px` without a dock. The margin animates when the dock
+opens or collapses, never on load, so a layout measured on the first frames gets its final width.
 
 ## Release
 

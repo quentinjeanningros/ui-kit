@@ -1,4 +1,7 @@
-/* The kit's one stylesheet: fonts, tokens, page defaults, then every component. */
+/*
+ * The kit's stylesheet: fonts, tokens, defaults scoped to kit elements, then every component.
+ * Page-wide defaults are opt-in, in page.css.
+ */
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/geist-mono";
 @import "./styles/tokens.css";

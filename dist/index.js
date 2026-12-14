@@ -363,6 +363,17 @@ function DebugDock({ title = "Debug", side = "right", defaultCollapsed, collapse
 		root.setAttribute(attribute, collapsed ? "collapsed" : "open");
 		return () => root.removeAttribute(attribute);
 	}, [side, collapsed]);
+	useEffect(() => {
+		const root = document.documentElement;
+		const attribute = `data-dock-${side}-motion`;
+		let frame = requestAnimationFrame(() => {
+			frame = requestAnimationFrame(() => root.setAttribute(attribute, ""));
+		});
+		return () => {
+			cancelAnimationFrame(frame);
+			root.removeAttribute(attribute);
+		};
+	}, [side]);
 	const toggle = () => {
 		setUncontrolled(!collapsed);
 		onCollapsedChange?.(!collapsed);
