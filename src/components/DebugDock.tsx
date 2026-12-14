@@ -1,5 +1,5 @@
 import { PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen } from "lucide-react";
-import { type ReactNode, useId, useLayoutEffect, useState } from "react";
+import { type ReactNode, useId, useLayoutEffect, useRef, useState } from "react";
 import { cx } from "../lib/cx";
 import { IconButton } from "./Button";
 
@@ -19,7 +19,7 @@ export interface DebugDockProps {
 
 const NARROW_WINDOW_PX = 600;
 
-const isNarrowWindow = () => typeof window !== "undefined" && window.innerWidth < NARROW_WINDOW_PX;
+const isNarrowWindow = () => window.innerWidth < NARROW_WINDOW_PX;
 
 /**
  * Debug panel docked to a side of the window. The page shrinks beside it
@@ -35,9 +35,14 @@ export function DebugDock({
   className,
   children,
 }: DebugDockProps) {
-  const [uncontrolled, setUncontrolled] = useState(() => defaultCollapsed ?? isNarrowWindow());
+  const [uncontrolled, setUncontrolled] = useState(defaultCollapsed ?? false);
   const collapsed = controlled ?? uncontrolled;
   const bodyId = useId();
+  const startState = useRef(defaultCollapsed);
+
+  useLayoutEffect(() => {
+    if (startState.current === undefined && isNarrowWindow()) setUncontrolled(true);
+  }, []);
 
   useLayoutEffect(() => {
     const root = document.documentElement;

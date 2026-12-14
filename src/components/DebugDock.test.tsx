@@ -1,4 +1,6 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { hydrateRoot, type Root } from "react-dom/client";
+import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { DebugDock } from "./DebugDock";
 
@@ -52,5 +54,23 @@ describe("DebugDock", () => {
     vi.stubGlobal("innerWidth", 1280);
     render(<DebugDock>fields</DebugDock>);
     expect(root().getAttribute("data-dock-right")).toBe("open");
+  });
+
+  test("hydrates server markup on a narrow window, then collapses", () => {
+    const html = renderToString(<DebugDock>fields</DebugDock>);
+    vi.stubGlobal("innerWidth", 375);
+    const errors = vi.spyOn(console, "error").mockImplementation(() => {});
+    const container = document.createElement("div");
+    container.innerHTML = html;
+    document.body.append(container);
+    let root: Root | undefined;
+    act(() => {
+      root = hydrateRoot(container, <DebugDock>fields</DebugDock>);
+    });
+    expect(errors).not.toHaveBeenCalled();
+    expect(container.querySelector("[data-collapsed]")).not.toBeNull();
+    act(() => root?.unmount());
+    container.remove();
+    errors.mockRestore();
   });
 });
