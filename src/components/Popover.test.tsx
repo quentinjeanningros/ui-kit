@@ -73,3 +73,52 @@ describe("Popover with a Menu", () => {
     expect(screen.queryByRole("menu")).toBeNull();
   });
 });
+
+function Nested() {
+  return (
+    <Popover title="Layer" trigger={(props) => <Button {...props}>Outer</Button>}>
+      <Popover kind="menu" trigger={(props) => <Button {...props}>Blend</Button>}>
+        <Menu label="Blend">
+          <MenuItem onSelect={vi.fn()}>Multiply</MenuItem>
+        </Menu>
+      </Popover>
+    </Popover>
+  );
+}
+
+describe("nested popovers", () => {
+  test("Escape closes the inner popover first, then the outer, returning focus each time", () => {
+    render(<Nested />);
+    fireEvent.click(screen.getByRole("button", { name: "Outer" }));
+    const inner = screen.getByRole("button", { name: "Blend" });
+    fireEvent.click(inner);
+    expect(document.activeElement).toBe(item(/Multiply/));
+
+    fireEvent.keyDown(document.activeElement ?? document, { key: "Escape" });
+    expect(screen.queryByRole("menu")).toBeNull();
+    expect(screen.getByRole("dialog", { name: "Layer" })).toBeTruthy();
+    expect(document.activeElement).toBe(inner);
+
+    fireEvent.keyDown(document.activeElement ?? document, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Outer" }));
+  });
+
+  test("a press inside the outer panel closes only the inner popover", () => {
+    render(<Nested />);
+    fireEvent.click(screen.getByRole("button", { name: "Outer" }));
+    fireEvent.click(screen.getByRole("button", { name: "Blend" }));
+    fireEvent.pointerDown(screen.getByText("Layer"));
+    expect(screen.queryByRole("menu")).toBeNull();
+    expect(screen.getByRole("dialog", { name: "Layer" })).toBeTruthy();
+  });
+
+  test("a drag that starts inside and ends outside keeps it open", () => {
+    render(<BoardMenu />);
+    fireEvent.click(trigger());
+    fireEvent.pointerDown(item(/Open/));
+    fireEvent.pointerUp(screen.getByText("elsewhere"));
+    fireEvent.click(screen.getByText("elsewhere"));
+    expect(screen.getByRole("menu")).toBeTruthy();
+  });
+});

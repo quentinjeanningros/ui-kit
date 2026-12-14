@@ -27,7 +27,16 @@ function IconButton({ label, icon, variant = "ghost", className, type = "button"
 	});
 }
 // src/hooks/useDismiss.ts
-/** Close a popover-like element on outside pointer press or Escape, while `active`. */
+var openLayers = /* @__PURE__ */ new Set();
+/** True when another open layer sits inside this one, e.g. a popover in a popover. */
+function hasOpenChild(ref) {
+	for (const other of openLayers) if (other !== ref && other.current && ref.current?.contains(other.current)) return true;
+	return false;
+}
+/**
+* Close a popover-like element on outside pointer press or Escape, while `active`.
+* Escape only closes the innermost open layer, so nested popovers close one at a time.
+*/
 function useDismiss(ref, onDismiss, active) {
 	useEffect(() => {
 		if (!active) return;
@@ -35,11 +44,13 @@ function useDismiss(ref, onDismiss, active) {
 			if (event.target instanceof Node && !ref.current?.contains(event.target)) onDismiss();
 		};
 		const onKeyDown = (event) => {
-			if (event.key === "Escape") onDismiss();
+			if (event.key === "Escape" && !hasOpenChild(ref)) onDismiss();
 		};
+		openLayers.add(ref);
 		document.addEventListener("pointerdown", onPointerDown);
 		document.addEventListener("keydown", onKeyDown);
 		return () => {
+			openLayers.delete(ref);
 			document.removeEventListener("pointerdown", onPointerDown);
 			document.removeEventListener("keydown", onKeyDown);
 		};
