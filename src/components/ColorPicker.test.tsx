@@ -23,6 +23,14 @@ describe("ColorPicker", () => {
     expect(hex().value).toBe("00ff00");
   });
 
+  test("shows a typed short hex in full even when the color does not change", () => {
+    render(<ColorPicker value="#ffffff" onChange={vi.fn()} />);
+    const hex = screen.getByRole("textbox", { name: "Hex color" }) as HTMLInputElement;
+    fireEvent.change(hex, { target: { value: "#FFF" } });
+    fireEvent.keyDown(hex, { key: "Enter" });
+    expect(hex.value).toBe("ffffff");
+  });
+
   test("hue arrows turn the hue, wrapping at 360", () => {
     const onChange = vi.fn();
     render(<ColorPicker value="#ff0000" onChange={onChange} />);

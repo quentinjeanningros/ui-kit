@@ -171,8 +171,8 @@ function HexInput({ value, onCommit }: { value: string; onCommit: (hex: string) 
   const [draft, setDraft] = useState(value.slice(1));
   const commit = () => {
     const hex = normalizeHex(draft);
+    setDraft((hex ?? value).slice(1));
     if (hex) onCommit(hex);
-    else setDraft(value.slice(1));
   };
   return (
     <label className="uk-picker__hex">
