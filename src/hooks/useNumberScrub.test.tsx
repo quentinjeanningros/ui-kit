@@ -81,6 +81,14 @@ describe("keyboard", () => {
     expect(onChange).toHaveBeenCalledTimes(3);
   });
 
+  test("End reaches max even when max is off the step grid", () => {
+    const onChange = vi.fn();
+    render(<NumberField label="N" value={0} min={0} max={10} step={3} onChange={onChange} />);
+    const field = screen.getByRole("slider", { name: "N" });
+    fireEvent.keyDown(field, { key: "End" });
+    expect(onChange).toHaveBeenLastCalledWith(10);
+  });
+
   test("does nothing when disabled", () => {
     const onChange = vi.fn();
     render(<Slider disabled onChange={onChange} />);

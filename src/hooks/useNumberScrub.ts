@@ -62,7 +62,8 @@ export function useNumberScrub<T extends HTMLElement>({
   const formatted = value.toFixed(decimalsOf(step));
 
   const commit = (next: number) => {
-    const snapped = clamp(roundToStep(next, step, min), min, max);
+    const snapped =
+      next >= max ? max : next <= min ? min : clamp(roundToStep(next, step, min), min, max);
     if (snapped !== value) onChange(snapped);
   };
 

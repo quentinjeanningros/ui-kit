@@ -546,7 +546,7 @@ function useNumberScrub({ value, min, max, step = 1, disabled = false, onChange,
 	const editDone = useRef(false);
 	const formatted = value.toFixed(decimalsOf(step));
 	const commit = (next) => {
-		const snapped = clamp(roundToStep(next, step, min), min, max);
+		const snapped = next >= max ? max : next <= min ? min : clamp(roundToStep(next, step, min), min, max);
 		if (snapped !== value) onChange(snapped);
 	};
 	const startEditing = () => {
