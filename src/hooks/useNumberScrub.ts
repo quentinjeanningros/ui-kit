@@ -112,6 +112,7 @@ export function useNumberScrub<T extends HTMLElement>({
       if (state.travelled < DRAG_THRESHOLD_PX) startEditing();
     },
     onPointerCancel: endDrag,
+    onLostPointerCapture: endDrag,
     onKeyDown: (event: KeyboardEvent<T>) => {
       if (disabled || editing) return;
       const big = step * SHIFT_FACTOR;

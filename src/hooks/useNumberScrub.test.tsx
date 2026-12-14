@@ -123,6 +123,18 @@ describe("pointer", () => {
     expect(onChange).toHaveBeenLastCalledWith(5);
   });
 
+  test("losing pointer capture ends the drag, so a later hover does not scrub", () => {
+    const onChange = vi.fn();
+    render(<Slider onChange={onChange} />);
+    fireEvent.pointerDown(slider(), { pointerId: 1, button: 0, clientX: 0 });
+    fireEvent.pointerMove(slider(), { pointerId: 1, clientX: 10 });
+    fireEvent.lostPointerCapture(slider(), { pointerId: 1 });
+    onChange.mockClear();
+    fireEvent.pointerMove(slider(), { pointerId: 1, clientX: 40 });
+    expect(onChange).not.toHaveBeenCalled();
+    expect(slider().hasAttribute("data-active")).toBe(false);
+  });
+
   test("a press without a drag does not change the value", () => {
     const onChange = vi.fn();
     render(<Slider onChange={onChange} />);

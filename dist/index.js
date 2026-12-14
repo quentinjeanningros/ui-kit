@@ -580,6 +580,7 @@ function useNumberScrub({ value, min, max, step = 1, disabled = false, onChange,
 				if (state.travelled < 3) startEditing();
 			},
 			onPointerCancel: endDrag,
+			onLostPointerCapture: endDrag,
 			onKeyDown: (event) => {
 				if (disabled || editing) return;
 				const big = step * 10;
