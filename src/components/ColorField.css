@@ -1,0 +1,22 @@
+.uk-color {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.uk-color__row {
+  width: 100%;
+}
+
+.uk-color__row[aria-expanded="true"] {
+  background: var(--color-field-hover);
+}
+
+.uk-color__swatch {
+  position: relative;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px var(--color-border);
+}

@@ -1,0 +1,117 @@
+.uk-picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-field);
+}
+
+/* Saturation left → right, brightness bottom → top, over the current hue. */
+.uk-picker__area {
+  position: relative;
+  height: 140px;
+  border-radius: 4px;
+  background-image:
+    linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, transparent);
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.uk-picker__hue {
+  position: relative;
+  height: 12px;
+  border-radius: 6px;
+  background: linear-gradient(
+    to right,
+    #f00 0%,
+    #ff0 17%,
+    #0f0 33%,
+    #0ff 50%,
+    #00f 67%,
+    #f0f 83%,
+    #f00 100%
+  );
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.uk-picker__thumb {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 2px #fff,
+    0 0 0 3px rgb(0 0 0 / 0.4);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.uk-picker__hue .uk-picker__thumb {
+  top: 50%;
+}
+
+.uk-picker__area:focus-visible,
+.uk-picker__hue:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.uk-picker__hex {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 26px;
+  padding: 0 var(--space-2);
+  border-radius: 4px;
+  background: var(--color-field-hover);
+}
+
+.uk-picker__hex:focus-within {
+  box-shadow: inset 0 0 0 1px var(--color-accent);
+}
+
+.uk-picker__hex-label {
+  color: var(--color-text-subtle);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.uk-picker__hex-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  text-transform: uppercase;
+}
+
+.uk-picker__swatches {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 4px;
+}
+
+.uk-picker__swatch {
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  box-shadow: inset 0 0 0 1px var(--color-border);
+}
+
+.uk-picker__swatch:hover {
+  box-shadow:
+    inset 0 0 0 1px var(--color-border),
+    0 0 0 1px var(--color-text-subtle);
+}
+
+.uk-picker__swatch[aria-pressed="true"] {
+  box-shadow:
+    0 0 0 1px var(--color-field),
+    0 0 0 2px var(--color-text);
+}
