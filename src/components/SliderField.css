@@ -1,0 +1,28 @@
+.uk-slider {
+  overflow: hidden;
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.uk-slider[data-editing] {
+  cursor: text;
+}
+
+/* The row itself is the track: the fill grows from the left with the value. */
+.uk-slider__fill {
+  position: absolute;
+  inset: 0;
+  background: var(--color-field-fill);
+  transform: scaleX(var(--uk-ratio));
+  transform-origin: left center;
+  pointer-events: none;
+}
+
+.uk-slider:hover .uk-slider__fill,
+.uk-slider[data-active] .uk-slider__fill {
+  background: var(--color-field-active);
+}
+
+.uk-slider[aria-disabled="true"] .uk-slider__fill {
+  background: var(--color-field-fill);
+}

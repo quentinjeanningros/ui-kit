@@ -1,0 +1,8 @@
+.uk-number {
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.uk-number[data-editing] {
+  cursor: text;
+}
