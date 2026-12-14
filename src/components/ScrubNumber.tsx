@@ -36,20 +36,24 @@ export function ScrubNumber({
 
   return (
     <span
-      {...targetProps}
       className="uk-scrub"
-      role="slider"
-      tabIndex={disabled ? -1 : 0}
-      aria-label={label}
-      aria-valuemin={min}
-      aria-valuemax={max}
-      aria-valuenow={value}
-      aria-valuetext={unit ? `${formatted}${unit}` : formatted}
-      aria-disabled={disabled || undefined}
       data-editing={editing || undefined}
       data-active={scrubbing || undefined}
     >
-      {editing ? (
+      {!editing && <span aria-hidden>{formatted}</span>}
+      <span
+        {...targetProps}
+        className="uk-scrub__hit"
+        role="slider"
+        tabIndex={disabled ? -1 : 0}
+        aria-label={label}
+        aria-valuemin={min}
+        aria-valuemax={max}
+        aria-valuenow={value}
+        aria-valuetext={unit ? `${formatted}${unit}` : formatted}
+        aria-disabled={disabled || undefined}
+      />
+      {editing && (
         <input
           {...inputProps}
           className="uk-scrub__input"
@@ -57,10 +61,12 @@ export function ScrubNumber({
           // biome-ignore lint/a11y/noAutofocus: the input only appears after the user asks to type
           autoFocus
         />
-      ) : (
-        formatted
       )}
-      {unit && <span className="uk-scrub__unit">{unit}</span>}
+      {unit && (
+        <span className="uk-scrub__unit" aria-hidden>
+          {unit}
+        </span>
+      )}
     </span>
   );
 }

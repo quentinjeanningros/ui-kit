@@ -314,6 +314,7 @@ button {
 }
 
 .uk-row[aria-disabled="true"],
+.uk-row:has(> [aria-disabled="true"]),
 .uk-row:has(> :disabled) {
   background: var(--color-field);
   opacity: var(--opacity-disabled);
@@ -321,11 +322,13 @@ button {
 }
 
 .uk-row[aria-disabled="true"] *,
+.uk-row:has(> [aria-disabled="true"]) *,
 .uk-row:has(> :disabled) * {
   cursor: not-allowed;
 }
 
 .uk-row:focus-visible,
+.uk-row:has(> .uk-row__hit:focus-visible),
 .uk-row:has(select:focus-visible) {
   outline: 2px solid var(--color-accent);
   outline-offset: 1px;
@@ -336,6 +339,14 @@ button {
   outline: none;
   background: var(--color-field-hover);
   box-shadow: inset 0 0 0 1px var(--color-accent);
+}
+
+/* Number rows: the focusable slider covers the row; the typing input sits above it. */
+.uk-row__hit {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  outline: none;
 }
 
 .uk-row__label {
@@ -428,6 +439,7 @@ button {
 }
 /* Compact draggable number, e.g. a layer's opacity in a list row. */
 .uk-scrub {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: flex-end;
@@ -458,7 +470,7 @@ button {
   color: var(--color-text);
 }
 
-.uk-scrub:focus-visible {
+.uk-scrub:has(> .uk-scrub__hit:focus-visible) {
   outline: 2px solid var(--color-accent);
   outline-offset: 1px;
 }
@@ -469,14 +481,22 @@ button {
   cursor: text;
 }
 
-.uk-scrub[aria-disabled="true"] {
+.uk-scrub:has(> [aria-disabled="true"]) {
   background: transparent;
   color: var(--color-text-muted);
   opacity: var(--opacity-disabled);
   cursor: not-allowed;
 }
 
+.uk-scrub__hit {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  outline: none;
+}
+
 .uk-scrub__input {
+  position: relative;
   width: 4ch;
   padding: 0;
   border: 0;

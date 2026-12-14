@@ -132,7 +132,7 @@ describe("pointer", () => {
     onChange.mockClear();
     fireEvent.pointerMove(slider(), { pointerId: 1, clientX: 40 });
     expect(onChange).not.toHaveBeenCalled();
-    expect(slider().hasAttribute("data-active")).toBe(false);
+    expect(slider().closest("[data-active]")).toBeNull();
   });
 
   test("a press without a drag does not change the value", () => {
@@ -185,6 +185,14 @@ describe("click to type", () => {
     fireEvent.keyDown(again, { key: "Enter" });
     expect(onChange).not.toHaveBeenCalled();
     expect(slider().getAttribute("aria-valuenow")).toBe("50");
+  });
+
+  test("the input sits beside the slider, not inside it", () => {
+    render(<Slider />);
+    expect(slider().getAttribute("aria-description")).toBe("Enter to type a value");
+    const input = click();
+    expect(slider().contains(input)).toBe(false);
+    expect(slider().parentElement?.contains(input)).toBe(true);
   });
 
   test("Enter on the focused row opens the input", () => {

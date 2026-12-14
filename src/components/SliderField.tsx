@@ -1,4 +1,4 @@
-import { type CSSProperties, useId } from "react";
+import type { CSSProperties } from "react";
 import { useNumberScrub } from "../hooks/useNumberScrub";
 import { clamp } from "../lib/math";
 
@@ -28,7 +28,6 @@ export function SliderField({
   disabled = false,
   onChange,
 }: SliderFieldProps) {
-  const labelId = useId();
   const { editing, scrubbing, formatted, targetProps, inputProps } = useNumberScrub<HTMLDivElement>(
     { value, min, max, step, disabled, onChange },
   );
@@ -36,25 +35,34 @@ export function SliderField({
 
   return (
     <div
-      {...targetProps}
       className="uk-row uk-slider"
       style={{ "--uk-ratio": ratio } as CSSProperties}
-      role="slider"
-      tabIndex={disabled ? -1 : 0}
-      aria-labelledby={labelId}
-      aria-valuemin={min}
-      aria-valuemax={max}
-      aria-valuenow={value}
-      aria-valuetext={unit ? `${formatted} ${unit}` : formatted}
-      aria-disabled={disabled || undefined}
       data-editing={editing || undefined}
       data-active={scrubbing || undefined}
     >
       <span className="uk-slider__fill" />
-      <span id={labelId} className="uk-row__label">
+      <span className="uk-row__label" aria-hidden>
         {label}
       </span>
-      {editing ? (
+      {!editing && (
+        <span className="uk-row__value" aria-hidden>
+          {formatted}
+          {unit && <span className="uk-row__unit">{unit}</span>}
+        </span>
+      )}
+      <div
+        {...targetProps}
+        className="uk-row__hit"
+        role="slider"
+        tabIndex={disabled ? -1 : 0}
+        aria-label={label}
+        aria-valuemin={min}
+        aria-valuemax={max}
+        aria-valuenow={value}
+        aria-valuetext={unit ? `${formatted} ${unit}` : formatted}
+        aria-disabled={disabled || undefined}
+      />
+      {editing && (
         <input
           {...inputProps}
           className="uk-row__input"
@@ -62,11 +70,6 @@ export function SliderField({
           // biome-ignore lint/a11y/noAutofocus: the input only appears after the user asks to type
           autoFocus
         />
-      ) : (
-        <span className="uk-row__value">
-          {formatted}
-          {unit && <span className="uk-row__unit">{unit}</span>}
-        </span>
       )}
     </div>
   );

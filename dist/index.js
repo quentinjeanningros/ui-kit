@@ -522,6 +522,7 @@ function MenuLabel({ children }) {
 function MenuSeparator() {
 	return /* @__PURE__ */ jsx("hr", { className: "uk-menu__separator" });
 }
+var EDIT_HINT = "Enter to type a value";
 /** Value after a scrub of `dx` pixels, unrounded so slow drags accumulate. */
 function scrubValue(raw, dx, span, min, max, fine) {
 	const speed = fine ? .1 : 1;
@@ -532,7 +533,7 @@ function scrubValue(raw, dx, span, min, max, fine) {
 * horizontally to scrub, click (or Enter) to type, arrows to nudge, Page
 * Up/Down for big steps, Home/End for min/max, Escape to cancel typing.
 * Spread `targetProps` on the always-mounted focusable element; render an
-* input with `inputProps` while `editing`.
+* input with `inputProps` next to it (never inside it) while `editing`.
 */
 function useNumberScrub({ value, min, max, step = 1, disabled = false, onChange, pixelsPerRange }) {
 	const [editing, setEditing] = useState(false);
@@ -569,6 +570,7 @@ function useNumberScrub({ value, min, max, step = 1, disabled = false, onChange,
 		formatted,
 		targetProps: {
 			ref: targetRef,
+			"aria-description": disabled ? void 0 : EDIT_HINT,
 			onPointerDown: (event) => {
 				if (disabled || editing || event.button !== 0) return;
 				event.currentTarget.setPointerCapture?.(event.pointerId);
@@ -663,34 +665,43 @@ function NumberField({ label, ariaLabel, value, min, max, step = 1, unit, perPix
 	});
 	const name = ariaLabel ?? label;
 	return /* @__PURE__ */ jsxs("div", {
-		...targetProps,
 		className: "uk-row uk-number",
-		role: "slider",
-		tabIndex: disabled ? -1 : 0,
-		"aria-label": name,
-		"aria-valuemin": min,
-		"aria-valuemax": max,
-		"aria-valuenow": value,
-		"aria-valuetext": unit ? `${formatted} ${unit}` : formatted,
-		"aria-disabled": disabled || void 0,
 		"data-editing": editing || void 0,
 		"data-active": scrubbing || void 0,
-		title: name,
-		children: [/* @__PURE__ */ jsx("span", {
-			className: "uk-row__label",
-			children: label
-		}), editing ? /* @__PURE__ */ jsx("input", {
-			...inputProps,
-			className: "uk-row__input",
-			"aria-label": name,
-			autoFocus: true
-		}) : /* @__PURE__ */ jsxs("span", {
-			className: "uk-row__value",
-			children: [formatted, unit && /* @__PURE__ */ jsx("span", {
-				className: "uk-row__unit",
-				children: unit
-			})]
-		})]
+		children: [
+			/* @__PURE__ */ jsx("span", {
+				className: "uk-row__label",
+				"aria-hidden": true,
+				children: label
+			}),
+			!editing && /* @__PURE__ */ jsxs("span", {
+				className: "uk-row__value",
+				"aria-hidden": true,
+				children: [formatted, unit && /* @__PURE__ */ jsx("span", {
+					className: "uk-row__unit",
+					children: unit
+				})]
+			}),
+			/* @__PURE__ */ jsx("div", {
+				...targetProps,
+				className: "uk-row__hit",
+				role: "slider",
+				tabIndex: disabled ? -1 : 0,
+				"aria-label": name,
+				"aria-valuemin": min,
+				"aria-valuemax": max,
+				"aria-valuenow": value,
+				"aria-valuetext": unit ? `${formatted} ${unit}` : formatted,
+				"aria-disabled": disabled || void 0,
+				title: name
+			}),
+			editing && /* @__PURE__ */ jsx("input", {
+				...inputProps,
+				className: "uk-row__input",
+				"aria-label": name,
+				autoFocus: true
+			})
+		]
 	});
 }
 // src/components/ReadoutRow.tsx
@@ -724,27 +735,38 @@ function ScrubNumber({ label, value, min, max, step = 1, unit, disabled = false,
 		pixelsPerRange: 200
 	});
 	return /* @__PURE__ */ jsxs("span", {
-		...targetProps,
 		className: "uk-scrub",
-		role: "slider",
-		tabIndex: disabled ? -1 : 0,
-		"aria-label": label,
-		"aria-valuemin": min,
-		"aria-valuemax": max,
-		"aria-valuenow": value,
-		"aria-valuetext": unit ? `${formatted}${unit}` : formatted,
-		"aria-disabled": disabled || void 0,
 		"data-editing": editing || void 0,
 		"data-active": scrubbing || void 0,
-		children: [editing ? /* @__PURE__ */ jsx("input", {
-			...inputProps,
-			className: "uk-scrub__input",
-			"aria-label": label,
-			autoFocus: true
-		}) : formatted, unit && /* @__PURE__ */ jsx("span", {
-			className: "uk-scrub__unit",
-			children: unit
-		})]
+		children: [
+			!editing && /* @__PURE__ */ jsx("span", {
+				"aria-hidden": true,
+				children: formatted
+			}),
+			/* @__PURE__ */ jsx("span", {
+				...targetProps,
+				className: "uk-scrub__hit",
+				role: "slider",
+				tabIndex: disabled ? -1 : 0,
+				"aria-label": label,
+				"aria-valuemin": min,
+				"aria-valuemax": max,
+				"aria-valuenow": value,
+				"aria-valuetext": unit ? `${formatted}${unit}` : formatted,
+				"aria-disabled": disabled || void 0
+			}),
+			editing && /* @__PURE__ */ jsx("input", {
+				...inputProps,
+				className: "uk-scrub__input",
+				"aria-label": label,
+				autoFocus: true
+			}),
+			unit && /* @__PURE__ */ jsx("span", {
+				className: "uk-scrub__unit",
+				"aria-hidden": true,
+				children: unit
+			})
+		]
 	});
 }
 // src/components/Section.tsx
@@ -862,7 +884,6 @@ function SelectField({ label, value, options, disabled = false, onChange }) {
 * arrow keys to nudge (Shift = ×10), Page Up/Down for ×10, Home/End for min/max.
 */
 function SliderField({ label, value, min, max, step = 1, unit, disabled = false, onChange }) {
-	const labelId = useId();
 	const { editing, scrubbing, formatted, targetProps, inputProps } = useNumberScrub({
 		value,
 		min,
@@ -873,37 +894,42 @@ function SliderField({ label, value, min, max, step = 1, unit, disabled = false,
 	});
 	const ratio = max > min ? (clamp(value, min, max) - min) / (max - min) : 0;
 	return /* @__PURE__ */ jsxs("div", {
-		...targetProps,
 		className: "uk-row uk-slider",
 		style: { "--uk-ratio": ratio },
-		role: "slider",
-		tabIndex: disabled ? -1 : 0,
-		"aria-labelledby": labelId,
-		"aria-valuemin": min,
-		"aria-valuemax": max,
-		"aria-valuenow": value,
-		"aria-valuetext": unit ? `${formatted} ${unit}` : formatted,
-		"aria-disabled": disabled || void 0,
 		"data-editing": editing || void 0,
 		"data-active": scrubbing || void 0,
 		children: [
 			/* @__PURE__ */ jsx("span", { className: "uk-slider__fill" }),
 			/* @__PURE__ */ jsx("span", {
-				id: labelId,
 				className: "uk-row__label",
+				"aria-hidden": true,
 				children: label
 			}),
-			editing ? /* @__PURE__ */ jsx("input", {
-				...inputProps,
-				className: "uk-row__input",
-				"aria-label": label,
-				autoFocus: true
-			}) : /* @__PURE__ */ jsxs("span", {
+			!editing && /* @__PURE__ */ jsxs("span", {
 				className: "uk-row__value",
+				"aria-hidden": true,
 				children: [formatted, unit && /* @__PURE__ */ jsx("span", {
 					className: "uk-row__unit",
 					children: unit
 				})]
+			}),
+			/* @__PURE__ */ jsx("div", {
+				...targetProps,
+				className: "uk-row__hit",
+				role: "slider",
+				tabIndex: disabled ? -1 : 0,
+				"aria-label": label,
+				"aria-valuemin": min,
+				"aria-valuemax": max,
+				"aria-valuenow": value,
+				"aria-valuetext": unit ? `${formatted} ${unit}` : formatted,
+				"aria-disabled": disabled || void 0
+			}),
+			editing && /* @__PURE__ */ jsx("input", {
+				...inputProps,
+				className: "uk-row__input",
+				"aria-label": label,
+				autoFocus: true
 			})
 		]
 	});

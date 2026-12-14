@@ -12,6 +12,7 @@ export interface NumberScrubOptions {
 export declare const DRAG_THRESHOLD_PX = 3;
 /** Shift while dragging: 10× finer. Shift (or Page Up/Down) with keys: 10× bigger steps. */
 export declare const SHIFT_FACTOR = 10;
+export declare const EDIT_HINT = "Enter to type a value";
 /** Value after a scrub of `dx` pixels, unrounded so slow drags accumulate. */
 export declare function scrubValue(raw: number, dx: number, span: number, min: number, max: number, fine: boolean): number;
 /**
@@ -19,7 +20,7 @@ export declare function scrubValue(raw: number, dx: number, span: number, min: n
  * horizontally to scrub, click (or Enter) to type, arrows to nudge, Page
  * Up/Down for big steps, Home/End for min/max, Escape to cancel typing.
  * Spread `targetProps` on the always-mounted focusable element; render an
- * input with `inputProps` while `editing`.
+ * input with `inputProps` next to it (never inside it) while `editing`.
  */
 export declare function useNumberScrub<T extends HTMLElement>({ value, min, max, step, disabled, onChange, pixelsPerRange, }: NumberScrubOptions): {
     editing: boolean;
@@ -27,6 +28,7 @@ export declare function useNumberScrub<T extends HTMLElement>({ value, min, max,
     formatted: string;
     targetProps: {
         ref: import("react").RefObject<T | null>;
+        "aria-description": string | undefined;
         onPointerDown: (event: PointerEvent<T>) => void;
         onPointerMove: (event: PointerEvent<T>) => void;
         onPointerUp: (event: PointerEvent<T>) => void;

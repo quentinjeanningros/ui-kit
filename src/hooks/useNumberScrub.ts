@@ -15,6 +15,7 @@ export interface NumberScrubOptions {
 export const DRAG_THRESHOLD_PX = 3;
 /** Shift while dragging: 10× finer. Shift (or Page Up/Down) with keys: 10× bigger steps. */
 export const SHIFT_FACTOR = 10;
+export const EDIT_HINT = "Enter to type a value";
 
 interface DragState {
   pointerId: number;
@@ -42,7 +43,7 @@ export function scrubValue(
  * horizontally to scrub, click (or Enter) to type, arrows to nudge, Page
  * Up/Down for big steps, Home/End for min/max, Escape to cancel typing.
  * Spread `targetProps` on the always-mounted focusable element; render an
- * input with `inputProps` while `editing`.
+ * input with `inputProps` next to it (never inside it) while `editing`.
  */
 export function useNumberScrub<T extends HTMLElement>({
   value,
@@ -88,6 +89,7 @@ export function useNumberScrub<T extends HTMLElement>({
 
   const targetProps = {
     ref: targetRef,
+    "aria-description": disabled ? undefined : EDIT_HINT,
     onPointerDown: (event: PointerEvent<T>) => {
       if (disabled || editing || event.button !== 0) return;
       event.currentTarget.setPointerCapture?.(event.pointerId);
