@@ -25,14 +25,16 @@ export interface ColorPickerProps {
   id?: string;
 }
 
-/** Saturation/brightness area, hue bar, hex input and swatches. No alpha. */
+/**
+ * Saturation/brightness area, hue bar, hex input and swatches. No alpha.
+ * HSV is kept locally: converting grays back from hex would lose the hue.
+ */
 export function ColorPicker({
   value,
   onChange,
   swatches = DEFAULT_SWATCHES,
   id,
 }: ColorPickerProps) {
-  // HSV is kept locally: converting grays back from hex would lose the hue.
   const [hsv, setHsv] = useState<Hsv>(() => hexToHsv(value));
   const [seenValue, setSeenValue] = useState(value);
   if (value !== seenValue) {

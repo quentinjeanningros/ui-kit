@@ -8,5 +8,8 @@ export interface ColorPickerProps {
     swatches?: readonly string[];
     id?: string;
 }
-/** Saturation/brightness area, hue bar, hex input and swatches. No alpha. */
+/**
+ * Saturation/brightness area, hue bar, hex input and swatches. No alpha.
+ * HSV is kept locally: converting grays back from hex would lose the hue.
+ */
 export declare function ColorPicker({ value, onChange, swatches, id, }: ColorPickerProps): import("react").JSX.Element;

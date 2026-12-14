@@ -112,7 +112,10 @@ var DEFAULT_SWATCHES = [
 	"#2f6fe4",
 	"#7b3fe4"
 ];
-/** Saturation/brightness area, hue bar, hex input and swatches. No alpha. */
+/**
+* Saturation/brightness area, hue bar, hex input and swatches. No alpha.
+* HSV is kept locally: converting grays back from hex would lose the hue.
+*/
 function ColorPicker({ value, onChange, swatches = DEFAULT_SWATCHES, id }) {
 	const [hsv, setHsv] = useState(() => hexToHsv(value));
 	const [seenValue, setSeenValue] = useState(value);
