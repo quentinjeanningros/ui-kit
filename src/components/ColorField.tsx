@@ -21,13 +21,18 @@ export function ColorField({
 }: ColorFieldProps) {
   const [open, setOpen] = useState(false);
   const wrapperRef = useRef<HTMLDivElement>(null);
+  const rowRef = useRef<HTMLButtonElement>(null);
   const pickerId = useId();
-  const close = useCallback(() => setOpen(false), []);
+  const close = useCallback(() => {
+    if (wrapperRef.current?.contains(document.activeElement)) rowRef.current?.focus();
+    setOpen(false);
+  }, []);
   useDismiss(wrapperRef, close, open);
 
   return (
     <div ref={wrapperRef} className="uk-color">
       <button
+        ref={rowRef}
         type="button"
         className="uk-row uk-color__row"
         aria-expanded={open}

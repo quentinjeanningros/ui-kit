@@ -298,12 +298,17 @@ function HexInput({ value, onCommit }) {
 function ColorField({ label, value, swatches, disabled = false, onChange }) {
 	const [open, setOpen] = useState(false);
 	const wrapperRef = useRef(null);
+	const rowRef = useRef(null);
 	const pickerId = useId();
-	useDismiss(wrapperRef, useCallback(() => setOpen(false), []), open);
+	useDismiss(wrapperRef, useCallback(() => {
+		if (wrapperRef.current?.contains(document.activeElement)) rowRef.current?.focus();
+		setOpen(false);
+	}, []), open);
 	return /* @__PURE__ */ jsxs("div", {
 		ref: wrapperRef,
 		className: "uk-color",
 		children: [/* @__PURE__ */ jsxs("button", {
+			ref: rowRef,
 			type: "button",
 			className: "uk-row uk-color__row",
 			"aria-expanded": open,

@@ -54,6 +54,17 @@ describe("ColorField", () => {
     expect(screen.queryByRole("slider", { name: "Hue" })).toBeNull();
   });
 
+  test("Escape from inside the picker gives focus back to the row", () => {
+    render(<ColorField label="Fill" value="#ffcc00" onChange={vi.fn()} />);
+    const row = screen.getByRole("button", { name: /Fill/ });
+    fireEvent.click(row);
+    const hue = screen.getByRole("slider", { name: "Hue" });
+    hue.focus();
+    fireEvent.keyDown(hue, { key: "Escape" });
+    expect(screen.queryByRole("slider", { name: "Hue" })).toBeNull();
+    expect(document.activeElement).toBe(row);
+  });
+
   test("stays folded when disabled", () => {
     render(<ColorField label="Fill" value="#ffcc00" disabled onChange={vi.fn()} />);
     fireEvent.click(screen.getByRole("button", { name: /Fill/ }));
