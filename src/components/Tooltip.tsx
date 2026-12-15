@@ -33,11 +33,21 @@ export interface TooltipOptions {
   shortcut?: string;
   /** Preferred side; flips when there is no room. Default "top". */
   placement?: TooltipPlacement;
+  /**
+   * The trigger's accessible name, when known. A label that only repeats it is still shown but
+   * left out of aria-describedby, so screen readers do not read it twice.
+   */
+  name?: string;
 }
 
 export interface TooltipProps extends TooltipOptions {
-  /** One element that takes a ref, e.g. a button. */
-  children: ReactElement<{ ref?: Ref<HTMLElement>; "aria-describedby"?: string }>;
+  /** One element that takes a ref, e.g. a button. Its aria-label or text is the default name. */
+  children: ReactElement<{
+    ref?: Ref<HTMLElement>;
+    "aria-describedby"?: string;
+    "aria-label"?: string;
+    children?: ReactNode;
+  }>;
 }
 
 interface Shown {
@@ -48,10 +58,8 @@ interface Shown {
 
 let shown: Shown | null = null;
 let warm = false;
-let keyboard = false;
 let coolTimer: ReturnType<typeof setTimeout> | undefined;
 let exitTimer: ReturnType<typeof setTimeout> | undefined;
-let layer: HTMLElement | null = null;
 const listeners = new Set<() => void>();
 
 function set(next: Shown | null) {
@@ -93,35 +101,35 @@ function close(id: string, now = false) {
   exitTimer = setTimeout(() => set(null), EXIT);
 }
 
-let watchingInput = false;
-
-/** Keyboard focus shows a tooltip, pointer focus does not, as with :focus-visible. */
-function watchInput() {
-  if (watchingInput) return;
-  watchingInput = true;
-  document.addEventListener("keydown", () => (keyboard = true), true);
-  document.addEventListener("pointerdown", () => (keyboard = false), true);
-}
-
-/** The one element every tooltip is portalled into. */
-function tooltipLayer(): HTMLElement {
-  if (!layer?.isConnected) {
-    layer = document.createElement("div");
-    layer.className = "uk-tooltip-layer";
-    document.body.append(layer);
+/** The one element in the trigger's document that every tooltip is portalled into. */
+function tooltipLayer(doc: Document): HTMLElement {
+  let layer = doc.body.querySelector<HTMLElement>(":scope > .uk-tooltip-layer");
+  if (!layer) {
+    layer = doc.createElement("div");
+    layer.className = "uk-tooltip-layer uk:contents";
+    doc.body.append(layer);
   }
   return layer;
+}
+
+const normalise = (text: string) => text.trim().replace(/\s+/g, " ").toLowerCase();
+
+/** The name an element gets from its aria-label or its plain text children. */
+export function nameOf(ariaLabel: string | undefined, children: ReactNode): string | undefined {
+  return ariaLabel ?? (typeof children === "string" ? children : undefined);
 }
 
 /**
  * Tooltip behaviour for a custom trigger: put `ref` on the element, `describedBy` in its
  * `aria-describedby` and render `tooltip` anywhere. Shows after a wait on hover and at once on
- * keyboard focus; hides on leave, blur, press, scroll and Escape; never shows for touch.
+ * keyboard focus (when the focus ring shows); hides on leave, blur, press, scroll, resize and
+ * Escape; never shows for touch.
  */
 export function useTooltip<T extends HTMLElement = HTMLElement>({
   label,
   shortcut,
   placement = "top",
+  name,
 }: TooltipOptions): {
   ref: RefCallback<T>;
   describedBy: string | undefined;
@@ -133,12 +141,13 @@ export function useTooltip<T extends HTMLElement = HTMLElement>({
   const mine = current?.id === id ? current : null;
   const isOpen = mine !== null && !mine.closing;
   const suppressed = useRef(false);
-  const enabled = label !== "";
+  const enabled = label.trim() !== "";
+  const describes = name === undefined || normalise(name) !== normalise(label);
 
   useEffect(() => {
     if (!element || !enabled) return;
-    watchInput();
     let timer: ReturnType<typeof setTimeout> | undefined;
+    let windowLeft = false;
     const show = () => {
       if (!suppressed.current) open(id);
     };
@@ -148,6 +157,7 @@ export function useTooltip<T extends HTMLElement = HTMLElement>({
     };
     const onEnter = (event: PointerEvent) => {
       if (event.pointerType === "touch") return;
+      clearTimeout(timer);
       if (warm) show();
       else timer = setTimeout(show, TOOLTIP_DELAY);
     };
@@ -159,10 +169,13 @@ export function useTooltip<T extends HTMLElement = HTMLElement>({
       suppressed.current = true;
       hide();
     };
-    const onFocus = () => {
-      if (keyboard) show();
+    const onFocus = (event: FocusEvent) => {
+      const windowBack = windowLeft && event.relatedTarget === null;
+      windowLeft = false;
+      if (!windowBack && element.matches(":focus-visible")) show();
     };
     const onBlur = () => {
+      windowLeft = element.ownerDocument.activeElement === element;
       suppressed.current = false;
       hide();
     };
@@ -183,7 +196,8 @@ export function useTooltip<T extends HTMLElement = HTMLElement>({
   }, [element, enabled, id]);
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen || !element) return;
+    const view = element.ownerDocument.defaultView ?? window;
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       event.preventDefault();
@@ -191,14 +205,19 @@ export function useTooltip<T extends HTMLElement = HTMLElement>({
       suppressed.current = true;
       close(id);
     };
-    const onScroll = () => close(id);
-    window.addEventListener("keydown", onKey, true);
-    window.addEventListener("scroll", onScroll, true);
-    return () => {
-      window.removeEventListener("keydown", onKey, true);
-      window.removeEventListener("scroll", onScroll, true);
+    const onScroll = (event: Event) => {
+      if ((event.target as Node | null)?.contains(element)) close(id);
     };
-  }, [isOpen, id]);
+    const onResize = () => close(id);
+    view.addEventListener("keydown", onKey, true);
+    view.addEventListener("scroll", onScroll, true);
+    view.addEventListener("resize", onResize);
+    return () => {
+      view.removeEventListener("keydown", onKey, true);
+      view.removeEventListener("scroll", onScroll, true);
+      view.removeEventListener("resize", onResize);
+    };
+  }, [isOpen, id, element]);
 
   const tipId = `${id}tooltip`;
   const tooltip =
@@ -213,11 +232,11 @@ export function useTooltip<T extends HTMLElement = HTMLElement>({
             closing={mine.closing}
             instant={mine.instant}
           />,
-          tooltipLayer(),
+          tooltipLayer(element.ownerDocument),
         )
       : null;
 
-  return { ref: setElement, describedBy: mine ? tipId : undefined, tooltip };
+  return { ref: setElement, describedBy: mine && describes ? tipId : undefined, tooltip };
 }
 
 interface BubbleProps {
@@ -239,26 +258,28 @@ function Bubble({ id, anchor, label, shortcut, placement, closing, instant }: Bu
   useLayoutEffect(() => {
     const bubble = ref.current;
     const text = labelRef.current;
-    if (!bubble || !text) return;
+    if (!bubble || !text || closing) return;
     const wrap = text.offsetHeight > Number.parseFloat(getComputedStyle(text).lineHeight) * 1.5;
     bubble.toggleAttribute("data-wrap", wrap);
     const box = bubble.getBoundingClientRect();
+    const root = anchor.ownerDocument.documentElement;
     const placed = placeFloating(
       anchor.getBoundingClientRect(),
       { width: box.width, height: box.height },
       placement,
-      { width: window.innerWidth, height: window.innerHeight },
+      { width: root.clientWidth, height: root.clientHeight },
       GAP,
       MARGIN,
     );
     setLayout({ ...placed, wrap });
-  }, [anchor, label, shortcut, placement]);
+  }, [anchor, label, shortcut, placement, closing]);
 
   return (
     <div
       ref={ref}
       id={id}
       role="tooltip"
+      dir={anchor.closest("[dir]")?.getAttribute("dir") ?? undefined}
       className="uk-tooltip"
       data-placement={layout?.placement ?? placement}
       data-state={closing ? "closed" : "open"}
@@ -282,8 +303,11 @@ function Bubble({ id, anchor, label, shortcut, placement, closing, instant }: Bu
  * A small name tag for a control, often an icon-only one, with an optional shortcut:
  * `<Tooltip label="Duplicate" shortcut="Ctrl D"><button …/></Tooltip>`.
  */
-export function Tooltip({ children, ...options }: TooltipProps) {
-  const { ref, describedBy, tooltip } = useTooltip(options);
+export function Tooltip({ children, name, ...options }: TooltipProps) {
+  const { ref, describedBy, tooltip } = useTooltip({
+    ...options,
+    name: name ?? nameOf(children.props["aria-label"], children.props.children),
+  });
   const childRef = children.props.ref;
   const merged = useMemo(() => mergeRefs(ref, childRef), [ref, childRef]);
   return (

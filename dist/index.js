@@ -81,10 +81,8 @@ var GAP = 6;
 var MARGIN = 8;
 var shown = null;
 var warm = false;
-var keyboard = false;
 var coolTimer;
 var exitTimer;
-var layer = null;
 var listeners = /* @__PURE__ */ new Set();
 function set(next) {
 	shown = next;
@@ -126,40 +124,40 @@ function close(id, now = false) {
 	});
 	exitTimer = setTimeout(() => set(null), EXIT);
 }
-var watchingInput = false;
-/** Keyboard focus shows a tooltip, pointer focus does not, as with :focus-visible. */
-function watchInput() {
-	if (watchingInput) return;
-	watchingInput = true;
-	document.addEventListener("keydown", () => keyboard = true, true);
-	document.addEventListener("pointerdown", () => keyboard = false, true);
-}
-/** The one element every tooltip is portalled into. */
-function tooltipLayer() {
-	if (!layer?.isConnected) {
-		layer = document.createElement("div");
-		layer.className = "uk-tooltip-layer";
-		document.body.append(layer);
+/** The one element in the trigger's document that every tooltip is portalled into. */
+function tooltipLayer(doc) {
+	let layer = doc.body.querySelector(":scope > .uk-tooltip-layer");
+	if (!layer) {
+		layer = doc.createElement("div");
+		layer.className = "uk-tooltip-layer uk:contents";
+		doc.body.append(layer);
 	}
 	return layer;
+}
+var normalise = (text) => text.trim().replace(/\s+/g, " ").toLowerCase();
+/** The name an element gets from its aria-label or its plain text children. */
+function nameOf(ariaLabel, children) {
+	return ariaLabel ?? (typeof children === "string" ? children : void 0);
 }
 /**
 * Tooltip behaviour for a custom trigger: put `ref` on the element, `describedBy` in its
 * `aria-describedby` and render `tooltip` anywhere. Shows after a wait on hover and at once on
-* keyboard focus; hides on leave, blur, press, scroll and Escape; never shows for touch.
+* keyboard focus (when the focus ring shows); hides on leave, blur, press, scroll, resize and
+* Escape; never shows for touch.
 */
-function useTooltip({ label, shortcut, placement = "top" }) {
+function useTooltip({ label, shortcut, placement = "top", name }) {
 	const id = useId();
 	const [element, setElement] = useState(null);
 	const current = useSyncExternalStore(subscribe, snapshot, serverSnapshot);
 	const mine = current?.id === id ? current : null;
 	const isOpen = mine !== null && !mine.closing;
 	const suppressed = useRef(false);
-	const enabled = label !== "";
+	const enabled = label.trim() !== "";
+	const describes = name === void 0 || normalise(name) !== normalise(label);
 	useEffect(() => {
 		if (!element || !enabled) return;
-		watchInput();
 		let timer;
+		let windowLeft = false;
 		const show = () => {
 			if (!suppressed.current) open(id);
 		};
@@ -169,6 +167,7 @@ function useTooltip({ label, shortcut, placement = "top" }) {
 		};
 		const onEnter = (event) => {
 			if (event.pointerType === "touch") return;
+			clearTimeout(timer);
 			if (warm) show();
 			else timer = setTimeout(show, 400);
 		};
@@ -180,10 +179,13 @@ function useTooltip({ label, shortcut, placement = "top" }) {
 			suppressed.current = true;
 			hide();
 		};
-		const onFocus = () => {
-			if (keyboard) show();
+		const onFocus = (event) => {
+			const windowBack = windowLeft && event.relatedTarget === null;
+			windowLeft = false;
+			if (!windowBack && element.matches(":focus-visible")) show();
 		};
 		const onBlur = () => {
+			windowLeft = element.ownerDocument.activeElement === element;
 			suppressed.current = false;
 			hide();
 		};
@@ -207,7 +209,8 @@ function useTooltip({ label, shortcut, placement = "top" }) {
 		id
 	]);
 	useEffect(() => {
-		if (!isOpen) return;
+		if (!isOpen || !element) return;
+		const view = element.ownerDocument.defaultView ?? window;
 		const onKey = (event) => {
 			if (event.key !== "Escape") return;
 			event.preventDefault();
@@ -215,14 +218,23 @@ function useTooltip({ label, shortcut, placement = "top" }) {
 			suppressed.current = true;
 			close(id);
 		};
-		const onScroll = () => close(id);
-		window.addEventListener("keydown", onKey, true);
-		window.addEventListener("scroll", onScroll, true);
-		return () => {
-			window.removeEventListener("keydown", onKey, true);
-			window.removeEventListener("scroll", onScroll, true);
+		const onScroll = (event) => {
+			if (event.target?.contains(element)) close(id);
 		};
-	}, [isOpen, id]);
+		const onResize = () => close(id);
+		view.addEventListener("keydown", onKey, true);
+		view.addEventListener("scroll", onScroll, true);
+		view.addEventListener("resize", onResize);
+		return () => {
+			view.removeEventListener("keydown", onKey, true);
+			view.removeEventListener("scroll", onScroll, true);
+			view.removeEventListener("resize", onResize);
+		};
+	}, [
+		isOpen,
+		id,
+		element
+	]);
 	const tipId = `${id}tooltip`;
 	const tooltip = mine && element && enabled ? createPortal(/* @__PURE__ */ jsx(Bubble, {
 		id: tipId,
@@ -232,10 +244,10 @@ function useTooltip({ label, shortcut, placement = "top" }) {
 		placement,
 		closing: mine.closing,
 		instant: mine.instant
-	}), tooltipLayer()) : null;
+	}), tooltipLayer(element.ownerDocument)) : null;
 	return {
 		ref: setElement,
-		describedBy: mine ? tipId : void 0,
+		describedBy: mine && describes ? tipId : void 0,
 		tooltip
 	};
 }
@@ -246,16 +258,17 @@ function Bubble({ id, anchor, label, shortcut, placement, closing, instant }) {
 	useLayoutEffect(() => {
 		const bubble = ref.current;
 		const text = labelRef.current;
-		if (!bubble || !text) return;
+		if (!bubble || !text || closing) return;
 		const wrap = text.offsetHeight > Number.parseFloat(getComputedStyle(text).lineHeight) * 1.5;
 		bubble.toggleAttribute("data-wrap", wrap);
 		const box = bubble.getBoundingClientRect();
+		const root = anchor.ownerDocument.documentElement;
 		const placed = placeFloating(anchor.getBoundingClientRect(), {
 			width: box.width,
 			height: box.height
 		}, placement, {
-			width: window.innerWidth,
-			height: window.innerHeight
+			width: root.clientWidth,
+			height: root.clientHeight
 		}, GAP, MARGIN);
 		setLayout({
 			...placed,
@@ -265,12 +278,14 @@ function Bubble({ id, anchor, label, shortcut, placement, closing, instant }) {
 		anchor,
 		label,
 		shortcut,
-		placement
+		placement,
+		closing
 	]);
 	return /* @__PURE__ */ jsxs("div", {
 		ref,
 		id,
 		role: "tooltip",
+		dir: anchor.closest("[dir]")?.getAttribute("dir") ?? void 0,
 		className: "uk-tooltip",
 		"data-placement": layout?.placement ?? placement,
 		"data-state": closing ? "closed" : "open",
@@ -294,8 +309,11 @@ function Bubble({ id, anchor, label, shortcut, placement, closing, instant }) {
 * A small name tag for a control, often an icon-only one, with an optional shortcut:
 * `<Tooltip label="Duplicate" shortcut="Ctrl D"><button …/></Tooltip>`.
 */
-function Tooltip({ children, ...options }) {
-	const { ref, describedBy, tooltip } = useTooltip(options);
+function Tooltip({ children, name, ...options }) {
+	const { ref, describedBy, tooltip } = useTooltip({
+		...options,
+		name: name ?? nameOf(children.props["aria-label"], children.props.children)
+	});
 	const childRef = children.props.ref;
 	const merged = useMemo(() => mergeRefs(ref, childRef), [ref, childRef]);
 	return /* @__PURE__ */ jsxs(Fragment, { children: [cloneElement(children, {
@@ -305,12 +323,8 @@ function Tooltip({ children, ...options }) {
 }
 // src/components/Button.tsx
 /** The button's ref with the tooltip's, and its describedby with the tooltip's id. */
-function useButtonTooltip(label, { ref, shortcut, tooltipPlacement }, describedBy) {
-	const tooltip = useTooltip({
-		label,
-		shortcut,
-		placement: tooltipPlacement
-	});
+function useButtonTooltip(options, ref, describedBy) {
+	const tooltip = useTooltip(options);
 	return {
 		ref: useMemo(() => mergeRefs(tooltip.ref, ref), [tooltip.ref, ref]),
 		describedBy: joinIds(describedBy, tooltip.describedBy),
@@ -318,11 +332,12 @@ function useButtonTooltip(label, { ref, shortcut, tooltipPlacement }, describedB
 	};
 }
 function Button({ variant = "secondary", block = false, icon, title = "", ref, shortcut, tooltipPlacement, "aria-describedby": describedBy, className, children, type = "button", ...rest }) {
-	const tip = useButtonTooltip(title, {
-		ref,
+	const tip = useButtonTooltip({
+		label: title,
+		name: nameOf(rest["aria-label"], children),
 		shortcut,
-		tooltipPlacement
-	}, describedBy);
+		placement: tooltipPlacement
+	}, ref, describedBy);
 	return /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsxs("button", {
 		ref: tip.ref,
 		type,
@@ -334,11 +349,12 @@ function Button({ variant = "secondary", block = false, icon, title = "", ref, s
 }
 /** Square button with only an icon. Pass `aria-pressed` for a toggle. */
 function IconButton({ label, icon, variant = "ghost", title, ref, shortcut, tooltipPlacement, "aria-describedby": describedBy, className, type = "button", ...rest }) {
-	const tip = useButtonTooltip(title ?? label, {
-		ref,
+	const tip = useButtonTooltip({
+		label: title ?? label,
+		name: label,
 		shortcut,
-		tooltipPlacement
-	}, describedBy);
+		placement: tooltipPlacement
+	}, ref, describedBy);
 	return /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsx("button", {
 		ref: tip.ref,
 		type,

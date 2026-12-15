@@ -17,10 +17,18 @@ const wait = (ms: number) => act(() => vi.advanceTimersByTime(ms));
 const hover = (element: Element, pointerType = "mouse") =>
   fireEvent.pointerEnter(element, { pointerType });
 const leave = (element: Element) => fireEvent.pointerLeave(element, { pointerType: "mouse" });
-const tabTo = (element: HTMLElement) => {
-  fireEvent.keyDown(document.body, { key: "Tab" });
+/** happy-dom matches :focus-visible on any focus, as a browser does after a key press. */
+const tabTo = (element: HTMLElement) => act(() => element.focus());
+const clickFocus = (element: HTMLElement) => {
+  const matches = element.matches.bind(element);
+  const spy = vi
+    .spyOn(element, "matches")
+    .mockImplementation((selector) => selector !== ":focus-visible" && matches(selector));
   act(() => element.focus());
+  spy.mockRestore();
 };
+const rect = (element: Element, left: number, top: number) =>
+  vi.spyOn(element, "getBoundingClientRect").mockReturnValue(new DOMRect(left, top, 24, 24));
 
 function Tools() {
   return (
@@ -40,6 +48,7 @@ afterEach(() => {
   vi.runOnlyPendingTimers();
   vi.useRealTimers();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 describe("Tooltip timing", () => {
@@ -96,15 +105,54 @@ describe("Tooltip timing", () => {
     hover(button("Select"));
     wait(TOOLTIP_DELAY);
     expect(document.querySelectorAll(".uk-tooltip-layer")).toHaveLength(1);
-    expect(tooltip()?.parentElement?.className).toBe("uk-tooltip-layer");
+    expect(tooltip()?.parentElement?.classList.contains("uk-tooltip-layer")).toBe(true);
+  });
+
+  test("a second enter before the wait does not leave a timer behind the leave", () => {
+    render(<Tools />);
+    hover(button("Select"));
+    wait(100);
+    hover(button("Select"));
+    leave(button("Select"));
+    wait(TOOLTIP_DELAY * 2);
+    expect(tooltip()).toBeNull();
+  });
+
+  test("unmounting during the wait leaves no timer", () => {
+    const { unmount } = render(<Tools />);
+    hover(button("Select"));
+    unmount();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  test("removing the trigger while shown removes the tooltip at once", () => {
+    const { rerender } = render(<Tools />);
+    tabTo(button("Select"));
+    expect(tooltip()).not.toBeNull();
+    rerender(<Toolbar label="Tools">{null}</Toolbar>);
+    expect(tooltip()).toBeNull();
+  });
+
+  test("reopening during the fade places it again", () => {
+    vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(1000);
+    vi.spyOn(document.documentElement, "clientHeight", "get").mockReturnValue(800);
+    render(<Tools />);
+    rect(button("Select"), 100, 100);
+    hover(button("Select"));
+    wait(TOOLTIP_DELAY);
+    const before = tooltip()?.style.left;
+    leave(button("Select"));
+    rect(button("Select"), 300, 100);
+    hover(button("Select"));
+    expect(tooltip()?.dataset.state).toBe("open");
+    expect(tooltip()?.style.left).not.toBe(before);
   });
 });
 
 describe("Tooltip input", () => {
-  test("keyboard focus shows it at once; mouse focus does not", () => {
+  test("focus shows it at once only when the focus ring shows", () => {
     render(<Tools />);
-    fireEvent.pointerDown(document.body);
-    act(() => button("Select").focus());
+    clickFocus(button("Select"));
     expect(tooltip()).toBeNull();
     act(() => button("Select").blur());
     tabTo(button("Select"));
@@ -112,6 +160,59 @@ describe("Tooltip input", () => {
     act(() => button("Select").blur());
     wait(80);
     expect(tooltip()).toBeNull();
+  });
+
+  test("focus coming back with the window does not reopen it", () => {
+    render(<Tools />);
+    tabTo(button("Select"));
+    fireEvent.blur(button("Select"));
+    wait(80);
+    fireEvent.focus(button("Select"));
+    expect(tooltip()).toBeNull();
+    fireEvent.blur(button("Select"));
+    fireEvent.focus(button("Select"), { relatedTarget: button("Hand") });
+    expect(tooltip()?.textContent).toBe("SelectV");
+  });
+
+  test("a scroll around the trigger or a resize hides it, a scroll elsewhere does not", () => {
+    render(
+      <>
+        <Tools />
+        <div data-testid="elsewhere" />
+      </>,
+    );
+    tabTo(button("Select"));
+    fireEvent.scroll(screen.getByTestId("elsewhere"));
+    expect(tooltip()?.dataset.state).toBe("open");
+    fireEvent.scroll(document);
+    expect(tooltip()?.dataset.state).toBe("closed");
+    wait(80);
+    act(() => button("Select").blur());
+    tabTo(button("Select"));
+    fireEvent(window, new Event("resize"));
+    expect(tooltip()?.dataset.state).toBe("closed");
+  });
+
+  test("a blank label shows nothing", () => {
+    render(
+      <Tooltip label="  ">
+        <button type="button">Name</button>
+      </Tooltip>,
+    );
+    tabTo(button("Name"));
+    expect(tooltip()).toBeNull();
+  });
+
+  test("takes the trigger's text direction", () => {
+    render(
+      <div dir="rtl">
+        <Tooltip label="إعادة التسمية">
+          <button type="button">Name</button>
+        </Tooltip>
+      </div>,
+    );
+    tabTo(button("Name"));
+    expect(tooltip()?.getAttribute("dir")).toBe("rtl");
   });
 
   test("never shows for touch", () => {
@@ -133,12 +234,39 @@ describe("Tooltip input", () => {
   });
 
   test("links the trigger with aria-describedby while shown", () => {
-    render(<Tools />);
-    expect(button("Select").hasAttribute("aria-describedby")).toBe(false);
-    tabTo(button("Select"));
+    render(<Button title="Save the board">Save</Button>);
+    expect(button("Save").hasAttribute("aria-describedby")).toBe(false);
+    tabTo(button("Save"));
     const tip = tooltip();
     expect(tip?.id).toBeTruthy();
-    expect(button("Select").getAttribute("aria-describedby")).toBe(tip?.id);
+    expect(button("Save").getAttribute("aria-describedby")).toBe(tip?.id);
+  });
+
+  test("a tooltip that repeats the accessible name does not describe it again", () => {
+    render(
+      <>
+        <IconButton label="Select" shortcut="V" icon="S" />
+        <Button title=" save  BOARD ">Save board</Button>
+        <Tooltip label="rename">
+          <button type="button">Rename</button>
+        </Tooltip>
+        <ColorPicker value="#808080" swatches={["#ff0000"]} onChange={noop} />
+        <NumberField label="W" ariaLabel="Width" value={1} min={0} max={9} onChange={noop} />
+      </>,
+    );
+    for (const element of [
+      button("Select"),
+      button("Save board"),
+      button("Rename"),
+      button("#FF0000"),
+      screen.getByRole("slider", { name: "Width" }),
+    ]) {
+      tabTo(element);
+      expect(tooltip()).not.toBeNull();
+      expect(element.hasAttribute("aria-describedby")).toBe(false);
+      act(() => element.blur());
+      wait(TOOLTIP_GRACE + 80);
+    }
   });
 
   test("Escape hides the tooltip without closing the popover around it", () => {

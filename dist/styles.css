@@ -1063,6 +1063,9 @@
 .uk\:relative {
   position: relative;
 }
+.uk\:contents {
+  display: contents;
+}
 .uk\:flex {
   display: flex;
 }

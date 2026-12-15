@@ -2,7 +2,7 @@ import { type ButtonHTMLAttributes, type ReactNode, type Ref, useMemo } from "re
 import { cx } from "../lib/cx";
 import { joinIds, mergeRefs } from "../lib/merge";
 import type { TooltipPlacement } from "../lib/placement";
-import { useTooltip } from "./Tooltip";
+import { nameOf, type TooltipOptions, useTooltip } from "./Tooltip";
 
 interface TooltipButtonProps {
   ref?: Ref<HTMLButtonElement>;
@@ -23,11 +23,11 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>, To
 
 /** The button's ref with the tooltip's, and its describedby with the tooltip's id. */
 function useButtonTooltip(
-  label: string,
-  { ref, shortcut, tooltipPlacement }: TooltipButtonProps,
+  options: TooltipOptions,
+  ref: Ref<HTMLButtonElement> | undefined,
   describedBy: string | undefined,
 ) {
-  const tooltip = useTooltip<HTMLButtonElement>({ label, shortcut, placement: tooltipPlacement });
+  const tooltip = useTooltip<HTMLButtonElement>(options);
   const merged = useMemo(() => mergeRefs(tooltip.ref, ref), [tooltip.ref, ref]);
   return {
     ref: merged,
@@ -50,7 +50,9 @@ export function Button({
   type = "button",
   ...rest
 }: ButtonProps) {
-  const tip = useButtonTooltip(title, { ref, shortcut, tooltipPlacement }, describedBy);
+  const name = nameOf(rest["aria-label"], children);
+  const options = { label: title, name, shortcut, placement: tooltipPlacement };
+  const tip = useButtonTooltip(options, ref, describedBy);
   return (
     <>
       <button
@@ -93,7 +95,8 @@ export function IconButton({
   type = "button",
   ...rest
 }: IconButtonProps) {
-  const tip = useButtonTooltip(title ?? label, { ref, shortcut, tooltipPlacement }, describedBy);
+  const options = { label: title ?? label, name: label, shortcut, placement: tooltipPlacement };
+  const tip = useButtonTooltip(options, ref, describedBy);
   return (
     <>
       <button
