@@ -49,3 +49,9 @@
 .uk-textarea__input:disabled {
   cursor: not-allowed;
 }
+
+.uk-textarea__input:focus,
+.uk-textarea__input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}

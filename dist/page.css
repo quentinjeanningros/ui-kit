@@ -31,7 +31,8 @@ button {
   cursor: pointer;
 }
 
-:focus-visible {
+/* Zero specificity, so the kit's own focus rules (and the app's) always win. */
+:where(:focus-visible) {
   outline: 2px solid var(--color-focus);
   outline-offset: 1px;
 }

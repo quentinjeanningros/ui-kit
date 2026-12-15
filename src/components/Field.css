@@ -109,3 +109,12 @@
   font-family: var(--font-mono);
   font-size: var(--text-xs);
 }
+
+/* The row draws the focus: the parts inside never do, whatever the page's own focus styles. */
+.uk-row__input:focus,
+.uk-row__input:focus-visible,
+.uk-row__hit:focus,
+.uk-row__hit:focus-visible {
+  outline: none;
+  box-shadow: none;
+}

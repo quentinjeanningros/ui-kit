@@ -29,3 +29,9 @@
   flex: none;
   color: var(--color-text-subtle);
 }
+
+.uk-select__native:focus,
+.uk-select__native:focus-visible {
+  outline: none;
+  box-shadow: none;
+}

@@ -448,6 +448,15 @@
   font-family: var(--font-mono);
   font-size: var(--text-xs);
 }
+
+/* The row draws the focus: the parts inside never do, whatever the page's own focus styles. */
+.uk-row__input:focus,
+.uk-row__input:focus-visible,
+.uk-row__hit:focus,
+.uk-row__hit:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
 .uk-slider {
   overflow: hidden;
   cursor: ew-resize;
@@ -562,6 +571,14 @@
 .uk-scrub__unit {
   color: var(--color-text-subtle);
 }
+
+.uk-scrub__input:focus,
+.uk-scrub__input:focus-visible,
+.uk-scrub__hit:focus,
+.uk-scrub__hit:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
 .uk-text {
   cursor: text;
 }
@@ -616,6 +633,12 @@
 .uk-textarea__input:disabled {
   cursor: not-allowed;
 }
+
+.uk-textarea__input:focus,
+.uk-textarea__input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
 .uk-select {
   padding-right: var(--space-3);
   cursor: pointer;
@@ -646,6 +669,12 @@
   position: relative;
   flex: none;
   color: var(--color-text-subtle);
+}
+
+.uk-select__native:focus,
+.uk-select__native:focus-visible {
+  outline: none;
+  box-shadow: none;
 }
 .uk-segmented {
   display: flex;
@@ -891,6 +920,12 @@
   box-shadow:
     0 0 0 1px var(--color-field),
     0 0 0 2px var(--color-text);
+}
+
+.uk-picker__hex-input:focus,
+.uk-picker__hex-input:focus-visible {
+  outline: none;
+  box-shadow: none;
 }
 /* Nothing to press on a readout: it keeps the resting look. */
 .uk-readout,

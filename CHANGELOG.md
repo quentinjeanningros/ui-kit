@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.1
+
+- Focus rings only on keyboard focus. While a field is typed into, only its row shows the focus:
+  the inner inputs (NumberField, SliderField, ScrubNumber, TextField, TextAreaField, SelectField,
+  the ColorPicker hex) never draw a ring of their own. `page.css`'s focus ring now has zero
+  specificity, so it no longer overrides the kit's (or the app's) focus rules.
+
 ## 0.3.0
 
 - A palette from the owner's Gradient Wallpaper Figma file: four gradients, `dusk`, `volt`,
