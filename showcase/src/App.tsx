@@ -14,6 +14,7 @@ import {
   SliderField,
 } from "../../src";
 import { Inspector } from "./Inspector";
+import { Palette } from "./Palette";
 import { States } from "./States";
 import { Tokens } from "./Tokens";
 import { ToolbarDemo } from "./ToolbarDemo";
@@ -99,6 +100,14 @@ export function App() {
           intro="CSS custom properties from tokens.css. Values follow the theme."
         >
           <Tokens key={theme} />
+        </Block>
+
+        <Block
+          id="palette"
+          title="Palette"
+          intro="Decorative content colour from the owner's gradient wallpapers, the same in both themes. Never for the interface: it stays gray, with the accent for focus and selection."
+        >
+          <Palette />
         </Block>
 
         <Block

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0
+
+- A palette from the owner's Gradient Wallpaper Figma file: four gradients, `dusk`, `volt`,
+  `dune` and `tide`, each as `--gradient-<name>` (a top-to-bottom `linear-gradient` with Figma's
+  stop positions, ending in black) and one `--palette-<name>-<n>` per stop. Decorative content
+  colour, the same in both themes; the interface stays gray.
+- The showcase has a Palette section.
+
 ## 0.2.0
 
 - The accent is now the soft blue `#A2C1EA` of the owner's VS Code and Orca themes (hover

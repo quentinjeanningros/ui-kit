@@ -104,6 +104,28 @@ light for contrast:
 `--color-danger` is for errors only. Every text colour passes 4.5:1 and the focus ring 3:1 on the
 kit's surfaces in both themes.
 
+### Palette
+
+For content, not for the interface: four gradients from the owner's Gradient Wallpaper Figma
+file, the same in both themes. Each is a `--gradient-<name>` token, a top-to-bottom
+`linear-gradient` ending in black, with one `--palette-<name>-<n>` colour per stop:
+
+| Gradient          | Stops                                                |
+| ----------------- | ---------------------------------------------------- |
+| `--gradient-dusk` | `#A2C2EA` 3.2%, `#E5674B` 36.264%, `#FF2E00` 50.421% |
+| `--gradient-volt` | `#F0FF80` 3.2%, `#5E84FE` 33.731%, `#001CFD` 49.839% |
+| `--gradient-dune` | `#606139` 3.2%, `#FF7E51` 30.446%, `#D5D2C9` 50.421% |
+| `--gradient-tide` | `#CDB9DF` 3.2%, `#6E7FB2` 29.477%, `#1A7B5D` 50.615% |
+
+All four reach black at 72%. In Figma the black is a blurred overlay rather than a stop; 72% is
+where the wallpaper render turns black.
+
+```css
+.hero {
+  background: var(--gradient-dusk);
+}
+```
+
 ### Debug panel
 
 Debug controls go in a `DebugDock`, never in a panel floating over the content:
