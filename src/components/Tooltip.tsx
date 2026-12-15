@@ -254,6 +254,8 @@ function Bubble({ id, anchor, label, shortcut, placement, closing, instant }: Bu
   const labelRef = useRef<HTMLSpanElement>(null);
   const [layout, setLayout] = useState<(Placed & { wrap: boolean }) | null>(null);
 
+  useLayoutEffect(() => ref.current?.showPopover?.(), []);
+
   // biome-ignore lint/correctness/useExhaustiveDependencies: re-measure when the text changes
   useLayoutEffect(() => {
     const bubble = ref.current;
@@ -279,6 +281,7 @@ function Bubble({ id, anchor, label, shortcut, placement, closing, instant }: Bu
       ref={ref}
       id={id}
       role="tooltip"
+      popover="manual"
       dir={anchor.closest("[dir]")?.getAttribute("dir") ?? undefined}
       className="uk-tooltip"
       data-placement={layout?.placement ?? placement}

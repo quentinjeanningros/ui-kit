@@ -99,13 +99,14 @@ describe("Tooltip timing", () => {
     expect(tooltip()?.textContent).toBe("HandH");
   });
 
-  test("renders nothing while hidden, one shared layer when shown", () => {
+  test("renders nothing while hidden, one shared layer and the top layer when shown", () => {
     render(<Tools />);
     expect(document.querySelectorAll(".uk-tooltip")).toHaveLength(0);
     hover(button("Select"));
     wait(TOOLTIP_DELAY);
     expect(document.querySelectorAll(".uk-tooltip-layer")).toHaveLength(1);
     expect(tooltip()?.parentElement?.classList.contains("uk-tooltip-layer")).toBe(true);
+    expect(tooltip()?.getAttribute("popover")).toBe("manual");
   });
 
   test("a second enter before the wait does not leave a timer behind the leave", () => {

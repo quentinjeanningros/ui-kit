@@ -255,6 +255,7 @@ function Bubble({ id, anchor, label, shortcut, placement, closing, instant }) {
 	const ref = useRef(null);
 	const labelRef = useRef(null);
 	const [layout, setLayout] = useState(null);
+	useLayoutEffect(() => ref.current?.showPopover?.(), []);
 	useLayoutEffect(() => {
 		const bubble = ref.current;
 		const text = labelRef.current;
@@ -285,6 +286,7 @@ function Bubble({ id, anchor, label, shortcut, placement, closing, instant }) {
 		ref,
 		id,
 		role: "tooltip",
+		popover: "manual",
 		dir: anchor.closest("[dir]")?.getAttribute("dir") ?? void 0,
 		className: "uk-tooltip",
 		"data-placement": layout?.placement ?? placement,
