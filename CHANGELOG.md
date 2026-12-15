@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.5.0
+
+- New `Tooltip`, from the Paper board "09 — Tooltip": a flat name tag with an optional shortcut
+  in Geist Mono, placed top, bottom, left or right of its trigger, 6px away. It flips when there
+  is no room and shifts to stay 8px inside the window; labels wrap at 240px. Use it as a wrapper
+  (`<Tooltip label="Duplicate" shortcut="Ctrl D"><button …/></Tooltip>`) or through
+  `useTooltip` for a custom trigger.
+- Behaviour: the first hover waits 400ms (`TOOLTIP_DELAY`) and fades in over 120ms; within 300ms
+  of one hiding (`TOOLTIP_GRACE`) the next shows at once. Keyboard focus shows it without the
+  wait; mouse focus and touch never do. Leave, blur, press, scroll and Escape hide it, and that
+  Escape no longer reaches a popover or dialog around it. No fade under reduced motion. It has
+  `role="tooltip"` and the trigger's `aria-describedby` while shown; hidden tooltips render
+  nothing, and shown ones share one `uk-tooltip-layer` element at the end of `<body>`.
+- The kit no longer sets any native `title`: `IconButton` shows its `label` in the tooltip (or
+  its `title`, when given), `Button`'s `title` now feeds the tooltip, ColorPicker swatches show
+  their hex, and a NumberField with an `ariaLabel` shows it. `Button` and `IconButton` take
+  `shortcut` and `tooltipPlacement`; DebugDock's collapse button points its tooltip into the page.
+- New tokens: `--color-tooltip` (`--color-field` in dark, `--color-surface-raised` in light),
+  `--shadow-tooltip` and `--duration-exit` (80ms).
+
 ## 0.4.0
 
 - The kit is styled with Tailwind v4, with no visual change: 292 screenshots of the showcase, every
