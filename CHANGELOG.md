@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.4.0
+
+- The kit is styled with Tailwind v4, with no visual change: 292 screenshots of the showcase, every
+  component in every state in both themes, are pixel-identical to 0.3.2.
+- `styles.css` and `page.css` are still plain compiled CSS at the same paths. No preflight, no
+  cascade layers, no `@property` and no `--tw-*` variables: the build fails if Tailwind adds any.
+  Every token keeps its name (`--color-*`, `--font-sans`, `--duration-fast`, `--ease-out`…).
+- The kit's utilities are prefixed `uk:` (`uk:flex`), so they never restyle an app's markup. The
+  `uk-` classes and data attributes stay as they were.
+- New export `theme.css`: the tokens with their Tailwind `@theme` map, for an app that runs
+  Tailwind itself (`@import "tailwindcss"; @import "@quentinjeanningros/ui-kit/theme.css";`).
+- `src/styles/tokens.css` is now `src/styles/theme.css`.
+
 ## 0.3.2
 
 - Light fields show on the light page: a new `--color-field-edge` token (a 1px `rgb(0 0 0 / 0.1)`
