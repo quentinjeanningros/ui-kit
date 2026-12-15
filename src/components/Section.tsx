@@ -22,7 +22,7 @@ export function Section({ title, defaultOpen = true, children }: SectionProps) {
         aria-controls={contentId}
         onClick={() => setOpen((current) => !current)}
       >
-        <span className="uk-section__title">{title}</span>
+        <span className="uk-section__title uk:pt-optical">{title}</span>
         <ChevronDown size={12} className="uk-section__chevron" aria-hidden />
       </button>
       <div id={contentId} className="uk-section__content" hidden={!open}>
@@ -34,5 +34,10 @@ export function Section({ title, defaultOpen = true, children }: SectionProps) {
 
 /** Lays fields out two per line, e.g. X / Y and W / H. */
 export function FieldGrid({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cx("uk-field-grid", className)} {...rest} />;
+  return (
+    <div
+      className={cx("uk-field-grid uk:grid uk:grid-cols-[1fr_1fr] uk:gap-1", className)}
+      {...rest}
+    />
+  );
 }

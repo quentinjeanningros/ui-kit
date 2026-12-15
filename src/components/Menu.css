@@ -1,9 +1,3 @@
-.uk-menu {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
 .uk-menu__item {
   justify-content: flex-start;
   width: 100%;

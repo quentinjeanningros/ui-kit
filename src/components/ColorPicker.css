@@ -79,12 +79,6 @@
   box-shadow: inset 0 0 0 1px var(--color-focus);
 }
 
-.uk-picker__hex-label {
-  color: var(--color-text-subtle);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-}
-
 .uk-picker__hex-input {
   flex: 1;
   min-width: 0;
@@ -95,12 +89,6 @@
   font-family: var(--font-mono);
   font-size: var(--text-sm);
   text-transform: uppercase;
-}
-
-.uk-picker__swatches {
-  display: grid;
-  grid-template-columns: repeat(10, 1fr);
-  gap: 4px;
 }
 
 .uk-picker__swatch {

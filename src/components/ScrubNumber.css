@@ -68,10 +68,6 @@
   text-align: right;
 }
 
-.uk-scrub__unit {
-  color: var(--color-text-subtle);
-}
-
 .uk-scrub__input:focus,
 .uk-scrub__input:focus-visible,
 .uk-scrub__hit:focus,

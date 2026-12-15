@@ -24,7 +24,7 @@ export function TextAreaField({
 }: TextAreaFieldProps) {
   return (
     <label className="uk-textarea">
-      <span className="uk-textarea__label">{label}</span>
+      <span className="uk-textarea__label uk:text-sm uk:text-text-muted">{label}</span>
       <textarea
         ref={ref}
         className="uk-textarea__input"

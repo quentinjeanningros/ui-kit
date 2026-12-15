@@ -186,8 +186,14 @@ export function SelectField<T extends string>({
         }}
         onKeyDown={onKeyDown}
       >
-        <span className="uk-select__value">{options[selected]?.label}</span>
-        <ChevronDown size={12} className="uk-select__chevron" aria-hidden />
+        <span className="uk-select__value uk:pointer-events-none uk:relative uk:truncate uk:font-mono uk:text-text">
+          {options[selected]?.label}
+        </span>
+        <ChevronDown
+          size={12}
+          className="uk-select__chevron uk:pointer-events-none uk:relative uk:flex-none uk:text-text-subtle"
+          aria-hidden
+        />
       </div>
       {open && (
         <Panel
@@ -214,7 +220,7 @@ export function SelectField<T extends string>({
               onClick={() => pick(index)}
             >
               <Check size={14} className="uk-select__check" aria-hidden />
-              <span className="uk-select__option-label">{option.label}</span>
+              <span className="uk-select__option-label uk:truncate">{option.label}</span>
             </div>
           ))}
         </Panel>

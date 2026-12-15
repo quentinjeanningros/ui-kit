@@ -1,8 +1,3 @@
-.uk-popover {
-  position: relative;
-  display: inline-flex;
-}
-
 .uk-popover__panel {
   position: absolute;
   z-index: 10;

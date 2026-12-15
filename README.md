@@ -69,6 +69,16 @@ import "@quentinjeanningros/ui-kit/page.css";
 import "@quentinjeanningros/ui-kit/styles.css";
 ```
 
+The stylesheets are compiled CSS: an app needs no Tailwind to use the kit. An app that runs
+Tailwind v4 itself can share the kit's tokens: import `theme.css` after Tailwind, and its utilities
+read the kit's values (`bg-field`, `text-text-muted`, `font-mono`, `rounded-sm`, `p-2` on the 4px
+grid). The kit's own utilities are prefixed `uk:` and never match the app's classes.
+
+```css
+@import "tailwindcss";
+@import "@quentinjeanningros/ui-kit/theme.css";
+```
+
 ```tsx
 import "@quentinjeanningros/ui-kit/styles.css";
 import { Panel, Section, SliderField, ColorField } from "@quentinjeanningros/ui-kit";

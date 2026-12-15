@@ -5,6 +5,10 @@
  * The only hue is the accent (#A2C1EA, the owner's VS Code and Orca blue), reserved for focus,
  * selection and the odd solid fill; --color-danger is for errors.
  * Dark is the default; [data-theme="light"] on <html> switches.
+ *
+ * The values are plain custom properties on :root, read as they are by the kit and by apps.
+ * The @theme block at the end maps them to Tailwind's namespaces, so the kit's `uk:` utilities
+ * and an app's own Tailwind (importing this file as ui-kit/theme.css) use the same tokens.
  */
 :root {
   /* Type */
@@ -155,4 +159,82 @@
   --color-board: #e2e2e2;
   --color-frame-edge: rgb(0 0 0 / 0.12);
   --shadow-panel: 0 12px 40px rgb(0 0 0 / 0.12), 0 0 0 1px var(--color-border);
+}
+
+/*
+ * Tailwind's view of the tokens above. `inline reference`: nothing is emitted, and a utility
+ * writes the token's var() (bg-field → var(--color-field)), so it follows the theme.
+ * Spacing is the 4px grid: gap-2 is --space-2, but --space-5 (24px) is gap-6.
+ */
+@theme inline reference {
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --text-2xs: var(--text-2xs);
+  --text-xs: var(--text-xs);
+  --text-sm: var(--text-sm);
+  --text-md: var(--text-md);
+  --text-lg: var(--text-lg);
+  --text-xl: var(--text-xl);
+  --text-2xl: var(--text-2xl);
+  --tracking-caps: var(--tracking-caps);
+
+  --spacing: var(--space-1);
+  --spacing-optical: var(--text-optical-offset);
+  --spacing-row: var(--row-height);
+  --spacing-panel: var(--panel-width);
+  --spacing-panel-gap: var(--panel-gap);
+
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --shadow-panel: var(--shadow-panel);
+
+  --ease-out: var(--ease-out);
+  --transition-duration-fast: var(--duration-fast);
+  --transition-duration-normal: var(--duration-normal);
+  --opacity-disabled: var(--opacity-disabled);
+
+  --color-bg: var(--color-bg);
+  --color-surface: var(--color-surface);
+  --color-surface-raised: var(--color-surface-raised);
+  --color-field: var(--color-field);
+  --color-field-hover: var(--color-field-hover);
+  --color-field-fill: var(--color-field-fill);
+  --color-field-active: var(--color-field-active);
+  --color-field-edge: var(--color-field-edge);
+  --color-border: var(--color-border);
+  --color-text: var(--color-text);
+  --color-text-muted: var(--color-text-muted);
+  --color-text-subtle: var(--color-text-subtle);
+  --color-primary: var(--color-primary);
+  --color-primary-hover: var(--color-primary-hover);
+  --color-primary-active: var(--color-primary-active);
+  --color-on-primary: var(--color-on-primary);
+  --color-accent: var(--color-accent);
+  --color-accent-hover: var(--color-accent-hover);
+  --color-on-accent: var(--color-on-accent);
+  --color-focus: var(--color-focus);
+  --color-selection: var(--color-selection);
+  --color-danger: var(--color-danger);
+  --color-checker-a: var(--color-checker-a);
+  --color-checker-b: var(--color-checker-b);
+  --color-board: var(--color-board);
+  --color-frame-edge: var(--color-frame-edge);
+
+  --color-dusk-1: var(--palette-dusk-1);
+  --color-dusk-2: var(--palette-dusk-2);
+  --color-dusk-3: var(--palette-dusk-3);
+  --color-volt-1: var(--palette-volt-1);
+  --color-volt-2: var(--palette-volt-2);
+  --color-volt-3: var(--palette-volt-3);
+  --color-dune-1: var(--palette-dune-1);
+  --color-dune-2: var(--palette-dune-2);
+  --color-dune-3: var(--palette-dune-3);
+  --color-tide-1: var(--palette-tide-1);
+  --color-tide-2: var(--palette-tide-2);
+  --color-tide-3: var(--palette-tide-3);
+  --background-image-dusk: var(--gradient-dusk);
+  --background-image-volt: var(--gradient-volt);
+  --background-image-dune: var(--gradient-dune);
+  --background-image-tide: var(--gradient-tide);
 }

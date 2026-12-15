@@ -81,7 +81,7 @@ export function Popover({
   }, [open]);
 
   return (
-    <div ref={anchorRef} className={cx("uk-popover", className)}>
+    <div ref={anchorRef} className={cx("uk-popover uk:relative uk:inline-flex", className)}>
       {trigger({
         ref: triggerRef,
         "aria-expanded": open,

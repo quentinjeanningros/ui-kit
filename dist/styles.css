@@ -1,19 +1,7 @@
-/*
- * The kit's stylesheet: fonts, tokens, defaults scoped to kit elements, then every component.
- * Page-wide defaults are opt-in, in page.css.
- */
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/geist-mono";
-/*
- * Design tokens, from Decalab.
- *
- * The UI is pure gray (R = G = B): it must never tint the content it edits.
- * The only hue is the accent (#A2C1EA, the owner's VS Code and Orca blue), reserved for focus,
- * selection and the odd solid fill; --color-danger is for errors.
- * Dark is the default; [data-theme="light"] on <html> switches.
- */
+/*! tailwindcss v4.3.5 | MIT License | https://tailwindcss.com */
 :root {
-  /* Type */
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono Variable", ui-monospace, "SFMono-Regular", Menlo, monospace;
   --text-2xs: 10px;
@@ -24,10 +12,7 @@
   --text-xl: 22px;
   --text-2xl: 32px;
   --tracking-caps: 0.08em;
-  /* Top padding that centres Geist in a fixed-height box: the content moves down half of it. */
   --text-optical-offset: 1px;
-
-  /* Spacing (4px grid) */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -35,28 +20,16 @@
   --space-5: 24px;
   --space-6: 32px;
   --space-8: 48px;
-
-  /* Shape & size */
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 14px;
   --row-height: 30px;
   --panel-width: 288px;
   --panel-gap: 12px;
-
-  /* Motion */
   --duration-fast: 120ms;
   --duration-normal: 200ms;
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
-
-  /* States */
   --opacity-disabled: 0.4;
-
-  /*
-   * Palette: decorative content colour from the owner's Gradient Wallpaper Figma file, the same
-   * in both themes. Never for the interface itself. Each gradient runs top to bottom into black;
-   * in Figma the black is a blurred overlay, so its 72% stop is where the render reaches black.
-   */
   --palette-dusk-1: #a2c2ea;
   --palette-dusk-2: #e5674b;
   --palette-dusk-3: #ff2e00;
@@ -98,9 +71,7 @@
     #000000 72%
   );
 }
-
-:root,
-:root[data-theme="dark"] {
+:root, :root[data-theme="dark"] {
   color-scheme: dark;
   --color-bg: #0e0e0e;
   --color-surface: rgb(22 22 22 / 0.94);
@@ -126,12 +97,10 @@
   --color-danger: #ff6363;
   --color-checker-a: #262626;
   --color-checker-b: #1c1c1c;
-  /* A canvas board behind content, and the faint edge content frames get. */
   --color-board: #161616;
   --color-frame-edge: rgb(255 255 255 / 0.1);
   --shadow-panel: 0 12px 40px rgb(0 0 0 / 0.5), 0 0 0 1px var(--color-border);
 }
-
 :root[data-theme="light"] {
   color-scheme: light;
   --color-bg: #e9e9e9;
@@ -162,21 +131,9 @@
   --color-frame-edge: rgb(0 0 0 / 0.12);
   --shadow-panel: 0 12px 40px rgb(0 0 0 / 0.12), 0 0 0 1px var(--color-border);
 }
-/*
- * Defaults scoped to the kit's own elements (any class starting with uk-), so
- * the app's elements are untouched. Page-wide defaults are opt-in: page.css.
- * Every selector sits in :where(), so a component rule always wins.
- */
-:where([class^="uk-"], [class*=" uk-"]),
-:where([class^="uk-"], [class*=" uk-"]) *,
-:where([class^="uk-"], [class*=" uk-"]) *::before,
-:where([class^="uk-"], [class*=" uk-"]) *::after,
-:where([class^="uk-"], [class*=" uk-"])::before,
-:where([class^="uk-"], [class*=" uk-"])::after {
+:where([class^="uk-"], [class*=" uk-"]), :where([class^="uk-"], [class*=" uk-"]) *, :where([class^="uk-"], [class*=" uk-"]) *::before, :where([class^="uk-"], [class*=" uk-"]) *::after, :where([class^="uk-"], [class*=" uk-"])::before, :where([class^="uk-"], [class*=" uk-"])::after {
   box-sizing: border-box;
 }
-
-/* The outermost kit element sets the type, whatever the app's body uses. */
 :where([class^="uk-"], [class*=" uk-"]):where(:not([class^="uk-"] *, [class*=" uk-"] *)) {
   color: var(--color-text);
   font-family: var(--font-sans);
@@ -184,18 +141,13 @@
   line-height: 1.4;
   -webkit-font-smoothing: antialiased;
 }
-
-:where(button, input, select, textarea):where([class^="uk-"], [class*=" uk-"]),
-:where([class^="uk-"], [class*=" uk-"]) :where(button, input, select, textarea) {
+:where(button, input, select, textarea):where([class^="uk-"], [class*=" uk-"]), :where([class^="uk-"], [class*=" uk-"]) :where(button, input, select, textarea) {
   font: inherit;
   color: inherit;
 }
-
-:where(button):where([class^="uk-"], [class*=" uk-"]),
-:where([class^="uk-"], [class*=" uk-"]) :where(button) {
+:where(button):where([class^="uk-"], [class*=" uk-"]), :where([class^="uk-"], [class*=" uk-"]) :where(button) {
   cursor: pointer;
 }
-
 :where([class^="uk-"], [class*=" uk-"], [class^="uk-"] *, [class*=" uk-"] *):focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 1px;
@@ -207,7 +159,6 @@
   box-shadow: var(--shadow-panel);
   backdrop-filter: blur(16px);
 }
-
 .uk-panel--raised {
   background: var(--color-surface-raised);
 }
@@ -224,65 +175,48 @@
   font-size: var(--text-sm);
   font-weight: 500;
   white-space: nowrap;
-  transition:
-    background-color var(--duration-fast) var(--ease-out),
-    color var(--duration-fast) var(--ease-out);
+  transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
 }
-
 .uk-button:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 1px;
 }
-
 .uk-button:disabled {
   opacity: var(--opacity-disabled);
   cursor: not-allowed;
 }
-
 .uk-button--primary {
   background: var(--color-primary);
   color: var(--color-on-primary);
 }
-
 .uk-button--primary:hover:not(:disabled) {
   background: var(--color-primary-hover);
 }
-
 .uk-button--primary:active:not(:disabled) {
   background: var(--color-primary-active);
 }
-
 .uk-button--secondary {
   background: var(--color-field);
   color: var(--color-text);
 }
-
 .uk-button--secondary:hover:not(:disabled) {
   background: var(--color-field-hover);
 }
-
 .uk-button--ghost {
   background: transparent;
   color: var(--color-text-muted);
 }
-
 .uk-button--ghost:hover:not(:disabled) {
   background: var(--color-field);
   color: var(--color-text);
 }
-
-.uk-button--secondary:active:not(:disabled),
-.uk-button--ghost:active:not(:disabled),
-.uk-button[aria-pressed="true"]:not(.uk-button--primary),
-.uk-button[aria-haspopup][aria-expanded="true"]:not(.uk-button--primary) {
+.uk-button--secondary:active:not(:disabled), .uk-button--ghost:active:not(:disabled), .uk-button[aria-pressed="true"]:not(.uk-button--primary), .uk-button[aria-haspopup][aria-expanded="true"]:not(.uk-button--primary) {
   background: var(--color-field-active);
   color: var(--color-text);
 }
-
 .uk-button--block {
   width: 100%;
 }
-
 .uk-button--icon {
   width: var(--row-height);
   padding: 0;
@@ -304,48 +238,29 @@
   text-transform: uppercase;
   transition: color var(--duration-fast) var(--ease-out);
 }
-
-.uk-section__header:hover,
-.uk-section__header:active {
+.uk-section__header:hover, .uk-section__header:active {
   color: var(--color-text);
 }
-
 .uk-section__header:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: -2px;
 }
-
-.uk-section__title {
-  padding-top: var(--text-optical-offset);
-}
-
 .uk-section__chevron {
   color: var(--color-text-subtle);
   transition: transform var(--duration-fast) var(--ease-out);
 }
-
 .uk-section__header[aria-expanded="false"] .uk-section__chevron {
   transform: rotate(-90deg);
 }
-
 .uk-section__content {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
   padding-bottom: var(--space-3);
 }
-
-/* Two compact fields per line (X / Y, W / H…). */
-.uk-field-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-1);
-}
-
 .uk-section__content[hidden] {
   display: none;
 }
-/* Shared look of every field row: label on the left, value on the right. */
 .uk-row {
   position: relative;
   display: flex;
@@ -363,17 +278,12 @@
   user-select: none;
   transition: background-color var(--duration-fast) var(--ease-out);
 }
-
 .uk-row:hover {
   background: var(--color-field-hover);
 }
-
-.uk-row:active,
-.uk-row[data-active] {
+.uk-row:active, .uk-row[data-active] {
   background: var(--color-field-fill);
 }
-
-/* The field's edge sits above the parts inside, so a slider's fill never hides it. */
 .uk-row::after {
   position: absolute;
   inset: 0;
@@ -382,53 +292,34 @@
   content: "";
   pointer-events: none;
 }
-
-/* Disabled: the label stays readable, only the control dims. */
-.uk-row[aria-disabled="true"],
-.uk-row:has(> [aria-disabled="true"]),
-.uk-row:has(> :disabled) {
+.uk-row[aria-disabled="true"], .uk-row:has(> [aria-disabled="true"]), .uk-row:has(> :disabled) {
   background: var(--color-field);
   cursor: not-allowed;
 }
-
-.uk-row[aria-disabled="true"] > :not(.uk-row__label),
-.uk-row:has(> [aria-disabled="true"]) > :not(.uk-row__label),
-.uk-row:has(> :disabled) > :not(.uk-row__label) {
+.uk-row[aria-disabled="true"] > :not(.uk-row__label), .uk-row:has(> [aria-disabled="true"]) > :not(.uk-row__label), .uk-row:has(> :disabled) > :not(.uk-row__label) {
   opacity: var(--opacity-disabled);
 }
-
-.uk-row[aria-disabled="true"] *,
-.uk-row:has(> [aria-disabled="true"]) *,
-.uk-row:has(> :disabled) * {
+.uk-row[aria-disabled="true"] *, .uk-row:has(> [aria-disabled="true"]) *, .uk-row:has(> :disabled) * {
   cursor: not-allowed;
 }
-
-.uk-row:focus-visible,
-.uk-row:has(> .uk-select__trigger:focus-visible),
-.uk-row:has(> .uk-row__hit:focus-visible) {
+.uk-row:focus-visible, .uk-row:has(> .uk-select__trigger:focus-visible), .uk-row:has(> .uk-row__hit:focus-visible) {
   outline: 2px solid var(--color-focus);
   outline-offset: 1px;
 }
-
-/* Typing in a row: a thin focus ring inside instead of the outline. */
 .uk-row:has(> .uk-row__input:focus) {
   outline: none;
   background: var(--color-field-hover);
   box-shadow: inset 0 0 0 1px var(--color-focus);
 }
-
 .uk-row:has(> .uk-row__input:focus)::after {
   box-shadow: none;
 }
-
-/* Number rows: the focusable slider covers the row; the typing input sits above it. */
 .uk-row__hit {
   position: absolute;
   inset: 0;
   border-radius: inherit;
   outline: none;
 }
-
 .uk-row__label {
   position: relative;
   overflow: hidden;
@@ -436,7 +327,6 @@
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-
 .uk-row__value {
   position: relative;
   margin-left: auto;
@@ -445,12 +335,10 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-
 .uk-row__unit {
   margin-left: 0.5ch;
   color: var(--color-text-subtle);
 }
-
 .uk-row__input {
   position: relative;
   flex: 1;
@@ -464,11 +352,9 @@
   font-family: var(--font-mono);
   text-align: right;
 }
-
 .uk-row__input::placeholder {
   color: var(--color-text-muted);
 }
-
 .uk-hint {
   margin: 0;
   padding: 0 var(--space-1);
@@ -476,12 +362,7 @@
   font-family: var(--font-mono);
   font-size: var(--text-xs);
 }
-
-/* The row draws the focus: the parts inside never do, whatever the page's own focus styles. */
-.uk-row__input:focus,
-.uk-row__input:focus-visible,
-.uk-row__hit:focus,
-.uk-row__hit:focus-visible {
+.uk-row__input:focus, .uk-row__input:focus-visible, .uk-row__hit:focus, .uk-row__hit:focus-visible {
   outline: none;
   box-shadow: none;
 }
@@ -491,12 +372,9 @@
   touch-action: none;
   isolation: isolate;
 }
-
 .uk-slider[data-editing] {
   cursor: text;
 }
-
-/* The row itself is the track: the fill grows from the left with the value. */
 .uk-slider__fill {
   position: absolute;
   inset: 0;
@@ -506,8 +384,6 @@
   pointer-events: none;
   z-index: -1;
 }
-
-/* While dragging, a bar marks the value's edge, above the fill and below the text. */
 .uk-slider::before {
   position: absolute;
   top: 0;
@@ -520,35 +396,24 @@
   pointer-events: none;
   transition: opacity var(--duration-fast) var(--ease-out);
 }
-
-/* The fill can reach under the unit, where subtle text would fade out. */
 .uk-slider .uk-row__unit {
   color: var(--color-text-muted);
 }
-
-.uk-slider:hover .uk-slider__fill,
-.uk-slider[data-active] .uk-slider__fill {
+.uk-slider:hover .uk-slider__fill, .uk-slider[data-active] .uk-slider__fill {
   background: var(--color-field-active);
 }
-
-.uk-slider:active,
-.uk-slider[data-active] {
+.uk-slider:active, .uk-slider[data-active] {
   background: var(--color-field-hover);
 }
-
-.uk-slider:active::before,
-.uk-slider[data-active]::before {
+.uk-slider:active::before, .uk-slider[data-active]::before {
   opacity: 1;
 }
-
 .uk-slider:has(> [aria-disabled="true"]) {
   background: var(--color-field);
 }
-
 .uk-slider:has(> [aria-disabled="true"]) .uk-slider__fill {
   background: var(--color-field-fill);
 }
-
 .uk-slider:has(> [aria-disabled="true"])::before {
   opacity: 0;
 }
@@ -556,11 +421,9 @@
   cursor: ew-resize;
   touch-action: none;
 }
-
 .uk-number[data-editing] {
   cursor: text;
 }
-/* Compact draggable number, e.g. a layer's opacity in a list row. */
 .uk-scrub {
   position: relative;
   display: inline-flex;
@@ -577,47 +440,37 @@
   cursor: ew-resize;
   user-select: none;
   touch-action: none;
-  transition:
-    background-color var(--duration-fast) var(--ease-out),
-    color var(--duration-fast) var(--ease-out);
+  transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
 }
-
 .uk-scrub:hover {
   background: var(--color-field-hover);
   color: var(--color-text);
 }
-
-.uk-scrub:active,
-.uk-scrub[data-active] {
+.uk-scrub:active, .uk-scrub[data-active] {
   background: var(--color-field-active);
   color: var(--color-text);
 }
-
 .uk-scrub:has(> .uk-scrub__hit:focus-visible) {
   outline: 2px solid var(--color-focus);
   outline-offset: 1px;
 }
-
 .uk-scrub[data-editing] {
   background: var(--color-field-hover);
   box-shadow: inset 0 0 0 1px var(--color-focus);
   cursor: text;
 }
-
 .uk-scrub:has(> .uk-scrub__hit[aria-disabled="true"]) {
   background: transparent;
   color: var(--color-text-muted);
   opacity: var(--opacity-disabled);
   cursor: not-allowed;
 }
-
 .uk-scrub__hit {
   position: absolute;
   inset: 0;
   border-radius: inherit;
   outline: none;
 }
-
 .uk-scrub__input {
   position: relative;
   width: 4ch;
@@ -629,15 +482,7 @@
   font: inherit;
   text-align: right;
 }
-
-.uk-scrub__unit {
-  color: var(--color-text-subtle);
-}
-
-.uk-scrub__input:focus,
-.uk-scrub__input:focus-visible,
-.uk-scrub__hit:focus,
-.uk-scrub__hit:focus-visible {
+.uk-scrub__input:focus, .uk-scrub__input:focus-visible, .uk-scrub__hit:focus, .uk-scrub__hit:focus-visible {
   outline: none;
   box-shadow: none;
 }
@@ -655,30 +500,20 @@
   cursor: text;
   transition: background-color var(--duration-fast) var(--ease-out);
 }
-
 .uk-textarea:hover {
   background: var(--color-field-hover);
 }
-
 .uk-textarea:focus-within {
   background: var(--color-field-hover);
   box-shadow: inset 0 0 0 1px var(--color-focus);
 }
-
 .uk-textarea:has(:disabled) {
   background: var(--color-field);
   cursor: not-allowed;
 }
-
 .uk-textarea:has(:disabled) > :not(.uk-textarea__label) {
   opacity: var(--opacity-disabled);
 }
-
-.uk-textarea__label {
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-}
-
 .uk-textarea__input {
   width: 100%;
   min-height: 2lh;
@@ -691,17 +526,13 @@
   font-size: var(--text-sm);
   resize: vertical;
 }
-
 .uk-textarea__input::placeholder {
   color: var(--color-text-muted);
 }
-
 .uk-textarea__input:disabled {
   cursor: not-allowed;
 }
-
-.uk-textarea__input:focus,
-.uk-textarea__input:focus-visible {
+.uk-textarea__input:focus, .uk-textarea__input:focus-visible {
   outline: none;
   box-shadow: none;
 }
@@ -709,11 +540,9 @@
   padding-right: var(--space-3);
   cursor: pointer;
 }
-
 .uk-select > .uk-row__label {
   pointer-events: none;
 }
-
 .uk-select__trigger {
   display: flex;
   flex: 1;
@@ -723,38 +552,16 @@
   min-width: 0;
   outline: none;
 }
-
-/* The whole row opens the list. */
 .uk-select__trigger::before {
   position: absolute;
   inset: 0;
   border-radius: inherit;
   content: "";
 }
-
-.uk-select__trigger:focus,
-.uk-select__trigger:focus-visible {
+.uk-select__trigger:focus, .uk-select__trigger:focus-visible {
   outline: none;
   box-shadow: none;
 }
-
-.uk-select__value {
-  position: relative;
-  overflow: hidden;
-  color: var(--color-text);
-  font-family: var(--font-mono);
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  pointer-events: none;
-}
-
-.uk-select__chevron {
-  position: relative;
-  flex: none;
-  color: var(--color-text-subtle);
-  pointer-events: none;
-}
-
 .uk-select__list {
   position: absolute;
   right: 0;
@@ -768,15 +575,12 @@
   overflow-y: auto;
   cursor: default;
 }
-
 .uk-select__list[data-placement="bottom"] {
   top: calc(100% + var(--space-1));
 }
-
 .uk-select__list[data-placement="top"] {
   bottom: calc(100% + var(--space-1));
 }
-
 .uk-select__option {
   display: flex;
   flex: none;
@@ -791,29 +595,19 @@
   cursor: pointer;
   transition: background-color var(--duration-fast) var(--ease-out);
 }
-
 .uk-select__option[data-active] {
   background: var(--color-field);
 }
-
 .uk-select__option:active {
   background: var(--color-field-active);
 }
-
 .uk-select__check {
   flex: none;
   color: var(--color-text-muted);
   visibility: hidden;
 }
-
 .uk-select__option[aria-selected="true"] .uk-select__check {
   visibility: visible;
-}
-
-.uk-select__option-label {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
 }
 .uk-segmented {
   display: flex;
@@ -823,34 +617,25 @@
   background: var(--color-field);
   box-shadow: inset 0 0 0 1px var(--color-field-edge);
 }
-
-/* With a label: a regular row, segments packed on the right. Only the texts take the offset. */
 .uk-segmented-row {
   padding-top: 0;
   padding-right: var(--space-3);
 }
-
 .uk-segmented-row > .uk-row__label {
   padding-top: var(--text-optical-offset);
 }
-
-.uk-segmented-row,
-.uk-segmented-row:hover,
-.uk-segmented-row:active {
+.uk-segmented-row, .uk-segmented-row:hover, .uk-segmented-row:active {
   background: var(--color-field);
 }
-
 .uk-segmented-row > .uk-row__label {
   flex: none;
 }
-
 .uk-segmented-row .uk-segmented {
   margin-left: auto;
   padding: 0;
   background: transparent;
   box-shadow: none;
 }
-
 .uk-segmented__option {
   position: relative;
   display: grid;
@@ -864,52 +649,40 @@
   white-space: nowrap;
   cursor: pointer;
   user-select: none;
-  transition:
-    background-color var(--duration-fast) var(--ease-out),
-    color var(--duration-fast) var(--ease-out);
+  transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
 }
-
 .uk-segmented-row .uk-segmented__option {
   flex: none;
   min-width: 36px;
   padding: var(--text-optical-offset) 6px 0;
 }
-
 .uk-segmented__option:hover {
   background: var(--color-field-hover);
   color: var(--color-text);
 }
-
 .uk-segmented__option:active {
   background: var(--color-field-fill);
   color: var(--color-text);
 }
-
 .uk-segmented__option[data-checked] {
   background: var(--color-field-active);
   color: var(--color-text);
 }
-
 .uk-segmented__option:has(:focus-visible) {
   outline: 2px solid var(--color-focus);
   outline-offset: 1px;
 }
-
 .uk-segmented__option[data-disabled] {
   background: transparent;
   color: var(--color-text-muted);
   cursor: not-allowed;
 }
-
 .uk-segmented:not([aria-disabled]) .uk-segmented__option[data-disabled] {
   opacity: var(--opacity-disabled);
 }
-
 .uk-segmented__option[data-disabled][data-checked] {
   background: var(--color-field-active);
 }
-
-/* Native radio kept for keyboard and screen readers, hidden visually. */
 .uk-segmented__native {
   position: absolute;
   inset: 0;
@@ -917,24 +690,12 @@
   opacity: 0;
   cursor: inherit;
 }
-
 :not(.uk-segmented-row) > .uk-segmented[aria-disabled] {
   opacity: var(--opacity-disabled);
 }
-.uk-color {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-}
-
-.uk-color__row {
-  width: 100%;
-}
-
 .uk-color__row[aria-expanded="true"] {
   background: var(--color-field-hover);
 }
-
 .uk-color__swatch {
   position: relative;
   flex: none;
@@ -951,65 +712,43 @@
   border-radius: var(--radius-sm);
   background: var(--color-field);
 }
-
-/* Saturation left → right, brightness bottom → top, over the current hue. */
 .uk-picker__area {
   position: relative;
   height: 140px;
   border-radius: 4px;
-  background-image:
-    linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, transparent);
+  background-image: linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, transparent);
   cursor: crosshair;
   touch-action: none;
 }
-
 .uk-picker__hue {
   position: relative;
   height: 12px;
   border-radius: 6px;
-  background: linear-gradient(
-    to right,
-    #f00 0%,
-    #ff0 17%,
-    #0f0 33%,
-    #0ff 50%,
-    #00f 67%,
-    #f0f 83%,
-    #f00 100%
-  );
+  background: linear-gradient( to right, #f00 0%, #ff0 17%, #0f0 33%, #0ff 50%, #00f 67%, #f0f 83%, #f00 100% );
   cursor: ew-resize;
   touch-action: none;
 }
-
-/* A 24px hit area around the 12px bar. */
 .uk-picker__hue::before {
   position: absolute;
   inset: -6px 0;
   content: "";
 }
-
 .uk-picker__thumb {
   position: absolute;
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  box-shadow:
-    0 0 0 2px #fff,
-    0 0 0 3px rgb(0 0 0 / 0.4);
+  box-shadow: 0 0 0 2px #fff, 0 0 0 3px rgb(0 0 0 / 0.4);
   transform: translate(-50%, -50%);
   pointer-events: none;
 }
-
 .uk-picker__hue .uk-picker__thumb {
   top: 50%;
 }
-
-.uk-picker__area:focus-visible,
-.uk-picker__hue:focus-visible {
+.uk-picker__area:focus-visible, .uk-picker__hue:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
-
 .uk-picker__hex {
   display: flex;
   align-items: center;
@@ -1019,17 +758,9 @@
   border-radius: 4px;
   background: var(--color-field-hover);
 }
-
 .uk-picker__hex:focus-within {
   box-shadow: inset 0 0 0 1px var(--color-focus);
 }
-
-.uk-picker__hex-label {
-  color: var(--color-text-subtle);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-}
-
 .uk-picker__hex-input {
   flex: 1;
   min-width: 0;
@@ -1041,13 +772,6 @@
   font-size: var(--text-sm);
   text-transform: uppercase;
 }
-
-.uk-picker__swatches {
-  display: grid;
-  grid-template-columns: repeat(10, 1fr);
-  gap: 4px;
-}
-
 .uk-picker__swatch {
   aspect-ratio: 1;
   padding: 0;
@@ -1055,43 +779,25 @@
   border-radius: 4px;
   box-shadow: inset 0 0 0 1px var(--color-border);
 }
-
 .uk-picker__swatch:hover {
-  box-shadow:
-    inset 0 0 0 1px var(--color-border),
-    0 0 0 1px var(--color-text-subtle);
+  box-shadow: inset 0 0 0 1px var(--color-border), 0 0 0 1px var(--color-text-subtle);
 }
-
 .uk-picker__swatch[aria-pressed="true"] {
-  box-shadow:
-    0 0 0 1px var(--color-field),
-    0 0 0 2px var(--color-text);
+  box-shadow: 0 0 0 1px var(--color-field), 0 0 0 2px var(--color-text);
 }
-
-.uk-picker__hex-input:focus,
-.uk-picker__hex-input:focus-visible {
+.uk-picker__hex-input:focus, .uk-picker__hex-input:focus-visible {
   outline: none;
   box-shadow: none;
 }
-/* Nothing to edit on a readout: no field chrome, and no hover or press. */
-.uk-readout,
-.uk-readout:hover,
-.uk-readout:active {
+.uk-readout, .uk-readout:hover, .uk-readout:active {
   background: transparent;
 }
-
 .uk-readout::after {
   content: none;
 }
-
 .uk-readout--action {
   padding-right: 0;
 }
-.uk-popover {
-  position: relative;
-  display: inline-flex;
-}
-
 .uk-popover__panel {
   position: absolute;
   z-index: 10;
@@ -1101,23 +807,19 @@
   max-height: 70vh;
   overflow-y: auto;
 }
-
 .uk-popover__panel[data-placement="bottom-start"] {
   top: calc(100% + var(--space-2));
   left: 0;
 }
-
 .uk-popover__panel[data-placement="bottom-end"] {
   top: calc(100% + var(--space-2));
   right: 0;
 }
-
 .uk-popover__panel[data-placement="top"] {
   bottom: calc(100% + var(--space-3));
   left: 50%;
   transform: translateX(-50%);
 }
-
 .uk-popover__title {
   margin: 0;
   padding: 0 var(--space-1) var(--space-2);
@@ -1127,31 +829,21 @@
   letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
 }
-.uk-menu {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
 .uk-menu__item {
   justify-content: flex-start;
   width: 100%;
   color: var(--color-text);
 }
-
 .uk-menu__item[aria-current="true"] {
   color: var(--color-accent);
 }
-
 .uk-menu__check {
   flex: none;
   margin-left: auto;
 }
-
 .uk-menu__hint ~ .uk-menu__check {
   margin-left: 0;
 }
-
 .uk-menu__hint {
   margin-left: auto;
   color: var(--color-text-muted);
@@ -1159,7 +851,6 @@
   font-size: var(--text-xs);
   font-weight: 400;
 }
-
 .uk-menu__label {
   padding: var(--space-3) var(--space-1) var(--space-2);
   color: var(--color-text-muted);
@@ -1168,11 +859,9 @@
   letter-spacing: var(--tracking-caps);
   text-transform: uppercase;
 }
-
 .uk-menu__label:first-child {
   padding-top: 0;
 }
-
 .uk-menu__separator {
   height: 1px;
   margin: var(--space-1) 0;
@@ -1185,7 +874,6 @@
   gap: 2px;
   padding: var(--space-1);
 }
-
 .uk-toolbar__divider {
   flex: none;
   width: 1px;
@@ -1194,8 +882,6 @@
   border: 0;
   background: var(--color-border);
 }
-
-/* A toolbar button sized to its text, e.g. a zoom readout. */
 .uk-toolbar__wide {
   width: auto;
   min-width: 52px;
@@ -1204,48 +890,33 @@
   font-size: var(--text-xs);
   font-variant-numeric: tabular-nums;
 }
-/*
- * Fixed to one side of the viewport. The page shrinks beside it: the dock
- * sets --dock-inset-left / --dock-inset-right on <html> and the body's side
- * margins follow. Full-bleed fixed layouts use the same variables. The margin
- * only animates once the dock has settled (data-dock-*-motion), never on load.
- */
 :root {
   --dock-inset-left: 0px;
   --dock-inset-right: 0px;
 }
-
 :root:is([data-dock-left], [data-dock-right]) body {
   margin-right: var(--dock-inset-right);
   margin-left: var(--dock-inset-left);
 }
-
 :root:is([data-dock-left-motion], [data-dock-right-motion]) body {
   transition: margin var(--duration-normal) var(--ease-out);
 }
-
 :root[data-dock-right] {
   --dock-inset-right: var(--uk-dock-width);
 }
-
 :root[data-dock-right="collapsed"] {
   --dock-inset-right: var(--uk-dock-rail);
 }
-
 :root[data-dock-left] {
   --dock-inset-left: var(--uk-dock-width);
 }
-
 :root[data-dock-left="collapsed"] {
   --dock-inset-left: var(--uk-dock-rail);
 }
-
-/* On a phone the open dock takes at most half the window, so the page keeps the other half. */
 :root {
   --uk-dock-width: min(var(--panel-width), 50vw);
   --uk-dock-rail: calc(var(--row-height) + 2 * var(--space-1) + 1px);
 }
-
 .uk-dock {
   position: fixed;
   top: 0;
@@ -1257,21 +928,17 @@
   background: var(--color-surface-raised);
   transition: width var(--duration-normal) var(--ease-out);
 }
-
 .uk-dock--right {
   right: 0;
   border-left: 1px solid var(--color-border);
 }
-
 .uk-dock--left {
   left: 0;
   border-right: 1px solid var(--color-border);
 }
-
 .uk-dock[data-collapsed] {
   width: var(--uk-dock-rail);
 }
-
 .uk-dock__header {
   display: flex;
   flex: none;
@@ -1280,11 +947,9 @@
   padding: var(--space-1);
   border-bottom: 1px solid var(--color-border);
 }
-
 .uk-dock--left .uk-dock__header {
   flex-direction: row-reverse;
 }
-
 .uk-dock__title {
   flex: 1;
   min-width: 0;
@@ -1300,11 +965,9 @@
   white-space: nowrap;
   text-overflow: ellipsis;
 }
-
 .uk-dock[data-collapsed] .uk-dock__title {
   display: none;
 }
-
 .uk-dock__body {
   display: flex;
   flex: 1;
@@ -1314,12 +977,9 @@
   padding: var(--space-2);
   overflow-y: auto;
 }
-
 .uk-dock__body[hidden] {
   display: none;
 }
-
-/* Collapsed, the rail's vertical title stands in for the body. */
 .uk-dock__rail-title {
   margin: var(--space-2) auto 0;
   color: var(--color-text-muted);
@@ -1329,10 +989,70 @@
   text-transform: uppercase;
   writing-mode: vertical-rl;
 }
-
 @media (prefers-reduced-motion: reduce) {
-  .uk-dock,
-  :root:is([data-dock-left-motion], [data-dock-right-motion]) body {
+  .uk-dock, :root:is([data-dock-left-motion], [data-dock-right-motion]) body {
     transition: none;
   }
+}
+.uk\:pointer-events-none {
+  pointer-events: none;
+}
+.uk\:relative {
+  position: relative;
+}
+.uk\:flex {
+  display: flex;
+}
+.uk\:grid {
+  display: grid;
+}
+.uk\:inline-flex {
+  display: inline-flex;
+}
+.uk\:w-full {
+  width: 100%;
+}
+.uk\:flex-none {
+  flex: none;
+}
+.uk\:grid-cols-\[1fr_1fr\] {
+  grid-template-columns: 1fr 1fr;
+}
+.uk\:grid-cols-\[repeat\(10\,1fr\)\] {
+  grid-template-columns: repeat(10,1fr);
+}
+.uk\:flex-col {
+  flex-direction: column;
+}
+.uk\:gap-0\.5 {
+  gap: calc(var(--space-1) * 0.5);
+}
+.uk\:gap-1 {
+  gap: var(--space-1);
+}
+.uk\:truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.uk\:pt-optical {
+  padding-top: var(--text-optical-offset);
+}
+.uk\:font-mono {
+  font-family: var(--font-mono);
+}
+.uk\:text-sm {
+  font-size: var(--text-sm);
+}
+.uk\:text-xs {
+  font-size: var(--text-xs);
+}
+.uk\:text-text {
+  color: var(--color-text);
+}
+.uk\:text-text-muted {
+  color: var(--color-text-muted);
+}
+.uk\:text-text-subtle {
+  color: var(--color-text-subtle);
 }

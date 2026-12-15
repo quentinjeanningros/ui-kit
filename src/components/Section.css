@@ -26,10 +26,6 @@
   outline-offset: -2px;
 }
 
-.uk-section__title {
-  padding-top: var(--text-optical-offset);
-}
-
 .uk-section__chevron {
   color: var(--color-text-subtle);
   transition: transform var(--duration-fast) var(--ease-out);
@@ -44,13 +40,6 @@
   flex-direction: column;
   gap: var(--space-1);
   padding-bottom: var(--space-3);
-}
-
-/* Two compact fields per line (X / Y, W / H…). */
-.uk-field-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-1);
 }
 
 .uk-section__content[hidden] {

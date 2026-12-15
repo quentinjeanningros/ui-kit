@@ -64,7 +64,7 @@ export function ScrubNumber({
         />
       )}
       {unit && (
-        <span className="uk-scrub__unit" aria-hidden>
+        <span className="uk-scrub__unit uk:text-text-subtle" aria-hidden>
           {unit}
         </span>
       )}

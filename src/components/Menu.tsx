@@ -32,7 +32,12 @@ function onMenuKey(event: KeyboardEvent<HTMLDivElement>) {
 /** Vertical list of actions, usually inside a Popover with `kind="menu"`. */
 export function Menu({ label, children }: MenuProps) {
   return (
-    <div className="uk-menu" role="menu" aria-label={label} onKeyDown={onMenuKey}>
+    <div
+      className="uk-menu uk:flex uk:flex-col uk:gap-0.5"
+      role="menu"
+      aria-label={label}
+      onKeyDown={onMenuKey}
+    >
       {children}
     </div>
   );

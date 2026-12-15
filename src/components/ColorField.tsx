@@ -30,11 +30,11 @@ export function ColorField({
   useDismiss(wrapperRef, close, open);
 
   return (
-    <div ref={wrapperRef} className="uk-color">
+    <div ref={wrapperRef} className="uk-color uk:flex uk:flex-col uk:gap-1">
       <button
         ref={rowRef}
         type="button"
-        className="uk-row uk-color__row"
+        className="uk-row uk-color__row uk:w-full"
         aria-expanded={open}
         aria-controls={open ? pickerId : undefined}
         disabled={disabled}

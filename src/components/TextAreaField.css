@@ -28,11 +28,6 @@
   opacity: var(--opacity-disabled);
 }
 
-.uk-textarea__label {
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-}
-
 .uk-textarea__input {
   width: 100%;
   min-height: 2lh;

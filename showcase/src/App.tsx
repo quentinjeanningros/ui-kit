@@ -97,7 +97,7 @@ export function App() {
         <Block
           id="tokens"
           title="Tokens"
-          intro="CSS custom properties from tokens.css. Values follow the theme."
+          intro="CSS custom properties from theme.css. Values follow the theme."
         >
           <Tokens key={theme} />
         </Block>

@@ -9,7 +9,7 @@ import { SliderField } from "./SliderField";
 import { TextAreaField } from "./TextAreaField";
 import { TextField } from "./TextField";
 
-const sheets = ["../styles/tokens.css", "./Field.css", "./TextAreaField.css"];
+const sheets = ["../styles/theme.css", "./Field.css", "./TextAreaField.css"];
 const css = sheets.map((path) => readFileSync(new URL(path, import.meta.url), "utf8")).join("\n");
 const noop = () => {};
 

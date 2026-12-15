@@ -7,15 +7,23 @@ Guidance for Claude Code in this repository.
 The shared React interface kit for every current and future React project, ported from Decalab's
 `src/ui` (branch `canva`) and the generic parts of its editor (menu, popover, toolbar). Apps
 install it from GitHub Packages or through `bun link` (see README). The Paper file "UI Kit"
-(board "00 — Tokens") is the design reference for the tokens; `src/styles/tokens.css` is the code
+(board "00 — Tokens") is the design reference for the tokens; `src/styles/theme.css` is the code
 source of truth. The `showcase/` app stands in for the Paper component page.
 
 ## Rules
 
-- **Tokens only.** Component CSS uses `var(--…)` from `tokens.css`, never raw colors or sizes
+- **Tokens only.** Component CSS uses `var(--…)` from `theme.css`, never raw colors or sizes
   (small fixed geometry like a 16px swatch is fine). The UI is pure gray; `--color-accent` is only
-  for focus and selection, `--color-danger` only for errors. A new token goes in both themes and
-  in the showcase's token list.
+  for focus and selection, `--color-danger` only for errors. A new token goes in both themes, in
+  the `@theme` map at the end of `theme.css`, and in the showcase's token list.
+- **Utilities or CSS, one place per element.** Tailwind v4 builds the stylesheet. An element's
+  styles go in its JSX as `uk:` utilities (`className="uk-menu uk:flex uk:flex-col uk:gap-0.5"`)
+  only when it needs five or fewer and no state, variant, pseudo-element, `:has()` or other rule
+  touches the same properties; otherwise they all stay in `Name.css` under the `uk-` class, as
+  plain CSS with tokens (no `@apply`). The `uk-` class is always kept: it is the public hook.
+  Never use utilities that need Tailwind's `--tw-*` properties (borders, shadows, rings,
+  transforms, transitions): the build fails on `@layer`, `@property` or `--tw-` in `styles.css`.
+  No preflight and no Tailwind default theme: only the kit's tokens exist.
 - **Nothing global.** `styles.css` only styles `uk-` elements (and the body's side margins while a
   dock is mounted). Page-wide rules go in `page.css`, which apps opt into.
 - **No app state.** Components are controlled (`value` + `onChange`), know nothing about stores,
@@ -29,7 +37,8 @@ source of truth. The `showcase/` app stands in for the Paper component page.
   add Decalab's Dwight fonts or anything else under a license that forbids redistribution.
 - **Accessible.** Proper roles and names, every control usable from the keyboard, visible focus.
 - Ask before adding a dependency of any weight; runtime dependencies are the two Fontsource
-  packages and nothing else.
+  packages and nothing else. Tailwind (`tailwindcss`, `@tailwindcss/node`, `/oxide`, `/vite`) is
+  build-only: apps get compiled CSS and need no Tailwind.
 
 ## Layout
 
@@ -38,9 +47,11 @@ source of truth. The `showcase/` app stands in for the Paper component page.
   `uk-row__label`, `uk-row__value`, `uk-row__input`).
 - `src/hooks/`: `useNumberScrub` (drag / type / keys for every number control), `useDismiss`.
 - `src/lib/`: pure helpers (math, color, cx) with tests.
-- `src/styles/`: `tokens.css`, `base.css` (defaults scoped to `uk-` elements: box sizing, type,
+- `src/styles/`: `theme.css` (the tokens as plain `:root` properties, then their Tailwind
+  `@theme inline reference` map; shipped raw as `dist/theme.css` for apps on Tailwind), `base.css` (defaults scoped to `uk-` elements: box sizing, type,
   focus ring), `page.css` (opt-in page defaults, shipped as `dist/page.css`).
-- `src/styles.css`: the stylesheet entry (fonts, tokens, `base.css`, every component), never
+- `src/styles.css`: the stylesheet entry (fonts, tokens, `base.css`, every component, then the
+  `uk:` utilities found in `src/components/*.tsx`), never
   styling the app's own elements. Full apps add `page.css` after it; partial users leave it out.
   The dock's page inset lives in `DebugDock.css`: while mounted, the dock sets `data-dock-<side>` on
   `<html>`, which drives `--dock-inset-*` and the body's side margins; the margin transition waits
@@ -65,7 +76,7 @@ bun run dev          # showcase on http://localhost:5173
 bun run test         # Vitest
 bun run typecheck    # tsc --noEmit (TypeScript 7)
 bun run lint         # Biome (bun run format to fix)
-bun run build        # dist/: index.js, .d.ts, styles.css
+bun run build        # dist/: index.js, .d.ts, styles.css (Tailwind), page.css, theme.css
 bun run check:dist   # fails if dist/ is not what the source builds
 bun run check        # all of the above checks
 ```

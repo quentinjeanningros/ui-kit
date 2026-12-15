@@ -1,10 +1,11 @@
 /*
- * The kit's stylesheet: fonts, tokens, defaults scoped to kit elements, then every component.
- * Page-wide defaults are opt-in, in page.css.
+ * The kit's stylesheet: fonts, tokens, defaults scoped to kit elements, every component, then
+ * the `uk:` Tailwind utilities the components use. Page-wide defaults are opt-in, in page.css.
+ * Tailwind's preflight and default theme are left out: the build emits only the kit's own CSS.
  */
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/geist-mono";
-@import "./styles/tokens.css";
+@import "./styles/theme.css" prefix(uk);
 @import "./styles/base.css";
 @import "./components/Panel.css";
 @import "./components/Button.css";
@@ -24,3 +25,6 @@
 @import "./components/Menu.css";
 @import "./components/Toolbar.css";
 @import "./components/DebugDock.css";
+
+@import "tailwindcss/utilities.css" source(none);
+@source "./components/*.tsx";

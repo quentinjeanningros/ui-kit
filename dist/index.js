@@ -255,7 +255,7 @@ function ColorPicker({ value, onChange, swatches = DEFAULT_SWATCHES, id }) {
 				onCommit: (hex) => update(hexToHsv(hex))
 			}, current),
 			swatches.length > 0 && /* @__PURE__ */ jsx("div", {
-				className: "uk-picker__swatches",
+				className: "uk-picker__swatches uk:grid uk:grid-cols-[repeat(10,1fr)] uk:gap-1",
 				children: swatches.map((swatch) => /* @__PURE__ */ jsx("button", {
 					type: "button",
 					className: "uk-picker__swatch",
@@ -280,7 +280,7 @@ function HexInput({ value, onCommit }) {
 	return /* @__PURE__ */ jsxs("label", {
 		className: "uk-picker__hex",
 		children: [/* @__PURE__ */ jsx("span", {
-			className: "uk-picker__hex-label",
+			className: "uk-picker__hex-label uk:font-mono uk:text-xs uk:text-text-subtle",
 			children: "#"
 		}), /* @__PURE__ */ jsx("input", {
 			className: "uk-picker__hex-input",
@@ -309,11 +309,11 @@ function ColorField({ label, value, swatches, disabled = false, onChange }) {
 	}, []), open);
 	return /* @__PURE__ */ jsxs("div", {
 		ref: wrapperRef,
-		className: "uk-color",
+		className: "uk-color uk:flex uk:flex-col uk:gap-1",
 		children: [/* @__PURE__ */ jsxs("button", {
 			ref: rowRef,
 			type: "button",
-			className: "uk-row uk-color__row",
+			className: "uk-row uk-color__row uk:w-full",
 			"aria-expanded": open,
 			"aria-controls": open ? pickerId : void 0,
 			disabled,
@@ -456,7 +456,7 @@ function Popover({ trigger, title, kind = "dialog", placement = "bottom-start", 
 	}, [open]);
 	return /* @__PURE__ */ jsxs("div", {
 		ref: anchorRef,
-		className: cx("uk-popover", className),
+		className: cx("uk-popover uk:relative uk:inline-flex", className),
 		children: [trigger({
 			ref: triggerRef,
 			"aria-expanded": open,
@@ -503,7 +503,7 @@ function onMenuKey(event) {
 /** Vertical list of actions, usually inside a Popover with `kind="menu"`. */
 function Menu({ label, children }) {
 	return /* @__PURE__ */ jsx("div", {
-		className: "uk-menu",
+		className: "uk-menu uk:flex uk:flex-col uk:gap-0.5",
 		role: "menu",
 		"aria-label": label,
 		onKeyDown: onMenuKey,
@@ -798,7 +798,7 @@ function ScrubNumber({ label, value, min, max, step = 1, unit, disabled = false,
 				autoFocus: true
 			}),
 			unit && /* @__PURE__ */ jsx("span", {
-				className: "uk-scrub__unit",
+				className: "uk-scrub__unit uk:text-text-subtle",
 				"aria-hidden": true,
 				children: unit
 			})
@@ -820,7 +820,7 @@ function Section({ title, defaultOpen = true, children }) {
 			"aria-controls": contentId,
 			onClick: () => setOpen((current) => !current),
 			children: [/* @__PURE__ */ jsx("span", {
-				className: "uk-section__title",
+				className: "uk-section__title uk:pt-optical",
 				children: title
 			}), /* @__PURE__ */ jsx(ChevronDown, {
 				size: 12,
@@ -838,7 +838,7 @@ function Section({ title, defaultOpen = true, children }) {
 /** Lays fields out two per line, e.g. X / Y and W / H. */
 function FieldGrid({ className, ...rest }) {
 	return /* @__PURE__ */ jsx("div", {
-		className: cx("uk-field-grid", className),
+		className: cx("uk-field-grid uk:grid uk:grid-cols-[1fr_1fr] uk:gap-1", className),
 		...rest
 	});
 }
@@ -1035,11 +1035,11 @@ function SelectField({ label, value, options, disabled = false, onChange }) {
 				},
 				onKeyDown,
 				children: [/* @__PURE__ */ jsx("span", {
-					className: "uk-select__value",
+					className: "uk-select__value uk:pointer-events-none uk:relative uk:truncate uk:font-mono uk:text-text",
 					children: options[selected]?.label
 				}), /* @__PURE__ */ jsx(ChevronDown, {
 					size: 12,
-					className: "uk-select__chevron",
+					className: "uk-select__chevron uk:pointer-events-none uk:relative uk:flex-none uk:text-text-subtle",
 					"aria-hidden": true
 				})]
 			}),
@@ -1065,7 +1065,7 @@ function SelectField({ label, value, options, disabled = false, onChange }) {
 						className: "uk-select__check",
 						"aria-hidden": true
 					}), /* @__PURE__ */ jsx("span", {
-						className: "uk-select__option-label",
+						className: "uk-select__option-label uk:truncate",
 						children: option.label
 					})]
 				}, option.value))
@@ -1136,7 +1136,7 @@ function TextAreaField({ label, value, rows = 2, maxLength, placeholder, disable
 	return /* @__PURE__ */ jsxs("label", {
 		className: "uk-textarea",
 		children: [/* @__PURE__ */ jsx("span", {
-			className: "uk-textarea__label",
+			className: "uk-textarea__label uk:text-sm uk:text-text-muted",
 			children: label
 		}), /* @__PURE__ */ jsx("textarea", {
 			ref,

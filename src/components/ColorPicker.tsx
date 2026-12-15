@@ -148,7 +148,7 @@ export function ColorPicker({
       <HexInput key={current} value={current} onCommit={(hex) => update(hexToHsv(hex))} />
 
       {swatches.length > 0 && (
-        <div className="uk-picker__swatches">
+        <div className="uk-picker__swatches uk:grid uk:grid-cols-[repeat(10,1fr)] uk:gap-1">
           {swatches.map((swatch) => (
             <button
               key={swatch}
@@ -177,7 +177,7 @@ function HexInput({ value, onCommit }: { value: string; onCommit: (hex: string) 
   };
   return (
     <label className="uk-picker__hex">
-      <span className="uk-picker__hex-label">#</span>
+      <span className="uk-picker__hex-label uk:font-mono uk:text-xs uk:text-text-subtle">#</span>
       <input
         className="uk-picker__hex-input"
         aria-label="Hex color"

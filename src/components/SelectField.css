@@ -31,23 +31,6 @@
   box-shadow: none;
 }
 
-.uk-select__value {
-  position: relative;
-  overflow: hidden;
-  color: var(--color-text);
-  font-family: var(--font-mono);
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  pointer-events: none;
-}
-
-.uk-select__chevron {
-  position: relative;
-  flex: none;
-  color: var(--color-text-subtle);
-  pointer-events: none;
-}
-
 .uk-select__list {
   position: absolute;
   right: 0;
@@ -101,10 +84,4 @@
 
 .uk-select__option[aria-selected="true"] .uk-select__check {
   visibility: visible;
-}
-
-.uk-select__option-label {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
 }
