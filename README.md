@@ -90,6 +90,20 @@ function Inspector() {
 Switch themes with `document.documentElement.dataset.theme = "light"` (remove it, or set `"dark"`,
 for dark).
 
+### Colour
+
+The interface is pure gray (R = G = B), so it never tints the content it edits. The one hue is the
+accent, the soft blue `#A2C1EA` of the owner's VS Code and Orca themes, darkened to `#24589E` in
+light for contrast:
+
+- `--color-focus` for focus rings: the accent at 75% in dark, solid in light.
+- `--color-selection` for selected text and ranges: the accent at 25%.
+- `--color-accent` and `--color-accent-hover` for the odd solid fill (a badge, a primary call to
+  action), with `--color-on-accent` text on it: `#0E0E0D` in dark, `#FAFAFA` in light.
+
+`--color-danger` is for errors only. Every text colour passes 4.5:1 and the focus ring 3:1 on the
+kit's surfaces in both themes.
+
 ### Debug panel
 
 Debug controls go in a `DebugDock`, never in a panel floating over the content:

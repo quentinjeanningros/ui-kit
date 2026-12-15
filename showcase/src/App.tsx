@@ -81,8 +81,8 @@ export function App() {
           <div>
             <h1 className="sc-h1">UI kit</h1>
             <p className="sc-intro">
-              Decalab's interface, shared by every React project. Pure grays, one accent for focus
-              and selection, dark by default.
+              Decalab's interface, shared by every React project. Pure grays, one soft blue accent
+              for focus and selection, dark by default.
             </p>
           </div>
           <SegmentedControl

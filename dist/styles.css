@@ -8,8 +8,8 @@
  * Design tokens, from Decalab.
  *
  * The UI is pure gray (R = G = B): it must never tint the content it edits.
- * The only hue is --color-accent, reserved for focus and selection;
- * --color-danger is for errors.
+ * The only hue is the accent (#A2C1EA, the owner's VS Code and Orca blue), reserved for focus,
+ * selection and the odd solid fill; --color-danger is for errors.
  * Dark is the default; [data-theme="light"] on <html> switches.
  */
 :root {
@@ -69,7 +69,11 @@
   --color-primary-hover: #ffffff;
   --color-primary-active: #d4d4d4;
   --color-on-primary: #0e0e0e;
-  --color-accent: #4d8dff;
+  --color-accent: #a2c1ea;
+  --color-accent-hover: #b5ceef;
+  --color-on-accent: #0e0e0d;
+  --color-focus: rgb(162 193 234 / 0.75);
+  --color-selection: rgb(162 193 234 / 0.25);
   --color-danger: #ff6363;
   --color-checker-a: #262626;
   --color-checker-b: #1c1c1c;
@@ -96,7 +100,11 @@
   --color-primary-hover: #000000;
   --color-primary-active: #383838;
   --color-on-primary: #fafafa;
-  --color-accent: #2f6fe4;
+  --color-accent: #24589e;
+  --color-accent-hover: #1e4a85;
+  --color-on-accent: #fafafa;
+  --color-focus: #24589e;
+  --color-selection: rgb(36 88 158 / 0.25);
   --color-danger: #d93a3a;
   --color-checker-a: #ffffff;
   --color-checker-b: #e6e6e6;
@@ -139,7 +147,7 @@
 }
 
 :where([class^="uk-"], [class*=" uk-"], [class^="uk-"] *, [class*=" uk-"] *):focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-focus);
   outline-offset: 1px;
 }
 .uk-panel {
@@ -172,7 +180,7 @@
 }
 
 .uk-button:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-focus);
   outline-offset: 1px;
 }
 
@@ -253,7 +261,7 @@
 }
 
 .uk-section__header:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-focus);
   outline-offset: -2px;
 }
 
@@ -328,15 +336,15 @@
 .uk-row:focus-visible,
 .uk-row:has(select:focus-visible),
 .uk-row:has(> .uk-row__hit:focus-visible) {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-focus);
   outline-offset: 1px;
 }
 
-/* Typing in a row: a thin accent ring inside instead of the outline. */
+/* Typing in a row: a thin focus ring inside instead of the outline. */
 .uk-row:has(> .uk-row__input:focus) {
   outline: none;
   background: var(--color-field-hover);
-  box-shadow: inset 0 0 0 1px var(--color-accent);
+  box-shadow: inset 0 0 0 1px var(--color-focus);
 }
 
 /* Number rows: the focusable slider covers the row; the typing input sits above it. */
@@ -469,13 +477,13 @@
 }
 
 .uk-scrub:has(> .uk-scrub__hit:focus-visible) {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-focus);
   outline-offset: 1px;
 }
 
 .uk-scrub[data-editing] {
   background: var(--color-field-hover);
-  box-shadow: inset 0 0 0 1px var(--color-accent);
+  box-shadow: inset 0 0 0 1px var(--color-focus);
   cursor: text;
 }
 
@@ -528,7 +536,7 @@
 
 .uk-textarea:focus-within {
   background: var(--color-field-hover);
-  box-shadow: inset 0 0 0 1px var(--color-accent);
+  box-shadow: inset 0 0 0 1px var(--color-focus);
 }
 
 .uk-textarea:has(:disabled) {
@@ -662,7 +670,7 @@
 }
 
 .uk-segmented__option:has(:focus-visible) {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-focus);
   outline-offset: 1px;
 }
 
@@ -777,7 +785,7 @@
 
 .uk-picker__area:focus-visible,
 .uk-picker__hue:focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
 
@@ -792,7 +800,7 @@
 }
 
 .uk-picker__hex:focus-within {
-  box-shadow: inset 0 0 0 1px var(--color-accent);
+  box-shadow: inset 0 0 0 1px var(--color-focus);
 }
 
 .uk-picker__hex-label {

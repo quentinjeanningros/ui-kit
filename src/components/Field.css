@@ -43,15 +43,15 @@
 .uk-row:focus-visible,
 .uk-row:has(select:focus-visible),
 .uk-row:has(> .uk-row__hit:focus-visible) {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-focus);
   outline-offset: 1px;
 }
 
-/* Typing in a row: a thin accent ring inside instead of the outline. */
+/* Typing in a row: a thin focus ring inside instead of the outline. */
 .uk-row:has(> .uk-row__input:focus) {
   outline: none;
   background: var(--color-field-hover);
-  box-shadow: inset 0 0 0 1px var(--color-accent);
+  box-shadow: inset 0 0 0 1px var(--color-focus);
 }
 
 /* Number rows: the focusable slider covers the row; the typing input sits above it. */

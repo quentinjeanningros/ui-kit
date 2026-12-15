@@ -2,8 +2,8 @@
  * Design tokens, from Decalab.
  *
  * The UI is pure gray (R = G = B): it must never tint the content it edits.
- * The only hue is --color-accent, reserved for focus and selection;
- * --color-danger is for errors.
+ * The only hue is the accent (#A2C1EA, the owner's VS Code and Orca blue), reserved for focus,
+ * selection and the odd solid fill; --color-danger is for errors.
  * Dark is the default; [data-theme="light"] on <html> switches.
  */
 :root {
@@ -63,7 +63,11 @@
   --color-primary-hover: #ffffff;
   --color-primary-active: #d4d4d4;
   --color-on-primary: #0e0e0e;
-  --color-accent: #4d8dff;
+  --color-accent: #a2c1ea;
+  --color-accent-hover: #b5ceef;
+  --color-on-accent: #0e0e0d;
+  --color-focus: rgb(162 193 234 / 0.75);
+  --color-selection: rgb(162 193 234 / 0.25);
   --color-danger: #ff6363;
   --color-checker-a: #262626;
   --color-checker-b: #1c1c1c;
@@ -90,7 +94,11 @@
   --color-primary-hover: #000000;
   --color-primary-active: #383838;
   --color-on-primary: #fafafa;
-  --color-accent: #2f6fe4;
+  --color-accent: #24589e;
+  --color-accent-hover: #1e4a85;
+  --color-on-accent: #fafafa;
+  --color-focus: #24589e;
+  --color-selection: rgb(36 88 158 / 0.25);
   --color-danger: #d93a3a;
   --color-checker-a: #ffffff;
   --color-checker-b: #e6e6e6;

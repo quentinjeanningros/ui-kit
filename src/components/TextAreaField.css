@@ -15,7 +15,7 @@
 
 .uk-textarea:focus-within {
   background: var(--color-field-hover);
-  box-shadow: inset 0 0 0 1px var(--color-accent);
+  box-shadow: inset 0 0 0 1px var(--color-focus);
 }
 
 .uk-textarea:has(:disabled) {

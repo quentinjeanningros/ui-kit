@@ -17,12 +17,22 @@ const COLORS = [
   "primary-active",
   "on-primary",
   "accent",
+  "accent-hover",
+  "on-accent",
+  "focus",
+  "selection",
   "danger",
   "checker-a",
   "checker-b",
   "board",
   "frame-edge",
 ].map((name) => `--color-${name}`);
+
+/** Text tokens shown as a sample on the fill they are made for. */
+const ON_FILL: Record<string, string> = {
+  "--color-on-primary": "--color-primary",
+  "--color-on-accent": "--color-accent",
+};
 
 const TEXT = ["2xs", "xs", "sm", "md", "lg", "xl", "2xl"].map((size) => `--text-${size}`);
 const SPACE = [1, 2, 3, 4, 5, 6, 8].map((step) => `--space-${step}`);
@@ -49,14 +59,31 @@ export function Tokens() {
   return (
     <div className="sc-tokens">
       <h3 className="sc-subtitle">Color</h3>
+      <p className="sc-intro">
+        Grays only, R = G = B. The accent is the soft blue #A2C1EA of the owner's VS Code and Orca
+        themes, darkened in light for contrast: focus rings (at 75% in dark), selections at low
+        alpha, and solid fills with --color-on-accent text.
+      </p>
       <div className="sc-swatches">
-        {COLORS.map((token) => (
-          <div key={token} className="sc-swatch">
-            <span className="sc-swatch__chip" style={{ background: `var(${token})` }} />
-            <code>{token}</code>
-            <span className="sc-muted">{read(token)}</span>
-          </div>
-        ))}
+        {COLORS.map((token) => {
+          const fill = ON_FILL[token];
+          return (
+            <div key={token} className="sc-swatch">
+              {fill ? (
+                <span
+                  className="sc-swatch__chip"
+                  style={{ background: `var(${fill})`, color: `var(${token})` }}
+                >
+                  Aa
+                </span>
+              ) : (
+                <span className="sc-swatch__chip" style={{ background: `var(${token})` }} />
+              )}
+              <code>{token}</code>
+              <span className="sc-muted">{read(token)}</span>
+            </div>
+          );
+        })}
       </div>
 
       <h3 className="sc-subtitle">Type</h3>
