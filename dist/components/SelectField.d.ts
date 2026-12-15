@@ -9,5 +9,15 @@ export interface SelectFieldProps<T extends string> {
     disabled?: boolean;
     onChange: (value: T) => void;
 }
-/** Row with a native dropdown, for choices too long for a segmented control. */
+/**
+ * Finds the option the typed letters point to. Repeating one letter cycles
+ * through the options starting with it; a longer query matches from the
+ * current option on.
+ */
+export declare function typeAheadMatch(labels: readonly string[], query: string, current: number): number | undefined;
+/**
+ * Row that opens a list of choices, for choices too long for a segmented
+ * control. A select-only combobox (WAI-ARIA pattern): focus stays on the row
+ * while the arrows, Home / End and typed letters move through the list.
+ */
 export declare function SelectField<T extends string>({ label, value, options, disabled, onChange, }: SelectFieldProps<T>): import("react").JSX.Element;

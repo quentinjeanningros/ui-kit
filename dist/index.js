@@ -1,6 +1,6 @@
 import { jsx, jsxs } from "react/jsx-runtime";
 import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import { ChevronDown, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen } from "lucide-react";
+import { Check, ChevronDown, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen } from "lucide-react";
 // src/lib/cx.ts
 /** Join class names, skipping falsy values. */
 function cx(...classes) {
@@ -875,32 +875,189 @@ function SegmentedControl({ label, ariaLabel, options, value, disabled = false, 
 	});
 }
 // src/components/SelectField.tsx
-/** Row with a native dropdown, for choices too long for a segmented control. */
+var TYPE_AHEAD_MS = 500;
+var PAGE = 10;
+/**
+* Finds the option the typed letters point to. Repeating one letter cycles
+* through the options starting with it; a longer query matches from the
+* current option on.
+*/
+function typeAheadMatch(labels, query, current) {
+	const lower = query.toLowerCase();
+	const repeated = [...lower].every((char) => char === lower[0]);
+	const search = repeated ? lower.slice(0, 1) : lower;
+	const start = repeated ? current + 1 : Math.max(current, 0);
+	for (let offset = 0; offset < labels.length; offset += 1) {
+		const index = (start + offset) % labels.length;
+		if (labels[index]?.toLowerCase().startsWith(search)) return index;
+	}
+}
+/**
+* Row that opens a list of choices, for choices too long for a segmented
+* control. A select-only combobox (WAI-ARIA pattern): focus stays on the row
+* while the arrows, Home / End and typed letters move through the list.
+*/
 function SelectField({ label, value, options, disabled = false, onChange }) {
-	return /* @__PURE__ */ jsxs("label", {
+	const [open, setOpen] = useState(false);
+	const [active, setActive] = useState(0);
+	const [placement, setPlacement] = useState("bottom");
+	const rootRef = useRef(null);
+	const triggerRef = useRef(null);
+	const listRef = useRef(null);
+	const typed = useRef({
+		query: "",
+		at: 0
+	});
+	const id = useId();
+	const labelId = `${id}-label`;
+	const listId = `${id}-list`;
+	const optionId = (index) => `${id}-option-${index}`;
+	const selected = options.findIndex((option) => option.value === value);
+	const last = options.length - 1;
+	const close = useCallback(() => {
+		setOpen(false);
+		triggerRef.current?.focus();
+		setTimeout(() => {
+			if (document.activeElement === document.body) triggerRef.current?.focus();
+		});
+	}, []);
+	useDismiss(rootRef, close, open);
+	useLayoutEffect(() => {
+		const root = rootRef.current;
+		const list = listRef.current;
+		if (!open || !root || !list) return;
+		const rect = root.getBoundingClientRect();
+		const below = window.innerHeight - rect.bottom;
+		setPlacement(below < list.offsetHeight + 8 && rect.top > below ? "top" : "bottom");
+	}, [open]);
+	useEffect(() => {
+		if (open) document.getElementById(optionId(active))?.scrollIntoView?.({ block: "nearest" });
+	});
+	const openAt = (index) => {
+		setActive(Math.min(Math.max(index, 0), last));
+		setOpen(true);
+	};
+	const pick = (index) => {
+		const option = options[index];
+		if (option && option.value !== value) onChange(option.value);
+		close();
+	};
+	const typeAhead = (char) => {
+		const now = Date.now();
+		const query = now - typed.current.at < TYPE_AHEAD_MS ? typed.current.query + char : char;
+		typed.current = {
+			query,
+			at: now
+		};
+		const match = typeAheadMatch(options.map((option) => option.label), query, open ? active : selected);
+		if (match !== void 0) openAt(match);
+		else if (!open) openAt(selected);
+	};
+	const onKeyDown = (event) => {
+		if (disabled || options.length === 0) return;
+		const { key, altKey } = event;
+		if (key.length === 1 && key !== " " && !event.ctrlKey && !event.metaKey && !altKey) {
+			event.preventDefault();
+			typeAhead(key);
+			return;
+		}
+		if (!open) {
+			const target = {
+				ArrowDown: selected,
+				ArrowUp: selected,
+				Enter: selected,
+				" ": selected,
+				Home: 0,
+				End: last
+			}[key];
+			if (target === void 0) return;
+			event.preventDefault();
+			openAt(target);
+			return;
+		}
+		if (key === "Tab") {
+			pick(active);
+			return;
+		}
+		if (key === "Enter" || key === " " || key === "ArrowUp" && altKey) {
+			event.preventDefault();
+			pick(active);
+			return;
+		}
+		const target = {
+			ArrowDown: active + 1,
+			ArrowUp: active - 1,
+			Home: 0,
+			End: last,
+			PageDown: active + PAGE,
+			PageUp: active - PAGE
+		}[key];
+		if (target === void 0) return;
+		event.preventDefault();
+		setActive(Math.min(Math.max(target, 0), last));
+	};
+	return /* @__PURE__ */ jsxs("div", {
+		ref: rootRef,
 		className: "uk-row uk-select",
+		"data-active": open || void 0,
 		children: [
 			/* @__PURE__ */ jsx("span", {
+				id: labelId,
 				className: "uk-row__label",
 				children: label
 			}),
-			/* @__PURE__ */ jsx("select", {
-				className: "uk-select__native",
-				value,
-				disabled,
-				onChange: (event) => {
-					const picked = options.find((option) => option.value === event.currentTarget.value);
-					if (picked) onChange(picked.value);
+			/* @__PURE__ */ jsxs("div", {
+				ref: triggerRef,
+				className: "uk-select__trigger",
+				role: "combobox",
+				tabIndex: disabled ? -1 : 0,
+				"aria-labelledby": labelId,
+				"aria-haspopup": "listbox",
+				"aria-expanded": open,
+				"aria-controls": listId,
+				"aria-activedescendant": open ? optionId(active) : void 0,
+				"aria-disabled": disabled || void 0,
+				onClick: () => {
+					if (disabled) return;
+					if (open) close();
+					else openAt(selected);
 				},
-				children: options.map((option) => /* @__PURE__ */ jsx("option", {
-					value: option.value,
-					children: option.label
-				}, option.value))
+				onKeyDown,
+				children: [/* @__PURE__ */ jsx("span", {
+					className: "uk-select__value",
+					children: options[selected]?.label
+				}), /* @__PURE__ */ jsx(ChevronDown, {
+					size: 12,
+					className: "uk-select__chevron",
+					"aria-hidden": true
+				})]
 			}),
-			/* @__PURE__ */ jsx(ChevronDown, {
-				size: 12,
-				className: "uk-select__chevron",
-				"aria-hidden": true
+			open && /* @__PURE__ */ jsx(Panel, {
+				ref: listRef,
+				raised: true,
+				id: listId,
+				className: "uk-select__list",
+				role: "listbox",
+				"aria-labelledby": labelId,
+				"data-placement": placement,
+				children: options.map((option, index) => /* @__PURE__ */ jsxs("div", {
+					id: optionId(index),
+					className: "uk-select__option",
+					role: "option",
+					"aria-selected": index === selected,
+					"data-active": index === active || void 0,
+					onMouseDown: (event) => event.preventDefault(),
+					onPointerMove: () => setActive(index),
+					onClick: () => pick(index),
+					children: [/* @__PURE__ */ jsx(Check, {
+						size: 14,
+						className: "uk-select__check",
+						"aria-hidden": true
+					}), /* @__PURE__ */ jsx("span", {
+						className: "uk-select__option-label",
+						children: option.label
+					})]
+				}, option.value))
 			})
 		]
 	});

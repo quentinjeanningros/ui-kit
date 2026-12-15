@@ -18,6 +18,25 @@ import {
 
 type Fill = "solid" | "noise" | "stripes";
 
+const blendModes = [
+  "Normal",
+  "Darken",
+  "Multiply",
+  "Color burn",
+  "Lighten",
+  "Screen",
+  "Color dodge",
+  "Overlay",
+  "Soft light",
+  "Hard light",
+  "Difference",
+  "Exclusion",
+  "Hue",
+  "Saturation",
+  "Color",
+  "Luminosity",
+].map((label) => ({ value: label.toLowerCase().replace(" ", "-"), label }));
+
 /** A layer inspector assembled only from kit components, as an app would. */
 export function Inspector() {
   const [frame, setFrame] = useState({ x: 128, y: 64, width: 512, height: 512, rotation: 0 });
@@ -27,6 +46,7 @@ export function Inspector() {
   const [angle, setAngle] = useState(45);
   const [density, setDensity] = useState(0.6);
   const [opacity, setOpacity] = useState(100);
+  const [blend, setBlend] = useState("normal");
   const [align, setAlign] = useState("left");
   const [text, setText] = useState("CAUTION");
   const [font, setFont] = useState("mono");
@@ -133,6 +153,7 @@ export function Inspector() {
             onChange={setFill}
           />
           <ColorField label="Color" value={color} onChange={setColor} />
+          <SelectField label="Blend" value={blend} options={blendModes} onChange={setBlend} />
           <SliderField
             label="Angle"
             value={angle}

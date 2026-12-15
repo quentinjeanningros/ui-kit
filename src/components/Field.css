@@ -41,7 +41,7 @@
 }
 
 .uk-row:focus-visible,
-.uk-row:has(select:focus-visible),
+.uk-row:has(> .uk-select__trigger:focus-visible),
 .uk-row:has(> .uk-row__hit:focus-visible) {
   outline: 2px solid var(--color-focus);
   outline-offset: 1px;

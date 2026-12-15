@@ -6,6 +6,11 @@
   the inner inputs (NumberField, SliderField, ScrubNumber, TextField, TextAreaField, SelectField,
   the ColorPicker hex) never draw a ring of their own. `page.css`'s focus ring now has zero
   specificity, so it no longer overrides the kit's (or the app's) focus rules.
+- SelectField opens the kit's own list instead of the browser's: a raised Panel with menu-style
+  options in the kit font, a check on the current option, gray highlights. A select-only combobox
+  (WAI-ARIA): arrows, Alt+Down, Home / End, Page Up / Down, type-ahead, Enter / Space to pick,
+  Escape or an outside press to close with focus back on the row. It flips up when there is no
+  room below and scrolls long lists. Same props and `onChange`; no app change needed.
 
 ## 0.3.0
 
