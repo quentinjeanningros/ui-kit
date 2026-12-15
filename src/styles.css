@@ -25,6 +25,7 @@
 @import "./components/Menu.css";
 @import "./components/Toolbar.css";
 @import "./components/DebugDock.css";
+@import "./components/Tooltip.css";
 
 @import "tailwindcss/utilities.css" source(none);
 @source "./components/*.tsx";

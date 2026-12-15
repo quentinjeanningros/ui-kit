@@ -18,6 +18,7 @@ import { Palette } from "./Palette";
 import { States } from "./States";
 import { Tokens } from "./Tokens";
 import { ToolbarDemo } from "./ToolbarDemo";
+import { TooltipDemo } from "./TooltipDemo";
 
 type Theme = "dark" | "light";
 
@@ -173,6 +174,14 @@ export function App() {
           intro="The generic primitives from Decalab's editor. Arrow keys move inside the toolbar and menus; Escape closes and returns focus."
         >
           <ToolbarDemo />
+        </Block>
+
+        <Block
+          id="tooltip"
+          title="Tooltip"
+          intro="The kit's name tag for controls. The first hover waits 400 ms; a neighbour within 300 ms shows at once. Keyboard focus shows it, a press, Escape or scroll hides it, touch never shows it."
+        >
+          <TooltipDemo />
         </Block>
 
         <Block

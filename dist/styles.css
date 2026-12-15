@@ -28,6 +28,7 @@
   --panel-gap: 12px;
   --duration-fast: 120ms;
   --duration-normal: 200ms;
+  --duration-exit: 80ms;
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --opacity-disabled: 0.4;
   --palette-dusk-1: #a2c2ea;
@@ -100,6 +101,8 @@
   --color-board: #161616;
   --color-frame-edge: rgb(255 255 255 / 0.1);
   --shadow-panel: 0 12px 40px rgb(0 0 0 / 0.5), 0 0 0 1px var(--color-border);
+  --color-tooltip: var(--color-field);
+  --shadow-tooltip: 0 4px 12px rgb(0 0 0 / 0.4), 0 0 0 1px var(--color-frame-edge);
 }
 :root[data-theme="light"] {
   color-scheme: light;
@@ -130,6 +133,8 @@
   --color-board: #e2e2e2;
   --color-frame-edge: rgb(0 0 0 / 0.12);
   --shadow-panel: 0 12px 40px rgb(0 0 0 / 0.12), 0 0 0 1px var(--color-border);
+  --color-tooltip: var(--color-surface-raised);
+  --shadow-tooltip: 0 4px 12px rgb(0 0 0 / 0.1), 0 0 0 1px var(--color-frame-edge);
 }
 :where([class^="uk-"], [class*=" uk-"]), :where([class^="uk-"], [class*=" uk-"]) *, :where([class^="uk-"], [class*=" uk-"]) *::before, :where([class^="uk-"], [class*=" uk-"]) *::after, :where([class^="uk-"], [class*=" uk-"])::before, :where([class^="uk-"], [class*=" uk-"])::after {
   box-sizing: border-box;
@@ -994,6 +999,64 @@
     transition: none;
   }
 }
+.uk-tooltip {
+  position: fixed;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: max-content;
+  max-width: 240px;
+  min-height: 24px;
+  padding: calc(var(--space-1) + var(--text-optical-offset)) var(--space-2) calc(var(--space-1) - var(--text-optical-offset));
+  border-radius: var(--radius-sm);
+  background: var(--color-tooltip);
+  box-shadow: var(--shadow-tooltip);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 16px;
+  pointer-events: none;
+  animation: uk-tooltip-in var(--duration-fast) var(--ease-out);
+}
+.uk-tooltip[data-wrap] {
+  align-items: flex-start;
+  padding-block: 6px;
+}
+.uk-tooltip[data-placement="top"] {
+  --uk-tooltip-from: translateY(2px);
+}
+.uk-tooltip[data-placement="bottom"] {
+  --uk-tooltip-from: translateY(-2px);
+}
+.uk-tooltip[data-placement="left"] {
+  --uk-tooltip-from: translateX(2px);
+}
+.uk-tooltip[data-placement="right"] {
+  --uk-tooltip-from: translateX(-2px);
+}
+.uk-tooltip[data-instant] {
+  animation: none;
+}
+.uk-tooltip[data-state="closed"] {
+  animation: uk-tooltip-out var(--duration-exit) linear forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .uk-tooltip, .uk-tooltip[data-state="closed"] {
+    animation: none;
+  }
+}
+@keyframes uk-tooltip-in {
+  from {
+    opacity: 0;
+    transform: var(--uk-tooltip-from);
+  }
+}
+@keyframes uk-tooltip-out {
+  to {
+    opacity: 0;
+  }
+}
 .uk\:pointer-events-none {
   pointer-events: none;
 }
@@ -1012,8 +1075,14 @@
 .uk\:w-full {
   width: 100%;
 }
+.uk\:min-w-0 {
+  min-width: 0px;
+}
 .uk\:flex-none {
   flex: none;
+}
+.uk\:shrink-0 {
+  flex-shrink: 0;
 }
 .uk\:grid-cols-\[1fr_1fr\] {
   grid-template-columns: 1fr 1fr;
@@ -1041,11 +1110,20 @@
 .uk\:font-mono {
   font-family: var(--font-mono);
 }
+.uk\:text-2xs {
+  font-size: var(--text-2xs);
+}
 .uk\:text-sm {
   font-size: var(--text-sm);
 }
 .uk\:text-xs {
   font-size: var(--text-xs);
+}
+.uk\:wrap-anywhere {
+  overflow-wrap: anywhere;
+}
+.uk\:whitespace-nowrap {
+  white-space: nowrap;
 }
 .uk\:text-text {
   color: var(--color-text);

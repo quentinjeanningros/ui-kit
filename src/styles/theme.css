@@ -45,6 +45,7 @@
   /* Motion */
   --duration-fast: 120ms;
   --duration-normal: 200ms;
+  --duration-exit: 80ms;
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 
   /* States */
@@ -128,6 +129,8 @@
   --color-board: #161616;
   --color-frame-edge: rgb(255 255 255 / 0.1);
   --shadow-panel: 0 12px 40px rgb(0 0 0 / 0.5), 0 0 0 1px var(--color-border);
+  --color-tooltip: var(--color-field);
+  --shadow-tooltip: 0 4px 12px rgb(0 0 0 / 0.4), 0 0 0 1px var(--color-frame-edge);
 }
 
 :root[data-theme="light"] {
@@ -159,6 +162,8 @@
   --color-board: #e2e2e2;
   --color-frame-edge: rgb(0 0 0 / 0.12);
   --shadow-panel: 0 12px 40px rgb(0 0 0 / 0.12), 0 0 0 1px var(--color-border);
+  --color-tooltip: var(--color-surface-raised);
+  --shadow-tooltip: 0 4px 12px rgb(0 0 0 / 0.1), 0 0 0 1px var(--color-frame-edge);
 }
 
 /*
@@ -188,10 +193,12 @@
   --radius-md: var(--radius-md);
   --radius-lg: var(--radius-lg);
   --shadow-panel: var(--shadow-panel);
+  --shadow-tooltip: var(--shadow-tooltip);
 
   --ease-out: var(--ease-out);
   --transition-duration-fast: var(--duration-fast);
   --transition-duration-normal: var(--duration-normal);
+  --transition-duration-exit: var(--duration-exit);
   --opacity-disabled: var(--opacity-disabled);
 
   --color-bg: var(--color-bg);
@@ -220,6 +227,7 @@
   --color-checker-b: var(--color-checker-b);
   --color-board: var(--color-board);
   --color-frame-edge: var(--color-frame-edge);
+  --color-tooltip: var(--color-tooltip);
 
   --color-dusk-1: var(--palette-dusk-1);
   --color-dusk-2: var(--palette-dusk-2);

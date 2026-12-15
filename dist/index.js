@@ -1,30 +1,347 @@
-import { jsx, jsxs } from "react/jsx-runtime";
-import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { cloneElement, createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
+import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 import { Check, ChevronDown, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen } from "lucide-react";
 // src/lib/cx.ts
 /** Join class names, skipping falsy values. */
 function cx(...classes) {
 	return classes.filter(Boolean).join(" ");
 }
+// src/lib/merge.ts
+/** Joins two refs into one callback ref. */
+function mergeRefs(...refs) {
+	return (node) => {
+		for (const ref of refs) if (typeof ref === "function") ref(node);
+		else if (ref) ref.current = node;
+	};
+}
+/** Joins element ids for an aria-describedby, skipping empty ones. */
+function joinIds(...ids) {
+	return ids.filter(Boolean).join(" ") || void 0;
+}
+// src/lib/placement.ts
+var OPPOSITE = {
+	top: "bottom",
+	bottom: "top",
+	left: "right",
+	right: "left"
+};
+function clamp$1(value, min, max) {
+	return Math.max(min, Math.min(value, max));
+}
+/**
+* Where a floating box of `size` goes next to `anchor`, `gap` away from it and centred on it:
+* on the asked side if it fits there, else on the opposite side if that fits, else on whichever
+* of the two has more room. Along the other axis it then shifts to stay `margin` inside the
+* viewport.
+*/
+function placeFloating(anchor, size, placement, viewport, gap, margin) {
+	const room = {
+		top: anchor.top,
+		bottom: viewport.height - anchor.top - anchor.height,
+		left: anchor.left,
+		right: viewport.width - anchor.left - anchor.width
+	};
+	const needs = (side) => (side === "top" || side === "bottom" ? size.height : size.width) + gap + margin;
+	const opposite = OPPOSITE[placement];
+	let side = placement;
+	if (room[placement] < needs(placement)) {
+		if (room[opposite] >= needs(opposite) || room[opposite] > room[placement]) side = opposite;
+	}
+	if (side === "top" || side === "bottom") {
+		const centred = anchor.left + (anchor.width - size.width) / 2;
+		return {
+			placement: side,
+			left: clamp$1(centred, margin, viewport.width - margin - size.width),
+			top: side === "top" ? anchor.top - gap - size.height : anchor.top + anchor.height + gap
+		};
+	}
+	const centred = anchor.top + (anchor.height - size.height) / 2;
+	return {
+		placement: side,
+		left: side === "left" ? anchor.left - gap - size.width : anchor.left + anchor.width + gap,
+		top: clamp$1(centred, margin, viewport.height - margin - size.height)
+	};
+}
+// src/components/Tooltip.tsx
+/** First hover waits this long. */
+var TOOLTIP_DELAY = 400;
+/** For this long after a tooltip hides, the next one shows at once. */
+var TOOLTIP_GRACE = 300;
+/** The hide fade. */
+var EXIT = 80;
+/** From the trigger, and from the window edge. */
+var GAP = 6;
+var MARGIN = 8;
+var shown = null;
+var warm = false;
+var keyboard = false;
+var coolTimer;
+var exitTimer;
+var layer = null;
+var listeners = /* @__PURE__ */ new Set();
+function set(next) {
+	shown = next;
+	for (const listener of listeners) listener();
+}
+function subscribe(listener) {
+	listeners.add(listener);
+	return () => listeners.delete(listener);
+}
+var snapshot = () => shown;
+var serverSnapshot = () => null;
+function reducedMotion() {
+	return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+}
+function open(id) {
+	clearTimeout(coolTimer);
+	clearTimeout(exitTimer);
+	set({
+		id,
+		closing: false,
+		instant: warm || reducedMotion()
+	});
+	warm = true;
+}
+function close(id, now = false) {
+	if (shown?.id !== id || shown.closing && !now) return;
+	clearTimeout(coolTimer);
+	coolTimer = setTimeout(() => {
+		warm = false;
+	}, 300);
+	if (now || reducedMotion()) {
+		clearTimeout(exitTimer);
+		set(null);
+		return;
+	}
+	set({
+		...shown,
+		closing: true
+	});
+	exitTimer = setTimeout(() => set(null), EXIT);
+}
+var watchingInput = false;
+/** Keyboard focus shows a tooltip, pointer focus does not, as with :focus-visible. */
+function watchInput() {
+	if (watchingInput) return;
+	watchingInput = true;
+	document.addEventListener("keydown", () => keyboard = true, true);
+	document.addEventListener("pointerdown", () => keyboard = false, true);
+}
+/** The one element every tooltip is portalled into. */
+function tooltipLayer() {
+	if (!layer?.isConnected) {
+		layer = document.createElement("div");
+		layer.className = "uk-tooltip-layer";
+		document.body.append(layer);
+	}
+	return layer;
+}
+/**
+* Tooltip behaviour for a custom trigger: put `ref` on the element, `describedBy` in its
+* `aria-describedby` and render `tooltip` anywhere. Shows after a wait on hover and at once on
+* keyboard focus; hides on leave, blur, press, scroll and Escape; never shows for touch.
+*/
+function useTooltip({ label, shortcut, placement = "top" }) {
+	const id = useId();
+	const [element, setElement] = useState(null);
+	const current = useSyncExternalStore(subscribe, snapshot, serverSnapshot);
+	const mine = current?.id === id ? current : null;
+	const isOpen = mine !== null && !mine.closing;
+	const suppressed = useRef(false);
+	const enabled = label !== "";
+	useEffect(() => {
+		if (!element || !enabled) return;
+		watchInput();
+		let timer;
+		const show = () => {
+			if (!suppressed.current) open(id);
+		};
+		const hide = () => {
+			clearTimeout(timer);
+			close(id);
+		};
+		const onEnter = (event) => {
+			if (event.pointerType === "touch") return;
+			if (warm) show();
+			else timer = setTimeout(show, 400);
+		};
+		const onLeave = () => {
+			suppressed.current = false;
+			hide();
+		};
+		const onDown = () => {
+			suppressed.current = true;
+			hide();
+		};
+		const onFocus = () => {
+			if (keyboard) show();
+		};
+		const onBlur = () => {
+			suppressed.current = false;
+			hide();
+		};
+		element.addEventListener("pointerenter", onEnter);
+		element.addEventListener("pointerleave", onLeave);
+		element.addEventListener("pointerdown", onDown);
+		element.addEventListener("focus", onFocus);
+		element.addEventListener("blur", onBlur);
+		return () => {
+			clearTimeout(timer);
+			element.removeEventListener("pointerenter", onEnter);
+			element.removeEventListener("pointerleave", onLeave);
+			element.removeEventListener("pointerdown", onDown);
+			element.removeEventListener("focus", onFocus);
+			element.removeEventListener("blur", onBlur);
+			close(id, true);
+		};
+	}, [
+		element,
+		enabled,
+		id
+	]);
+	useEffect(() => {
+		if (!isOpen) return;
+		const onKey = (event) => {
+			if (event.key !== "Escape") return;
+			event.preventDefault();
+			event.stopPropagation();
+			suppressed.current = true;
+			close(id);
+		};
+		const onScroll = () => close(id);
+		window.addEventListener("keydown", onKey, true);
+		window.addEventListener("scroll", onScroll, true);
+		return () => {
+			window.removeEventListener("keydown", onKey, true);
+			window.removeEventListener("scroll", onScroll, true);
+		};
+	}, [isOpen, id]);
+	const tipId = `${id}tooltip`;
+	const tooltip = mine && element && enabled ? createPortal(/* @__PURE__ */ jsx(Bubble, {
+		id: tipId,
+		anchor: element,
+		label,
+		shortcut,
+		placement,
+		closing: mine.closing,
+		instant: mine.instant
+	}), tooltipLayer()) : null;
+	return {
+		ref: setElement,
+		describedBy: mine ? tipId : void 0,
+		tooltip
+	};
+}
+function Bubble({ id, anchor, label, shortcut, placement, closing, instant }) {
+	const ref = useRef(null);
+	const labelRef = useRef(null);
+	const [layout, setLayout] = useState(null);
+	useLayoutEffect(() => {
+		const bubble = ref.current;
+		const text = labelRef.current;
+		if (!bubble || !text) return;
+		const wrap = text.offsetHeight > Number.parseFloat(getComputedStyle(text).lineHeight) * 1.5;
+		bubble.toggleAttribute("data-wrap", wrap);
+		const box = bubble.getBoundingClientRect();
+		const placed = placeFloating(anchor.getBoundingClientRect(), {
+			width: box.width,
+			height: box.height
+		}, placement, {
+			width: window.innerWidth,
+			height: window.innerHeight
+		}, GAP, MARGIN);
+		setLayout({
+			...placed,
+			wrap
+		});
+	}, [
+		anchor,
+		label,
+		shortcut,
+		placement
+	]);
+	return /* @__PURE__ */ jsxs("div", {
+		ref,
+		id,
+		role: "tooltip",
+		className: "uk-tooltip",
+		"data-placement": layout?.placement ?? placement,
+		"data-state": closing ? "closed" : "open",
+		"data-instant": instant || void 0,
+		"data-wrap": layout?.wrap || void 0,
+		style: {
+			left: layout?.left ?? 0,
+			top: layout?.top ?? 0
+		},
+		children: [/* @__PURE__ */ jsx("span", {
+			ref: labelRef,
+			className: "uk-tooltip__label uk:min-w-0 uk:wrap-anywhere",
+			children: label
+		}), shortcut && /* @__PURE__ */ jsx("kbd", {
+			className: "uk-tooltip__shortcut uk:shrink-0 uk:font-mono uk:text-2xs uk:text-text-muted uk:whitespace-nowrap",
+			children: shortcut
+		})]
+	});
+}
+/**
+* A small name tag for a control, often an icon-only one, with an optional shortcut:
+* `<Tooltip label="Duplicate" shortcut="Ctrl D"><button …/></Tooltip>`.
+*/
+function Tooltip({ children, ...options }) {
+	const { ref, describedBy, tooltip } = useTooltip(options);
+	const childRef = children.props.ref;
+	const merged = useMemo(() => mergeRefs(ref, childRef), [ref, childRef]);
+	return /* @__PURE__ */ jsxs(Fragment, { children: [cloneElement(children, {
+		ref: merged,
+		"aria-describedby": joinIds(children.props["aria-describedby"], describedBy)
+	}), tooltip] });
+}
 // src/components/Button.tsx
-function Button({ variant = "secondary", block = false, icon, className, children, type = "button", ...rest }) {
-	return /* @__PURE__ */ jsxs("button", {
+/** The button's ref with the tooltip's, and its describedby with the tooltip's id. */
+function useButtonTooltip(label, { ref, shortcut, tooltipPlacement }, describedBy) {
+	const tooltip = useTooltip({
+		label,
+		shortcut,
+		placement: tooltipPlacement
+	});
+	return {
+		ref: useMemo(() => mergeRefs(tooltip.ref, ref), [tooltip.ref, ref]),
+		describedBy: joinIds(describedBy, tooltip.describedBy),
+		tooltip: tooltip.tooltip
+	};
+}
+function Button({ variant = "secondary", block = false, icon, title = "", ref, shortcut, tooltipPlacement, "aria-describedby": describedBy, className, children, type = "button", ...rest }) {
+	const tip = useButtonTooltip(title, {
+		ref,
+		shortcut,
+		tooltipPlacement
+	}, describedBy);
+	return /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsxs("button", {
+		ref: tip.ref,
 		type,
+		"aria-describedby": tip.describedBy,
 		className: cx("uk-button", `uk-button--${variant}`, block && "uk-button--block", className),
 		...rest,
 		children: [icon, children]
-	});
+	}), tip.tooltip] });
 }
 /** Square button with only an icon. Pass `aria-pressed` for a toggle. */
-function IconButton({ label, icon, variant = "ghost", className, type = "button", ...rest }) {
-	return /* @__PURE__ */ jsx("button", {
+function IconButton({ label, icon, variant = "ghost", title, ref, shortcut, tooltipPlacement, "aria-describedby": describedBy, className, type = "button", ...rest }) {
+	const tip = useButtonTooltip(title ?? label, {
+		ref,
+		shortcut,
+		tooltipPlacement
+	}, describedBy);
+	return /* @__PURE__ */ jsxs(Fragment, { children: [/* @__PURE__ */ jsx("button", {
+		ref: tip.ref,
 		type,
 		"aria-label": label,
-		title: label,
+		"aria-describedby": tip.describedBy,
 		className: cx("uk-button", `uk-button--${variant}`, "uk-button--icon", className),
 		...rest,
 		children: icon
-	});
+	}), tip.tooltip] });
 }
 // src/hooks/useDismiss.ts
 var openLayers = /* @__PURE__ */ new Set();
@@ -256,14 +573,16 @@ function ColorPicker({ value, onChange, swatches = DEFAULT_SWATCHES, id }) {
 			}, current),
 			swatches.length > 0 && /* @__PURE__ */ jsx("div", {
 				className: "uk-picker__swatches uk:grid uk:grid-cols-[repeat(10,1fr)] uk:gap-1",
-				children: swatches.map((swatch) => /* @__PURE__ */ jsx("button", {
-					type: "button",
-					className: "uk-picker__swatch",
-					style: { background: swatch },
-					"aria-label": swatch.toUpperCase(),
-					title: swatch.toUpperCase(),
-					"aria-pressed": swatch.toLowerCase() === current,
-					onClick: () => update(hexToHsv(swatch))
+				children: swatches.map((swatch) => /* @__PURE__ */ jsx(Tooltip, {
+					label: swatch.toUpperCase(),
+					children: /* @__PURE__ */ jsx("button", {
+						type: "button",
+						className: "uk-picker__swatch",
+						style: { background: swatch },
+						"aria-label": swatch.toUpperCase(),
+						"aria-pressed": swatch.toLowerCase() === current,
+						onClick: () => update(hexToHsv(swatch))
+					})
 				}, swatch))
 			})
 		]
@@ -392,6 +711,7 @@ function DebugDock({ title = "Debug", side = "right", defaultCollapsed, collapse
 				}), /* @__PURE__ */ jsx(IconButton, {
 					label: collapsed ? `Expand ${title}` : `Collapse ${title}`,
 					icon: /* @__PURE__ */ jsx(Icon, { size: 16 }),
+					tooltipPlacement: side === "right" ? "left" : "right",
 					"aria-expanded": !collapsed,
 					"aria-controls": bodyId,
 					onClick: toggle
@@ -718,18 +1038,20 @@ function NumberField({ label, ariaLabel, value, min, max, step = 1, unit, perPix
 					children: unit
 				})]
 			}),
-			/* @__PURE__ */ jsx("div", {
-				...targetProps,
-				className: "uk-row__hit",
-				role: "slider",
-				tabIndex: disabled ? -1 : 0,
-				"aria-label": name,
-				"aria-valuemin": min,
-				"aria-valuemax": max,
-				"aria-valuenow": value,
-				"aria-valuetext": valueText(formatted, unit),
-				"aria-disabled": disabled || void 0,
-				title: name
+			/* @__PURE__ */ jsx(Tooltip, {
+				label: name === label ? "" : name,
+				children: /* @__PURE__ */ jsx("div", {
+					...targetProps,
+					className: "uk-row__hit",
+					role: "slider",
+					tabIndex: disabled ? -1 : 0,
+					"aria-label": name,
+					"aria-valuemin": min,
+					"aria-valuemax": max,
+					"aria-valuenow": value,
+					"aria-valuetext": valueText(formatted, unit),
+					"aria-disabled": disabled || void 0
+				})
 			}),
 			editing && /* @__PURE__ */ jsx("input", {
 				...inputProps,
@@ -1207,4 +1529,4 @@ function ToolbarDivider() {
 		"aria-orientation": "vertical"
 	});
 }
-export { Button, ColorField, ColorPicker, DEFAULT_SWATCHES, DebugDock, FieldGrid, FieldHint, IconButton, Menu, MenuItem, MenuLabel, MenuSeparator, NumberField, Panel, Popover, ReadoutRow, ScrubNumber, Section, SegmentedControl, SelectField, SliderField, TextAreaField, TextField, Toolbar, ToolbarDivider, hexToHsv, hsvToHex, normalizeHex, useDismiss, useNumberScrub, usePopoverClose };
+export { Button, ColorField, ColorPicker, DEFAULT_SWATCHES, DebugDock, FieldGrid, FieldHint, IconButton, Menu, MenuItem, MenuLabel, MenuSeparator, NumberField, Panel, Popover, ReadoutRow, ScrubNumber, Section, SegmentedControl, SelectField, SliderField, TOOLTIP_DELAY, TOOLTIP_GRACE, TextAreaField, TextField, Toolbar, ToolbarDivider, Tooltip, hexToHsv, hsvToHex, normalizeHex, useDismiss, useNumberScrub, usePopoverClose, useTooltip };

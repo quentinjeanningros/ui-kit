@@ -23,11 +23,11 @@ import {
 } from "../../src";
 
 const TOOLS = [
-  { id: "select", label: "Select (V)", icon: MousePointer2 },
-  { id: "hand", label: "Hand (H)", icon: Hand },
-  { id: "rect", label: "Rectangle (R)", icon: Square },
-  { id: "ellipse", label: "Ellipse (O)", icon: Circle },
-  { id: "text", label: "Text (T)", icon: Type },
+  { id: "select", label: "Select", key: "V", icon: MousePointer2 },
+  { id: "hand", label: "Hand", key: "H", icon: Hand },
+  { id: "rect", label: "Rectangle", key: "R", icon: Square },
+  { id: "ellipse", label: "Ellipse", key: "O", icon: Circle },
+  { id: "text", label: "Text", key: "T", icon: Type },
 ] as const;
 
 const ZOOMS = [0.25, 0.5, 1, 2, 4];
@@ -75,10 +75,11 @@ export function ToolbarDemo() {
       </p>
 
       <Toolbar label="Tools" className="sc-toolbar">
-        {TOOLS.map(({ id, label, icon: Icon }) => (
+        {TOOLS.map(({ id, label, key, icon: Icon }) => (
           <IconButton
             key={id}
             label={label}
+            shortcut={key}
             icon={<Icon size={16} />}
             aria-pressed={tool === id}
             onClick={() => setTool(id)}

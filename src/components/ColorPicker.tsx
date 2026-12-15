@@ -1,6 +1,7 @@
 import { type KeyboardEvent, type PointerEvent, useState } from "react";
 import { type Hsv, hexToHsv, hsvToHex, normalizeHex } from "../lib/color";
 import { clamp } from "../lib/math";
+import { Tooltip } from "./Tooltip";
 
 /** Neutral basics and a spread of hues. Apps pass their own palette through `swatches`. */
 export const DEFAULT_SWATCHES = [
@@ -150,16 +151,16 @@ export function ColorPicker({
       {swatches.length > 0 && (
         <div className="uk-picker__swatches uk:grid uk:grid-cols-[repeat(10,1fr)] uk:gap-1">
           {swatches.map((swatch) => (
-            <button
-              key={swatch}
-              type="button"
-              className="uk-picker__swatch"
-              style={{ background: swatch }}
-              aria-label={swatch.toUpperCase()}
-              title={swatch.toUpperCase()}
-              aria-pressed={swatch.toLowerCase() === current}
-              onClick={() => update(hexToHsv(swatch))}
-            />
+            <Tooltip key={swatch} label={swatch.toUpperCase()}>
+              <button
+                type="button"
+                className="uk-picker__swatch"
+                style={{ background: swatch }}
+                aria-label={swatch.toUpperCase()}
+                aria-pressed={swatch.toLowerCase() === current}
+                onClick={() => update(hexToHsv(swatch))}
+              />
+            </Tooltip>
           ))}
         </div>
       )}

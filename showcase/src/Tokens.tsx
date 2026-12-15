@@ -27,6 +27,7 @@ const COLORS = [
   "checker-b",
   "board",
   "frame-edge",
+  "tooltip",
 ].map((name) => `--color-${name}`);
 
 /** Text tokens shown as a sample on the fill they are made for. */
@@ -48,9 +49,11 @@ const OTHER = [
   "--panel-gap",
   "--duration-fast",
   "--duration-normal",
+  "--duration-exit",
   "--ease-out",
   "--opacity-disabled",
   "--shadow-panel",
+  "--shadow-tooltip",
 ];
 
 const read = (token: string) =>

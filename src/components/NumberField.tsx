@@ -1,5 +1,6 @@
 import { useNumberScrub } from "../hooks/useNumberScrub";
 import { valueText } from "../lib/valueText";
+import { Tooltip } from "./Tooltip";
 
 export interface NumberFieldProps {
   /** Short label, e.g. "X" or "W". */
@@ -61,19 +62,20 @@ export function NumberField({
           {unit && <span className="uk-row__unit">{unit}</span>}
         </span>
       )}
-      <div
-        {...targetProps}
-        className="uk-row__hit"
-        role="slider"
-        tabIndex={disabled ? -1 : 0}
-        aria-label={name}
-        aria-valuemin={min}
-        aria-valuemax={max}
-        aria-valuenow={value}
-        aria-valuetext={valueText(formatted, unit)}
-        aria-disabled={disabled || undefined}
-        title={name}
-      />
+      <Tooltip label={name === label ? "" : name}>
+        <div
+          {...targetProps}
+          className="uk-row__hit"
+          role="slider"
+          tabIndex={disabled ? -1 : 0}
+          aria-label={name}
+          aria-valuemin={min}
+          aria-valuemax={max}
+          aria-valuenow={value}
+          aria-valuetext={valueText(formatted, unit)}
+          aria-disabled={disabled || undefined}
+        />
+      </Tooltip>
       {editing && (
         <input
           {...inputProps}

@@ -343,3 +343,33 @@ code {
   padding: 0;
   list-style: none;
 }
+
+.sc-tooltip-demo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--color-board);
+}
+
+.sc-plain {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font: inherit;
+}
+
+.sc-edge {
+  position: fixed;
+  left: var(--space-2);
+  z-index: 1;
+}
+
+.sc-edge--top {
+  top: var(--space-2);
+}
+
+.sc-edge--bottom {
+  bottom: var(--space-2);
+}

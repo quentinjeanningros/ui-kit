@@ -1,37 +1,80 @@
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { type ButtonHTMLAttributes, type ReactNode, type Ref, useMemo } from "react";
 import { cx } from "../lib/cx";
+import { joinIds, mergeRefs } from "../lib/merge";
+import type { TooltipPlacement } from "../lib/placement";
+import { useTooltip } from "./Tooltip";
 
-export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+interface TooltipButtonProps {
+  ref?: Ref<HTMLButtonElement>;
+  /** Keys shown in the tooltip after its label, e.g. "Ctrl D". */
+  shortcut?: string;
+  /** The tooltip's preferred side. Default "top". */
+  tooltipPlacement?: TooltipPlacement;
+}
+
+export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>, TooltipButtonProps {
   variant?: "primary" | "secondary" | "ghost";
   /** Stretch to the container width. */
   block?: boolean;
   icon?: ReactNode;
+  /** Shown in the kit's tooltip, not the browser's. */
+  title?: string;
+}
+
+/** The button's ref with the tooltip's, and its describedby with the tooltip's id. */
+function useButtonTooltip(
+  label: string,
+  { ref, shortcut, tooltipPlacement }: TooltipButtonProps,
+  describedBy: string | undefined,
+) {
+  const tooltip = useTooltip<HTMLButtonElement>({ label, shortcut, placement: tooltipPlacement });
+  const merged = useMemo(() => mergeRefs(tooltip.ref, ref), [tooltip.ref, ref]);
+  return {
+    ref: merged,
+    describedBy: joinIds(describedBy, tooltip.describedBy),
+    tooltip: tooltip.tooltip,
+  };
 }
 
 export function Button({
   variant = "secondary",
   block = false,
   icon,
+  title = "",
+  ref,
+  shortcut,
+  tooltipPlacement,
+  "aria-describedby": describedBy,
   className,
   children,
   type = "button",
   ...rest
 }: ButtonProps) {
+  const tip = useButtonTooltip(title, { ref, shortcut, tooltipPlacement }, describedBy);
   return (
-    <button
-      type={type}
-      className={cx("uk-button", `uk-button--${variant}`, block && "uk-button--block", className)}
-      {...rest}
-    >
-      {icon}
-      {children}
-    </button>
+    <>
+      <button
+        ref={tip.ref}
+        type={type}
+        aria-describedby={tip.describedBy}
+        className={cx("uk-button", `uk-button--${variant}`, block && "uk-button--block", className)}
+        {...rest}
+      >
+        {icon}
+        {children}
+      </button>
+      {tip.tooltip}
+    </>
   );
 }
 
-export interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> {
+export interface IconButtonProps
+  extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children">,
+    TooltipButtonProps {
   /** Accessible name, also shown as a tooltip. */
   label: string;
+  /** Tooltip text when it should differ from the label. */
+  title?: string;
   icon: ReactNode;
   variant?: "secondary" | "ghost";
 }
@@ -41,19 +84,29 @@ export function IconButton({
   label,
   icon,
   variant = "ghost",
+  title,
+  ref,
+  shortcut,
+  tooltipPlacement,
+  "aria-describedby": describedBy,
   className,
   type = "button",
   ...rest
 }: IconButtonProps) {
+  const tip = useButtonTooltip(title ?? label, { ref, shortcut, tooltipPlacement }, describedBy);
   return (
-    <button
-      type={type}
-      aria-label={label}
-      title={label}
-      className={cx("uk-button", `uk-button--${variant}`, "uk-button--icon", className)}
-      {...rest}
-    >
-      {icon}
-    </button>
+    <>
+      <button
+        ref={tip.ref}
+        type={type}
+        aria-label={label}
+        aria-describedby={tip.describedBy}
+        className={cx("uk-button", `uk-button--${variant}`, "uk-button--icon", className)}
+        {...rest}
+      >
+        {icon}
+      </button>
+      {tip.tooltip}
+    </>
   );
 }

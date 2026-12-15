@@ -33,6 +33,15 @@ export { SliderField, type SliderFieldProps } from "./components/SliderField";
 export { TextAreaField, type TextAreaFieldProps } from "./components/TextAreaField";
 export { TextField, type TextFieldProps } from "./components/TextField";
 export { Toolbar, ToolbarDivider, type ToolbarProps } from "./components/Toolbar";
+export {
+  TOOLTIP_DELAY,
+  TOOLTIP_GRACE,
+  Tooltip,
+  type TooltipOptions,
+  type TooltipProps,
+  useTooltip,
+} from "./components/Tooltip";
 export { useDismiss } from "./hooks/useDismiss";
 export { type NumberScrubOptions, useNumberScrub } from "./hooks/useNumberScrub";
 export { type Hsv, hexToHsv, hsvToHex, normalizeHex } from "./lib/color";
+export type { TooltipPlacement } from "./lib/placement";

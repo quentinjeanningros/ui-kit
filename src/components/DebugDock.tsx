@@ -87,6 +87,7 @@ export function DebugDock({
         <IconButton
           label={collapsed ? `Expand ${title}` : `Collapse ${title}`}
           icon={<Icon size={16} />}
+          tooltipPlacement={side === "right" ? "left" : "right"}
           aria-expanded={!collapsed}
           aria-controls={bodyId}
           onClick={toggle}
