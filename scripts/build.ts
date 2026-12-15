@@ -40,7 +40,9 @@ if (check) {
  * Compiles the stylesheet with Tailwind: the kit's CSS plus the `uk:` utilities found in the
  * components. Package imports (the Fontsource fonts) are kept as @import at the top for the app's
  * bundler to resolve, so the font files are served separately. Fails if Tailwind would add
- * anything that reaches beyond the kit's elements: layers, @property or its --tw-* variables.
+ * anything that reaches beyond the kit's elements: layers, @property, its --tw-* variables, or a
+ * class that is neither a `uk-` class nor a `uk:` utility (an unprefixed `.hidden` would restyle
+ * the app's markup).
  */
 async function compileStyles(file: string): Promise<string> {
   const source = readFileSync(file, "utf8");
@@ -48,9 +50,17 @@ async function compileStyles(file: string): Promise<string> {
   const kit = packageImports.reduce((css, line) => css.replace(line, ""), source);
   const compiler = await compile(kit, { base: resolve(dirname(file)), onDependency: () => {} });
   const css = compiler.build(new Scanner({ sources: compiler.sources }).scan());
-  const leak = css.match(/@layer|@property|--tw-/);
-  if (leak) throw new Error(`styles.css must stay plain kit CSS, found ${leak[0]}`);
+  const leak = css.match(/@layer|@property|--tw-/)?.[0] ?? foreignClass(css);
+  if (leak) throw new Error(`styles.css must stay plain kit CSS, found ${leak}`);
   return packageImports.join("") + css;
+}
+
+function foreignClass(css: string): string | undefined {
+  const selectors = css.replace(/\/\*[\s\S]*?\*\//g, "").match(/[^{}]+(?=\{)/g) ?? [];
+  const classes = selectors.flatMap(
+    (selector) => selector.match(/\.-?[_a-zA-Z](?:[\w-]|\\.)*/g) ?? [],
+  );
+  return classes.find((name) => !/^\.uk(-|\\:)/.test(name));
 }
 
 /**

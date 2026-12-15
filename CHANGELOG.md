@@ -7,8 +7,9 @@
 - `styles.css` and `page.css` are still plain compiled CSS at the same paths. No preflight, no
   cascade layers, no `@property` and no `--tw-*` variables: the build fails if Tailwind adds any.
   Every token keeps its name (`--color-*`, `--font-sans`, `--duration-fast`, `--ease-out`…).
-- The kit's utilities are prefixed `uk:` (`uk:flex`), so they never restyle an app's markup. The
-  `uk-` classes and data attributes stay as they were.
+- The kit's utilities are prefixed `uk:` (`uk:flex`), so they never restyle an app's markup, and
+  the build fails on any class in `styles.css` that is neither `uk-` nor `uk:`. The `uk-` classes
+  and data attributes stay as they were.
 - New export `theme.css`: the tokens with their Tailwind `@theme` map, for an app that runs
   Tailwind itself (`@import "tailwindcss"; @import "@quentinjeanningros/ui-kit/theme.css";`).
 - `src/styles/tokens.css` is now `src/styles/theme.css`.

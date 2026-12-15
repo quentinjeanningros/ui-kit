@@ -22,7 +22,8 @@ source of truth. The `showcase/` app stands in for the Paper component page.
   touches the same properties; otherwise they all stay in `Name.css` under the `uk-` class, as
   plain CSS with tokens (no `@apply`). The `uk-` class is always kept: it is the public hook.
   Never use utilities that need Tailwind's `--tw-*` properties (borders, shadows, rings,
-  transforms, transitions): the build fails on `@layer`, `@property` or `--tw-` in `styles.css`.
+  transforms, transitions): the build fails on `@layer`, `@property`, `--tw-` or a class that is
+  neither `uk-` nor `uk:` in `styles.css`.
   No preflight and no Tailwind default theme: only the kit's tokens exist.
 - **Nothing global.** `styles.css` only styles `uk-` elements (and the body's side margins while a
   dock is mounted). Page-wide rules go in `page.css`, which apps opt into.
