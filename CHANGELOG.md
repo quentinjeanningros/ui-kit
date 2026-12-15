@@ -14,6 +14,9 @@
 - Disabled field rows and TextAreaField keep their label readable; only the control part (value,
   input, fill, swatch, segments) dims to `--opacity-disabled`.
 - MenuItem's `current` adds a trailing check, so the current item is not marked by colour alone.
+- Optical text balance (first made in 0.2.1, now on main): buttons, field rows, scrub numbers,
+  segments, SelectField options, section headers and dock titles take `--text-optical-offset`
+  (1px) of top padding at the same height, so Geist moves down half a pixel to sit centred.
 
 ## 0.3.1
 

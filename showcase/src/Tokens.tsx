@@ -42,6 +42,7 @@ const OTHER = [
   "--font-sans",
   "--font-mono",
   "--tracking-caps",
+  "--text-optical-offset",
   "--row-height",
   "--panel-width",
   "--panel-gap",

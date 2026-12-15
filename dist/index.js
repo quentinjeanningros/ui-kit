@@ -819,7 +819,10 @@ function Section({ title, defaultOpen = true, children }) {
 			"aria-expanded": open,
 			"aria-controls": contentId,
 			onClick: () => setOpen((current) => !current),
-			children: [title, /* @__PURE__ */ jsx(ChevronDown, {
+			children: [/* @__PURE__ */ jsx("span", {
+				className: "uk-section__title",
+				children: title
+			}), /* @__PURE__ */ jsx(ChevronDown, {
 				size: 12,
 				className: "uk-section__chevron",
 				"aria-hidden": true

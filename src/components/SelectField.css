@@ -76,7 +76,7 @@
   align-items: center;
   gap: var(--space-2);
   height: var(--row-height);
-  padding: 0 var(--space-2);
+  padding: var(--text-optical-offset) var(--space-2) 0;
   border-radius: var(--radius-sm);
   color: var(--color-text);
   font-family: var(--font-sans);

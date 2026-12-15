@@ -18,6 +18,8 @@
   --text-xl: 22px;
   --text-2xl: 32px;
   --tracking-caps: 0.08em;
+  /* Top padding that centres Geist in a fixed-height box: the content moves down half of it. */
+  --text-optical-offset: 1px;
 
   /* Spacing (4px grid) */
   --space-1: 4px;

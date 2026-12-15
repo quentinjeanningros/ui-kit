@@ -7,9 +7,14 @@
   box-shadow: inset 0 0 0 1px var(--color-field-edge);
 }
 
-/* With a label: a regular row, segments packed on the right. */
+/* With a label: a regular row, segments packed on the right. Only the texts take the offset. */
 .uk-segmented-row {
+  padding-top: 0;
   padding-right: var(--space-3);
+}
+
+.uk-segmented-row > .uk-row__label {
+  padding-top: var(--text-optical-offset);
 }
 
 .uk-segmented-row,
@@ -35,7 +40,7 @@
   flex: 1;
   place-items: center;
   height: calc(var(--row-height) - 4px);
-  padding: 0 var(--space-2);
+  padding: var(--text-optical-offset) var(--space-2) 0;
   border-radius: calc(var(--radius-sm) - 2px);
   color: var(--color-text-muted);
   font-size: var(--text-sm);
@@ -50,7 +55,7 @@
 .uk-segmented-row .uk-segmented__option {
   flex: none;
   min-width: 36px;
-  padding: 0 6px;
+  padding: var(--text-optical-offset) 6px 0;
 }
 
 .uk-segmented__option:hover {
