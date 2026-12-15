@@ -29,11 +29,17 @@ var OPPOSITE = {
 function clamp$1(value, min, max) {
 	return Math.max(min, Math.min(value, max));
 }
+var CROSS = {
+	top: ["right", "left"],
+	bottom: ["right", "left"],
+	left: ["top", "bottom"],
+	right: ["top", "bottom"]
+};
 /**
 * Where a floating box of `size` goes next to `anchor`, `gap` away from it and centred on it:
-* on the asked side if it fits there, else on the opposite side if that fits, else on whichever
-* of the two has more room. Along the other axis it then shifts to stay `margin` inside the
-* viewport.
+* on the asked side if it fits there, else on the opposite side, else on a side of the other
+* axis, else on whichever of the asked side and its opposite has more room. It then shifts to
+* stay `margin` inside the viewport, overlapping the anchor only when nothing fits.
 */
 function placeFloating(anchor, size, placement, viewport, gap, margin) {
 	const room = {
@@ -42,25 +48,25 @@ function placeFloating(anchor, size, placement, viewport, gap, margin) {
 		left: anchor.left,
 		right: viewport.width - anchor.left - anchor.width
 	};
-	const needs = (side) => (side === "top" || side === "bottom" ? size.height : size.width) + gap + margin;
+	const vertical = (side) => side === "top" || side === "bottom";
+	const fits = (side) => room[side] >= (vertical(side) ? size.height : size.width) + gap + margin;
 	const opposite = OPPOSITE[placement];
-	let side = placement;
-	if (room[placement] < needs(placement)) {
-		if (room[opposite] >= needs(opposite) || room[opposite] > room[placement]) side = opposite;
-	}
-	if (side === "top" || side === "bottom") {
-		const centred = anchor.left + (anchor.width - size.width) / 2;
-		return {
-			placement: side,
-			left: clamp$1(centred, margin, viewport.width - margin - size.width),
-			top: side === "top" ? anchor.top - gap - size.height : anchor.top + anchor.height + gap
-		};
-	}
-	const centred = anchor.top + (anchor.height - size.height) / 2;
+	const side = [
+		placement,
+		opposite,
+		...CROSS[placement]
+	].find(fits) ?? (room[opposite] > room[placement] ? opposite : placement);
+	const position = vertical(side) ? {
+		left: anchor.left + (anchor.width - size.width) / 2,
+		top: side === "top" ? anchor.top - gap - size.height : anchor.top + anchor.height + gap
+	} : {
+		left: side === "left" ? anchor.left - gap - size.width : anchor.left + anchor.width + gap,
+		top: anchor.top + (anchor.height - size.height) / 2
+	};
 	return {
 		placement: side,
-		left: side === "left" ? anchor.left - gap - size.width : anchor.left + anchor.width + gap,
-		top: clamp$1(centred, margin, viewport.height - margin - size.height)
+		left: clamp$1(position.left, margin, viewport.width - margin - size.width),
+		top: clamp$1(position.top, margin, viewport.height - margin - size.height)
 	};
 }
 // src/components/Tooltip.tsx

@@ -23,10 +23,18 @@ describe("placeFloating", () => {
     expect(place(anchor(960, 400), "right").placement).toBe("left");
   });
 
-  test("keeps the asked side when neither fits but it has more room", () => {
+  test("takes a side of the other axis when neither the asked side nor its opposite fits", () => {
+    const narrow = { width: 120, height: 300 };
+    expect(placeFloating(anchor(45, 150), size, "left", narrow, 6, 8).placement).toBe("top");
+    expect(placeFloating(anchor(45, 10), size, "right", narrow, 6, 8).placement).toBe("bottom");
     const tall = { width: 100, height: 500 };
-    const placed = placeFloating(anchor(450, 420), tall, "top", viewport, 6, 8);
-    expect(placed.placement).toBe("top");
+    expect(placeFloating(anchor(450, 420), tall, "top", viewport, 6, 8).placement).toBe("right");
+  });
+
+  test("when nothing fits, keeps the side with more room and stays inside the window", () => {
+    const huge = { width: 990, height: 790 };
+    const placed = placeFloating(anchor(450, 420), huge, "top", viewport, 6, 8);
+    expect(placed).toEqual({ placement: "top", left: 8, top: 8 });
   });
 
   test("shifts to stay 8 inside the window edge", () => {
