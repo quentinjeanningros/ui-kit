@@ -1,3 +1,4 @@
+import { Check } from "lucide-react";
 import type { KeyboardEvent, ReactNode } from "react";
 import { Button } from "./Button";
 import { usePopoverClose } from "./Popover";
@@ -42,7 +43,7 @@ export interface MenuItemProps {
   /** Trailing muted text: a shortcut or a short note. */
   hint?: ReactNode;
   disabled?: boolean;
-  /** Marks the item that is already the current choice. */
+  /** Marks the item that is already the current choice, with a check. */
   current?: boolean;
   /** Keep the popover open after the pick. */
   keepOpen?: boolean;
@@ -75,6 +76,7 @@ export function MenuItem({
     >
       {children}
       {hint && <span className="uk-menu__hint">{hint}</span>}
+      {current && <Check size={14} className="uk-menu__check" aria-hidden />}
     </Button>
   );
 }

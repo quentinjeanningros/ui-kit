@@ -14,6 +14,15 @@
   color: var(--color-accent);
 }
 
+.uk-menu__check {
+  flex: none;
+  margin-left: auto;
+}
+
+.uk-menu__hint ~ .uk-menu__check {
+  margin-left: 0;
+}
+
 .uk-menu__hint {
   margin-left: auto;
   color: var(--color-text-muted);

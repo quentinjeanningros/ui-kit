@@ -523,10 +523,18 @@ function MenuItem({ icon, hint, disabled, current, keepOpen = false, onSelect, c
 			onSelect();
 			if (!keepOpen) close();
 		},
-		children: [children, hint && /* @__PURE__ */ jsx("span", {
-			className: "uk-menu__hint",
-			children: hint
-		})]
+		children: [
+			children,
+			hint && /* @__PURE__ */ jsx("span", {
+				className: "uk-menu__hint",
+				children: hint
+			}),
+			current && /* @__PURE__ */ jsx(Check, {
+				size: 14,
+				className: "uk-menu__check",
+				"aria-hidden": true
+			})
+		]
 	});
 }
 /** Small uppercase heading between groups of items. */

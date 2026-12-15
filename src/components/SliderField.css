@@ -2,6 +2,7 @@
   overflow: hidden;
   cursor: ew-resize;
   touch-action: none;
+  isolation: isolate;
 }
 
 .uk-slider[data-editing] {
@@ -16,6 +17,21 @@
   transform: scaleX(var(--uk-ratio));
   transform-origin: left center;
   pointer-events: none;
+  z-index: -1;
+}
+
+/* While dragging, a bar marks the value's edge, above the fill and below the text. */
+.uk-slider::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: max(0px, calc(var(--uk-ratio) * 100% - 2px));
+  width: 2px;
+  background: var(--color-text-muted);
+  content: "";
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-fast) var(--ease-out);
 }
 
 /* The fill can reach under the unit, where subtle text would fade out. */
@@ -28,6 +44,24 @@
   background: var(--color-field-active);
 }
 
-.uk-slider[aria-disabled="true"] .uk-slider__fill {
+.uk-slider:active,
+.uk-slider[data-active] {
+  background: var(--color-field-hover);
+}
+
+.uk-slider:active::before,
+.uk-slider[data-active]::before {
+  opacity: 1;
+}
+
+.uk-slider:has(> [aria-disabled="true"]) {
+  background: var(--color-field);
+}
+
+.uk-slider:has(> [aria-disabled="true"]) .uk-slider__fill {
   background: var(--color-field-fill);
+}
+
+.uk-slider:has(> [aria-disabled="true"])::before {
+  opacity: 0;
 }

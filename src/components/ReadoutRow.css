@@ -1,8 +1,12 @@
-/* Nothing to press on a readout: it keeps the resting look. */
+/* Nothing to edit on a readout: no field chrome, and no hover or press. */
 .uk-readout,
 .uk-readout:hover,
 .uk-readout:active {
-  background: var(--color-field);
+  background: transparent;
+}
+
+.uk-readout::after {
+  content: none;
 }
 
 .uk-readout--action {

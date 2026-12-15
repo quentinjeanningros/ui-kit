@@ -155,7 +155,7 @@ code {
 }
 
 /* Forced states, mirroring the kit's :hover / :active / :focus-visible rules. */
-.sc-force-hover .uk-row:not([aria-disabled]),
+.sc-force-hover .uk-row:not([aria-disabled], .uk-readout),
 .sc-force-hover .uk-segmented__option:first-child {
   background: var(--color-field-hover);
 }
@@ -187,8 +187,16 @@ code {
   color: var(--color-text);
 }
 
-.sc-force-active .uk-row:not(.uk-segmented-row) {
+.sc-force-active .uk-row:not(.uk-segmented-row, .uk-readout) {
   background: var(--color-field-fill);
+}
+
+.sc-force-active .uk-row.uk-slider {
+  background: var(--color-field-hover);
+}
+
+.sc-force-active .uk-slider::before {
+  opacity: 1;
 }
 
 .sc-force-active .uk-segmented__option:first-child {
@@ -207,7 +215,7 @@ code {
   color: var(--color-text);
 }
 
-.sc-force-focus .uk-row:not(.uk-segmented-row),
+.sc-force-focus .uk-row:not(.uk-segmented-row, .uk-readout),
 .sc-force-focus .uk-button,
 .sc-force-focus .uk-scrub,
 .sc-force-focus .uk-segmented__option[data-checked] {

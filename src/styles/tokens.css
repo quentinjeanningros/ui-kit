@@ -101,13 +101,14 @@
   --color-field-hover: #2b2b2b;
   --color-field-fill: #363636;
   --color-field-active: #404040;
+  --color-field-edge: transparent;
   --color-border: rgb(255 255 255 / 0.07);
   --color-text: #ececec;
   --color-text-muted: #ababab;
   --color-text-subtle: #737373;
   --color-primary: #ececec;
-  --color-primary-hover: #ffffff;
-  --color-primary-active: #d4d4d4;
+  --color-primary-hover: #cccccc;
+  --color-primary-active: #b3b3b3;
   --color-on-primary: #0e0e0e;
   --color-accent: #a2c1ea;
   --color-accent-hover: #b5ceef;
@@ -132,6 +133,7 @@
   --color-field-hover: #e4e4e4;
   --color-field-fill: #d6d6d6;
   --color-field-active: #cbcbcb;
+  --color-field-edge: rgb(0 0 0 / 0.1);
   --color-border: rgb(0 0 0 / 0.08);
   --color-text: #161616;
   --color-text-muted: #555555;

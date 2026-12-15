@@ -9,7 +9,9 @@ function BoardMenu({ onNew = vi.fn(), onOpen = vi.fn() }) {
     <>
       <Popover kind="menu" title="Board" trigger={(props) => <Button {...props}>Menu</Button>}>
         <Menu label="Board">
-          <MenuItem onSelect={onNew}>New board</MenuItem>
+          <MenuItem current onSelect={onNew}>
+            New board
+          </MenuItem>
           <MenuItem onSelect={onOpen} hint="⌘O">
             Open…
           </MenuItem>
@@ -35,6 +37,14 @@ describe("Popover with a Menu", () => {
     expect(trigger().getAttribute("aria-expanded")).toBe("true");
     expect(screen.getByRole("menu", { name: "Board" })).toBeTruthy();
     expect(document.activeElement).toBe(item(/New board/));
+  });
+
+  test("the current item is marked by a check, not by colour alone", () => {
+    render(<BoardMenu />);
+    fireEvent.click(trigger());
+    expect(item(/New board/).getAttribute("aria-current")).toBe("true");
+    expect(item(/New board/).querySelector(".uk-menu__check")).not.toBeNull();
+    expect(item(/Open/).querySelector(".uk-menu__check")).toBeNull();
   });
 
   test("arrow keys move between enabled items and wrap", () => {

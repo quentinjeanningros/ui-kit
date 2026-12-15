@@ -4,7 +4,10 @@ import {
   Button,
   ColorField,
   IconButton,
+  Menu,
+  MenuItem,
   NumberField,
+  ReadoutRow,
   ScrubNumber,
   SegmentedControl,
   SelectField,
@@ -127,6 +130,20 @@ const CONTROLS: readonly Control[] = [
     ),
   },
   {
+    name: "MenuItem current",
+    render: (disabled) => (
+      <Menu label="Zoom">
+        <MenuItem current disabled={disabled} onSelect={noop}>
+          Zoom to 100 %
+        </MenuItem>
+      </Menu>
+    ),
+  },
+  {
+    name: "ReadoutRow",
+    render: () => <ReadoutRow label="Layers" value={80} />,
+  },
+  {
     name: "ScrubNumber",
     render: (disabled) => (
       <ScrubNumber
@@ -145,6 +162,7 @@ const CONTROLS: readonly Control[] = [
 /**
  * Every control in each state. Hover, active and focus are forced with
  * showcase-only classes (showcase.css) that mirror the kit's real rules.
+ * ReadoutRow is the read-only contrast: it looks the same in every column.
  */
 export function States() {
   return (

@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.3.2
+
+- Light fields show on the light page: a new `--color-field-edge` token (a 1px `rgb(0 0 0 / 0.1)`
+  edge in light, transparent in dark) outlines every field row, TextAreaField and
+  SegmentedControl.
+- ReadoutRow drops the field chrome: no background, no edge, no hover or press, so read-only rows
+  no longer look editable.
+- The dark primary button's hover is clearly visible: `--color-primary-hover` is `#CCCCCC`
+  (was `#FFFFFF`) and `--color-primary-active` `#B3B3B3` (was `#D4D4D4`).
+- SliderField's drag differs from its hover: while dragged (or pressed) the row keeps its hover
+  background and a 2px bar marks the value's edge.
+- Disabled field rows and TextAreaField keep their label readable; only the control part (value,
+  input, fill, swatch, segments) dims to `--opacity-disabled`.
+- MenuItem's `current` adds a trailing check, so the current item is not marked by colour alone.
+
 ## 0.3.1
 
 - Focus rings only on keyboard focus. While a field is typed into, only its row shows the focus:

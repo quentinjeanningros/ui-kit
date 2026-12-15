@@ -8,6 +8,7 @@ const COLORS = [
   "field-hover",
   "field-fill",
   "field-active",
+  "field-edge",
   "border",
   "text",
   "text-muted",
