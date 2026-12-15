@@ -26,6 +26,10 @@
   outline-offset: -2px;
 }
 
+.uk-section__title {
+  padding-top: var(--text-optical-offset);
+}
+
 .uk-section__chevron {
   color: var(--color-text-subtle);
   transition: transform var(--duration-fast) var(--ease-out);

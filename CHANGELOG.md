@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1
+
+- Optical text balance: buttons, field rows, scrub numbers, segments, section headers and dock
+  titles take `--text-optical-offset` (1px) of top padding at the same height, so Geist moves
+  down half a pixel to sit centred.
+
 ## 0.2.0
 
 - The accent is now the soft blue `#A2C1EA` of the owner's VS Code and Orca themes (hover
