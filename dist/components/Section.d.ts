@@ -4,7 +4,7 @@ export interface SectionProps {
     defaultOpen?: boolean;
     children: ReactNode;
 }
-/** Collapsible group of rows with a small uppercase title. */
+/** Collapsible group of rows with a small title. */
 export declare function Section({ title, defaultOpen, children }: SectionProps): import("react").JSX.Element;
 /** Lays fields out two per line, e.g. X / Y and W / H. */
 export declare function FieldGrid({ className, ...rest }: HTMLAttributes<HTMLDivElement>): import("react").JSX.Element;

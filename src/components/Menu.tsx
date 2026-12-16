@@ -86,7 +86,7 @@ export function MenuItem({
   );
 }
 
-/** Small uppercase heading between groups of items. */
+/** Small heading between groups of items. */
 export function MenuLabel({ children }: { children: ReactNode }) {
   return (
     <div className="uk-menu__label" role="presentation">

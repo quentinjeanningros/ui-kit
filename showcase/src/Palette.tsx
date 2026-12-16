@@ -14,7 +14,7 @@ function Swatch({ token, position }: { token: string; position: string }) {
       <span className="sc-swatch__chip" style={{ background: `var(${token})` }} />
       <code>{token}</code>
       <span className="sc-muted">
-        {read(token).toUpperCase()} at {position}
+        {read(token)} at {position}
       </span>
     </li>
   );

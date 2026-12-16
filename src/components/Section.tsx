@@ -8,7 +8,7 @@ export interface SectionProps {
   children: ReactNode;
 }
 
-/** Collapsible group of rows with a small uppercase title. */
+/** Collapsible group of rows with a small title. */
 export function Section({ title, defaultOpen = true, children }: SectionProps) {
   const [open, setOpen] = useState(defaultOpen);
   const contentId = useId();

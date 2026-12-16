@@ -88,7 +88,6 @@
   background: transparent;
   font-family: var(--font-mono);
   font-size: var(--text-sm);
-  text-transform: uppercase;
 }
 
 .uk-picker__swatch {

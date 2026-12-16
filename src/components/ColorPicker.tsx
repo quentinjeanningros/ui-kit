@@ -151,12 +151,12 @@ export function ColorPicker({
       {swatches.length > 0 && (
         <div className="uk-picker__swatches uk:grid uk:grid-cols-[repeat(10,1fr)] uk:gap-1">
           {swatches.map((swatch) => (
-            <Tooltip key={swatch} label={swatch.toUpperCase()}>
+            <Tooltip key={swatch} label={swatch}>
               <button
                 type="button"
                 className="uk-picker__swatch"
                 style={{ background: swatch }}
-                aria-label={swatch.toUpperCase()}
+                aria-label={swatch}
                 aria-pressed={swatch.toLowerCase() === current}
                 onClick={() => update(hexToHsv(swatch))}
               />

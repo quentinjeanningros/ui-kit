@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.6.0
+
+- No full-caps labels anywhere. Section headers, Popover titles, Menu labels and the DebugDock
+  title (open and on the collapsed rail) are in normal case: 11px (`--text-xs`), letter-spacing 0,
+  line height 14px, as in Dose mail. Section headers keep the muted grey, one step above subtle.
+- Removed the `--tracking-caps` token. Apps that used it should drop it.
+- Hex values are shown as typed or stored (no forced uppercase) in ColorField, ColorPicker
+  swatches and the hex input.
+- Showcase labels (subtitles, state matrix headers) follow the same rule.
+
 ## 0.5.0
 
 - New `Tooltip`, from the Paper board "09 — Tooltip": a flat name tag with an optional shortcut

@@ -19,7 +19,7 @@ export interface MenuItemProps {
     children: ReactNode;
 }
 export declare function MenuItem({ icon, hint, disabled, current, keepOpen, onSelect, children, }: MenuItemProps): import("react").JSX.Element;
-/** Small uppercase heading between groups of items. */
+/** Small heading between groups of items. */
 export declare function MenuLabel({ children }: {
     children: ReactNode;
 }): import("react").JSX.Element;

@@ -11,7 +11,6 @@
   --text-lg: 16px;
   --text-xl: 22px;
   --text-2xl: 32px;
-  --tracking-caps: 0.08em;
   --text-optical-offset: 1px;
   --space-1: 4px;
   --space-2: 8px;
@@ -238,9 +237,9 @@
   background: transparent;
   color: var(--color-text-muted);
   font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
+  font-size: var(--text-xs);
+  line-height: 14px;
+  letter-spacing: 0;
   transition: color var(--duration-fast) var(--ease-out);
 }
 .uk-section__header:hover, .uk-section__header:active {
@@ -775,7 +774,6 @@
   background: transparent;
   font-family: var(--font-mono);
   font-size: var(--text-sm);
-  text-transform: uppercase;
 }
 .uk-picker__swatch {
   aspect-ratio: 1;
@@ -830,9 +828,9 @@
   padding: 0 var(--space-1) var(--space-2);
   color: var(--color-text-muted);
   font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
+  font-size: var(--text-xs);
+  line-height: 14px;
+  letter-spacing: 0;
 }
 .uk-menu__item {
   justify-content: flex-start;
@@ -860,9 +858,9 @@
   padding: var(--space-3) var(--space-1) var(--space-2);
   color: var(--color-text-muted);
   font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
+  font-size: var(--text-xs);
+  line-height: 14px;
+  letter-spacing: 0;
 }
 .uk-menu__label:first-child {
   padding-top: 0;
@@ -963,10 +961,10 @@
   overflow: hidden;
   color: var(--color-text-muted);
   font-family: var(--font-mono);
-  font-size: var(--text-2xs);
+  font-size: var(--text-xs);
   font-weight: 400;
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
+  line-height: 14px;
+  letter-spacing: 0;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
@@ -989,9 +987,9 @@
   margin: var(--space-2) auto 0;
   color: var(--color-text-muted);
   font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
+  font-size: var(--text-xs);
+  line-height: 14px;
+  letter-spacing: 0;
   writing-mode: vertical-rl;
 }
 @media (prefers-reduced-motion: reduce) {

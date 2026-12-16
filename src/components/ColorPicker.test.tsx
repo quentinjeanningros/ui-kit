@@ -59,7 +59,7 @@ describe("ColorPicker", () => {
 
   test("a swatch picks its color and shows as pressed", () => {
     render(<Controlled />);
-    const blue = screen.getByRole("button", { name: "#2F6FE4" });
+    const blue = screen.getByRole("button", { name: "#2f6fe4" });
     fireEvent.click(blue);
     expect(blue.getAttribute("aria-pressed")).toBe("true");
     expect((screen.getByRole("textbox") as HTMLInputElement).value).toBe("2f6fe4");

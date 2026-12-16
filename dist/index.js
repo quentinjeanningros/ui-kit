@@ -598,12 +598,12 @@ function ColorPicker({ value, onChange, swatches = DEFAULT_SWATCHES, id }) {
 			swatches.length > 0 && /* @__PURE__ */ jsx("div", {
 				className: "uk-picker__swatches uk:grid uk:grid-cols-[repeat(10,1fr)] uk:gap-1",
 				children: swatches.map((swatch) => /* @__PURE__ */ jsx(Tooltip, {
-					label: swatch.toUpperCase(),
+					label: swatch,
 					children: /* @__PURE__ */ jsx("button", {
 						type: "button",
 						className: "uk-picker__swatch",
 						style: { background: swatch },
-						"aria-label": swatch.toUpperCase(),
+						"aria-label": swatch,
 						"aria-pressed": swatch.toLowerCase() === current,
 						onClick: () => update(hexToHsv(swatch))
 					})
@@ -669,7 +669,7 @@ function ColorField({ label, value, swatches, disabled = false, onChange }) {
 				}),
 				/* @__PURE__ */ jsx("span", {
 					className: "uk-row__value",
-					children: value.toUpperCase()
+					children: value
 				}),
 				/* @__PURE__ */ jsx("span", {
 					className: "uk-color__swatch",
@@ -881,7 +881,7 @@ function MenuItem({ icon, hint, disabled, current, keepOpen = false, onSelect, c
 		]
 	});
 }
-/** Small uppercase heading between groups of items. */
+/** Small heading between groups of items. */
 function MenuLabel({ children }) {
 	return /* @__PURE__ */ jsx("div", {
 		className: "uk-menu__label",
@@ -1152,7 +1152,7 @@ function ScrubNumber({ label, value, min, max, step = 1, unit, disabled = false,
 	});
 }
 // src/components/Section.tsx
-/** Collapsible group of rows with a small uppercase title. */
+/** Collapsible group of rows with a small title. */
 function Section({ title, defaultOpen = true, children }) {
 	const [open, setOpen] = useState(defaultOpen);
 	const contentId = useId();

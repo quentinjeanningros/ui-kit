@@ -27,7 +27,7 @@ export interface PopoverTriggerProps {
 export interface PopoverProps {
   /** Renders the button that opens the popover; spread the props on it. */
   trigger: (props: PopoverTriggerProps) => ReactNode;
-  /** Small uppercase title at the top; also the panel's accessible name. */
+  /** Small title at the top; also the panel's accessible name. */
   title?: string;
   /** "menu" when the content is a Menu, so assistive tech announces it. */
   kind?: "menu" | "dialog";

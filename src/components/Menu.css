@@ -29,9 +29,9 @@
   padding: var(--space-3) var(--space-1) var(--space-2);
   color: var(--color-text-muted);
   font-family: var(--font-mono);
-  font-size: var(--text-2xs);
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
+  font-size: var(--text-xs);
+  line-height: 14px;
+  letter-spacing: 0;
 }
 
 .uk-menu__label:first-child {

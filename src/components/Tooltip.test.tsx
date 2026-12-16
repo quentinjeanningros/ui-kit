@@ -259,7 +259,7 @@ describe("Tooltip input", () => {
       button("Select"),
       button("Save board"),
       button("Rename"),
-      button("#FF0000"),
+      button("#ff0000"),
       screen.getByRole("slider", { name: "Width" }),
     ]) {
       tabTo(element);
@@ -359,7 +359,7 @@ describe("Kit controls", () => {
     };
     expect(shows(button("Save"))).toBe("Save the board");
     expect(shows(button("Zoom"))).toBe("Zoom level");
-    expect(shows(button("#FF0000"))).toBe("#FF0000");
+    expect(shows(button("#ff0000"))).toBe("#ff0000");
     expect(shows(screen.getByRole("slider", { name: "Width" }))).toBe("Width");
     expect(shows(screen.getByRole("slider", { name: "Layers" }))).toBeNull();
   });

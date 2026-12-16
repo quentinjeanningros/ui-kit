@@ -42,7 +42,7 @@ export function ColorField({
         onClick={() => setOpen((current) => !current)}
       >
         <span className="uk-row__label">{label}</span>
-        <span className="uk-row__value">{value.toUpperCase()}</span>
+        <span className="uk-row__value">{value}</span>
         <span className="uk-color__swatch" style={{ background: value }} />
       </button>
       {open && !disabled && (

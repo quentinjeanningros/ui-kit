@@ -162,7 +162,7 @@ export function App() {
             <Panel className="sc-card">
               <Section title="ColorPicker">
                 <ColorPicker value={color} onChange={setColor} />
-                <FieldHint>{color.toUpperCase()}</FieldHint>
+                <FieldHint>{color}</FieldHint>
               </Section>
             </Panel>
           </div>

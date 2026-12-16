@@ -38,10 +38,10 @@
   margin: var(--space-5) 0 var(--space-2);
   color: var(--color-text-muted);
   font-family: var(--font-mono);
-  font-size: var(--text-2xs);
+  font-size: var(--text-xs);
   font-weight: 400;
-  letter-spacing: var(--tracking-caps);
-  text-transform: uppercase;
+  line-height: 14px;
+  letter-spacing: 0;
 }
 
 .sc-subtitle:first-child {
@@ -136,18 +136,16 @@ code {
 .sc-states th {
   color: var(--color-text-muted);
   font-family: var(--font-mono);
-  font-size: var(--text-2xs);
+  font-size: var(--text-xs);
   font-weight: 400;
-  letter-spacing: var(--tracking-caps);
+  line-height: 14px;
+  letter-spacing: 0;
   text-align: left;
-  text-transform: uppercase;
 }
 
 .sc-states th[scope="row"] {
   width: 140px;
   color: var(--color-text-muted);
-  letter-spacing: 0;
-  text-transform: none;
 }
 
 .sc-states td {
@@ -312,7 +310,6 @@ code {
   color: var(--color-text);
   font-family: var(--font-mono);
   font-size: var(--text-lg);
-  letter-spacing: var(--tracking-caps);
 }
 
 /* Palette */
