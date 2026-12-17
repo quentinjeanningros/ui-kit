@@ -1,17 +1,26 @@
 {
   "name": "@quentinjeanningros/ui-kit",
-  "version": "0.6.0",
-  "description": "Shared React interface kit, from Decalab's design system.",
+  "version": "0.7.0",
+  "description": "The shared React interface kit of Kube & Pill projects.",
+  "license": "MPL-2.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/quentinjeanningros/ui-kit.git"
   },
+  "homepage": "https://github.com/quentinjeanningros/ui-kit#readme",
+  "bugs": {
+    "url": "https://github.com/quentinjeanningros/ui-kit/issues"
+  },
   "publishConfig": {
-    "registry": "https://npm.pkg.github.com"
+    "access": "public",
+    "registry": "https://registry.npmjs.org"
   },
   "type": "module",
   "files": [
-    "dist"
+    "dist",
+    "LICENSE",
+    "README.md",
+    "THIRD_PARTY_NOTICES.md"
   ],
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

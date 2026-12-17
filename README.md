@@ -1,36 +1,22 @@
 # UI kit
 
-Decalab's interface as a shared React kit: tokens, inspector fields, buttons, menus, popovers, a
-toolbar and a docked debug panel. Dark by default, light with `data-theme="light"`.
+The shared React interface kit of Kube & Pill projects: tokens, inspector fields, buttons, menus,
+popovers, a toolbar and a docked debug panel. Dark by default, light with `data-theme="light"`.
 
 Run `bun run dev` for the showcase: every token and component, in every state, in both themes.
 
 ## Install
 
-The kit is published to GitHub Packages, not npm. React 19, React DOM and `lucide-react` are peer
-dependencies: the app provides them.
-
-### From GitHub Packages
-
-Commit this `.npmrc` at the app's root, exactly:
-
-```ini
-@quentinjeanningros:registry=https://npm.pkg.github.com
-//npm.pkg.github.com/:_authToken=${NPM_TOKEN}
-```
-
-Set `NPM_TOKEN` to a GitHub token with `read:packages` (in the shell profile locally), then:
+React 19, React DOM and `lucide-react` are peer dependencies: the app provides them.
 
 ```sh
 bun add @quentinjeanningros/ui-kit
 ```
 
-The `.npmrc` only names the variable: a token is never committed. On Vercel, add `NPM_TOKEN` as a
-project environment variable (Settings → Environment Variables, for every environment that builds);
-the install step reads it through the committed `.npmrc`.
+The kit is public on npmjs.com: no `.npmrc`, registry setting or token is needed.
 
-`dist/` is also committed, so `bun add github:quentinjeanningros/ui-kit#v0.1.0` still works without
-a registry or a build step.
+`dist/` is also committed, so `bun add github:quentinjeanningros/ui-kit#v0.7.0` works without a
+registry or a build step.
 
 ### Local link, while working on the kit
 
@@ -56,9 +42,9 @@ Import the stylesheet once, at the app's entry. It holds the Geist fonts, the to
 component's styles, plus defaults scoped to the kit's own elements (box sizing, type, the focus
 ring): it never styles the app's `body` or elements.
 
-A full app built on the kit (Decalab) also imports `page.css`, after it: the kit's background, type,
+A full app built on the kit also imports `page.css`, after it: the kit's background, type,
 focus ring and selection colour on the whole page, and no body margin. An app that only borrows a
-few components, say a debug dock (Seed Journal), leaves it out and keeps its own page styles.
+few components, say a debug dock, leaves it out and keeps its own page styles.
 
 ```tsx
 // Full app
@@ -158,7 +144,11 @@ opens or collapses, never on load, so a layout measured on the first frames gets
 2. `bun run build`, then `bun run check`.
 3. Commit (with `dist/`) and tag `vX.Y.Z`.
 
-The owner pushes and publishes with `bun publish`. Publishing needs a GitHub token with
-`write:packages`, either in `NPM_TOKEN` (read by the `.npmrc` above) or in `~/.npmrc` as
-`//npm.pkg.github.com/:_authToken=<token>`. `publishConfig` in `package.json` sends it to GitHub
-Packages, and `files` ships only `dist/`, the README and `package.json`.
+The owner pushes and publishes with `bun publish`, logged in to npmjs.com. `publishConfig` in
+`package.json` makes the package public on the npm registry, and `files` ships only `dist/`,
+`LICENSE`, `THIRD_PARTY_NOTICES.md`, the README and `package.json`.
+
+## License
+
+[Mozilla Public License 2.0](LICENSE). The Geist fonts are under the SIL Open Font License 1.1;
+see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

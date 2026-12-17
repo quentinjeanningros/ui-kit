@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.0
+
+- Open source under the Mozilla Public License 2.0 (`LICENSE`). The Geist fonts' SIL Open Font
+  License is noted in `THIRD_PARTY_NOTICES.md`; both ship in the package.
+- Published publicly on npmjs.com instead of GitHub Packages. Apps drop the
+  `@quentinjeanningros:registry` line and the token from their `.npmrc` (and `NPM_TOKEN` on
+  Vercel, if nothing else needs it), then reinstall.
+- No code or style changes.
+
 ## 0.6.0
 
 - No full-caps labels anywhere. Section headers, Popover titles, Menu labels and the DebugDock
