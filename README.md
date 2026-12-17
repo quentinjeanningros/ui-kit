@@ -140,13 +140,30 @@ opens or collapses, never on load, so a layout measured on the first frames gets
 
 ## Release
 
-1. Bump `version` in `package.json`.
+1. Bump `version` in `package.json` (and add a `CHANGELOG.md` entry).
 2. `bun run build`, then `bun run check`.
-3. Commit (with `dist/`) and tag `vX.Y.Z`.
+3. Commit (with `dist/`) and tag `vX.Y.Z`, the same version with a `v`.
+4. Push with tags: `git push --follow-tags`.
 
-The owner pushes and publishes with `bun publish`, logged in to npmjs.com. `publishConfig` in
-`package.json` makes the package public on the npm registry, and `files` ships only `dist/`,
-`LICENSE`, `THIRD_PARTY_NOTICES.md`, the README and `package.json`.
+The tag starts `.github/workflows/publish.yml`, which publishes to npmjs.com with trusted
+publishing (OIDC) and provenance. It fails early if the tag is not `v` + the `package.json`
+version, then runs `bun install`, `bun run check` and `bun run build`, and `npm publish`. No npm
+token or repository secret is used. `publishConfig` in `package.json` makes the package public on
+the npm registry, and `files` ships only `dist/`, `LICENSE`, `THIRD_PARTY_NOTICES.md`, the README
+and `package.json`.
+
+### One-time setup on npmjs.com
+
+The owner links the package to the workflow once, on npmjs.com: the package's **Settings**, then
+**Trusted Publisher**, choose **GitHub Actions**, and enter:
+
+- Organization or user: `quentinjeanningros`
+- Repository: `ui-kit`
+- Workflow filename: `publish.yml`
+- Environment: leave empty
+
+Then, in the same settings, publishing access can be set to require two-factor authentication and
+disallow tokens, so only the workflow can publish.
 
 ## License
 

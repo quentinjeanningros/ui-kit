@@ -83,8 +83,12 @@ bun run check        # all of the above checks
 ```
 
 A release: bump `version` in `package.json`, `bun run build`, commit with `dist/`, tag `vX.Y.Z`.
-The owner pushes and runs `bun publish` (public on npmjs.com, via `publishConfig`). Never push,
-publish, merge or open a PR.
+The owner pushes with tags (`git push --follow-tags`); `.github/workflows/publish.yml` then
+publishes to npmjs.com through trusted publishing (OIDC, with provenance): it fails if the tag is
+not `v` + the `package.json` version, runs `bun run check` and `bun run build`, then
+`npm publish`. No npm token or repository secret exists or is needed. Actions in the workflow are
+pinned by full commit SHA, with the version tag in a comment. Never push, publish, merge or open
+a PR.
 
 Apps install it from npmjs.com with no `.npmrc` or token. A token is never committed. `files`
 ships only `dist/`, `LICENSE`, `THIRD_PARTY_NOTICES.md` and the README: check with
