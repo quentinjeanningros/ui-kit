@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.1
+
+- Popover keeps its panel placed after it opens: it watches the panel and its button for size
+  changes (and ancestors for scroll), so a panel that grows flips or shifts to stay clear of the
+  button and inside the window. The transform-origin follows, and the open animation does not
+  replay.
+
 ## 0.8.0
 
 - Popover (and so every Menu and ColorField panel) now flips above its button when there is not

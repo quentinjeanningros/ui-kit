@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { Button } from "./Button";
 import { Menu, MenuItem } from "./Menu";
@@ -168,5 +168,33 @@ describe("Popover placement", () => {
     const panel = screen.getByRole("menu", { name: "Board" }).parentElement as HTMLElement;
     expect(panel.getAttribute("data-side")).toBe("top");
     expect(panel.style.transformOrigin).toBe("40px 300px");
+  });
+
+  test("re-places when the panel grows after opening, with no replay of the animation", () => {
+    let notify: () => void = () => {};
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(callback: () => void) {
+          notify = callback;
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+    mockLayout(400);
+    const height = vi.spyOn(HTMLElement.prototype, "offsetHeight", "get");
+    height.mockReturnValue(113);
+    render(<BoardMenu />);
+    fireEvent.click(trigger());
+    const panel = screen.getByRole("menu", { name: "Board" }).parentElement as HTMLElement;
+    expect(panel.getAttribute("data-side")).toBe("bottom");
+    expect(panel.style.top).toBe("38px");
+    height.mockReturnValue(500);
+    act(() => notify());
+    expect(panel.getAttribute("data-side")).toBe("top");
+    expect(panel.style.top).toBe("-392px");
+    expect(screen.getByRole("menu", { name: "Board" }).parentElement).toBe(panel);
+    vi.unstubAllGlobals();
   });
 });

@@ -808,6 +808,9 @@ var PLACEMENTS = {
 	"bottom-end": ["bottom", "end"],
 	top: ["top", "center"]
 };
+function samePlacement(a, b) {
+	return a !== null && a.side === b.side && a.left === b.left && a.top === b.top && a.originX === b.originX && a.originY === b.originY;
+}
 var PopoverContext = createContext(null);
 /** Closes the popover the component is in (no-op outside one). */
 function usePopoverClose() {
@@ -848,15 +851,24 @@ function Popover({ trigger, title, kind = "dialog", placement = "bottom-start", 
 				width: root.clientWidth,
 				height: root.clientHeight
 			}, GAP, MARGIN);
-			setPlaced({
+			const relative = {
 				...next,
 				left: next.left - from.left,
 				top: next.top - from.top
-			});
+			};
+			setPlaced((current) => samePlacement(current, relative) ? current : relative);
 		};
 		place();
+		const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(place);
+		observer?.observe(panel);
+		observer?.observe(anchor);
 		view.addEventListener("resize", place);
-		return () => view.removeEventListener("resize", place);
+		view.addEventListener("scroll", place, true);
+		return () => {
+			observer?.disconnect();
+			view.removeEventListener("resize", place);
+			view.removeEventListener("scroll", place, true);
+		};
 	}, [open, placement]);
 	useEffect(() => {
 		if (open) panelRef.current?.querySelector(FOCUSABLE)?.focus();

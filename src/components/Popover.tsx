@@ -50,6 +50,17 @@ const PLACEMENTS: Record<PopoverPlacement, [PanelSide, PanelAlign]> = {
   top: ["top", "center"],
 };
 
+function samePlacement(a: PlacedPanel | null, b: PlacedPanel): boolean {
+  return (
+    a !== null &&
+    a.side === b.side &&
+    a.left === b.left &&
+    a.top === b.top &&
+    a.originX === b.originX &&
+    a.originY === b.originY
+  );
+}
+
 const PopoverContext = createContext<(() => void) | null>(null);
 
 /** Closes the popover the component is in (no-op outside one). */
@@ -107,15 +118,20 @@ export function Popover({
         GAP,
         MARGIN,
       );
-      setPlaced({
-        ...next,
-        left: next.left - from.left,
-        top: next.top - from.top,
-      });
+      const relative = { ...next, left: next.left - from.left, top: next.top - from.top };
+      setPlaced((current) => (samePlacement(current, relative) ? current : relative));
     };
     place();
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(place);
+    observer?.observe(panel);
+    observer?.observe(anchor);
     view.addEventListener("resize", place);
-    return () => view.removeEventListener("resize", place);
+    view.addEventListener("scroll", place, true);
+    return () => {
+      observer?.disconnect();
+      view.removeEventListener("resize", place);
+      view.removeEventListener("scroll", place, true);
+    };
   }, [open, placement]);
 
   useEffect(() => {
