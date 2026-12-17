@@ -83,8 +83,8 @@ export function App() {
           <div>
             <h1 className="sc-h1">UI kit</h1>
             <p className="sc-intro">
-              The shared React interface kit of Kube & Pill projects. Pure grays, one soft blue accent
-              for focus and selection, dark by default.
+              The shared React interface kit of Kube & Pill projects. Pure grays, one soft blue
+              accent for focus and selection, dark by default.
             </p>
           </div>
           <SegmentedControl
