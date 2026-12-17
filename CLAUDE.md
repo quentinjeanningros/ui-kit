@@ -4,9 +4,8 @@ Guidance for Claude Code in this repository.
 
 ## What this is
 
-The shared React interface kit for every current and future React project, ported from Decalab's
-`src/ui` (branch `canva`) and the generic parts of its editor (menu, popover, toolbar). Apps
-install it from GitHub Packages or through `bun link` (see README). The Paper file "UI Kit"
+The shared React interface kit of Kube & Pill projects, open source under MPL-2.0 (`LICENSE`).
+Apps install it from npmjs.com or through `bun link` (see README). The Paper file "UI Kit"
 (board "00 — Tokens") is the design reference for the tokens; `src/styles/theme.css` is the code
 source of truth. The `showcase/` app stands in for the Paper component page.
 
@@ -34,8 +33,9 @@ source of truth. The `showcase/` app stands in for the Paper component page.
   states mirrored in `showcase.css`).
 - **Debug panels dock.** Debug controls live in `DebugDock`: a fixed side panel the page shrinks
   beside, never one floating over content. This is the owner's rule for all projects.
-- **No licensed assets.** Fonts are Geist and Geist Mono from `@fontsource-variable` only. Never
-  add Decalab's Dwight fonts or anything else under a license that forbids redistribution.
+- **No licensed assets.** Fonts are Geist and Geist Mono from `@fontsource-variable` only (OFL,
+  noted in `THIRD_PARTY_NOTICES.md`). Never add a font or asset under a license that forbids
+  redistribution; a new third-party asset gets its notice in `THIRD_PARTY_NOTICES.md`.
 - **Accessible.** Proper roles and names, every control usable from the keyboard, visible focus.
 - Ask before adding a dependency of any weight; runtime dependencies are the two Fontsource
   packages and nothing else. Tailwind (`tailwindcss`, `@tailwindcss/node`, `/oxide`, `/vite`) is
@@ -83,12 +83,12 @@ bun run check        # all of the above checks
 ```
 
 A release: bump `version` in `package.json`, `bun run build`, commit with `dist/`, tag `vX.Y.Z`.
-The owner pushes and runs `bun publish` (GitHub Packages, via `publishConfig`; needs a token with
-`write:packages` in `NPM_TOKEN` or `~/.npmrc`). Never push, publish, merge or open a PR.
+The owner pushes and runs `bun publish` (public on npmjs.com, via `publishConfig`). Never push,
+publish, merge or open a PR.
 
-Apps install from GitHub Packages with a committed `.npmrc` (exactly the two lines in the README)
-and `NPM_TOKEN` set to a `read:packages` token; on Vercel it is a project environment variable.
-A token is never committed. `files` ships only `dist/`: check with `bun pm pack --dry-run`.
+Apps install it from npmjs.com with no `.npmrc` or token. A token is never committed. `files`
+ships only `dist/`, `LICENSE`, `THIRD_PARTY_NOTICES.md` and the README: check with
+`npm pack --dry-run`.
 
 ## Conventions
 

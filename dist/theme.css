@@ -1,5 +1,5 @@
 /*
- * Design tokens, from Decalab.
+ * Design tokens of the UI kit.
  *
  * The UI is pure gray (R = G = B): it must never tint the content it edits.
  * The only hue is the accent (#A2C1EA, the owner's VS Code and Orca blue), reserved for focus,

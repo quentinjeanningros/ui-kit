@@ -83,7 +83,7 @@ export function App() {
           <div>
             <h1 className="sc-h1">UI kit</h1>
             <p className="sc-intro">
-              Decalab's interface, shared by every React project. Pure grays, one soft blue accent
+              The shared React interface kit of Kube & Pill projects. Pure grays, one soft blue accent
               for focus and selection, dark by default.
             </p>
           </div>
@@ -171,7 +171,7 @@ export function App() {
         <Block
           id="editor"
           title="Menu, popover and toolbar"
-          intro="The generic primitives from Decalab's editor. Arrow keys move inside the toolbar and menus; Escape closes and returns focus."
+          intro="Generic editor primitives. Arrow keys move inside the toolbar and menus; Escape closes and returns focus."
         >
           <ToolbarDemo />
         </Block>
