@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.8.0
+
+- Popover (and so every Menu and ColorField panel) now flips above its button when there is not
+  enough room below (or below when there is none above), takes the other horizontal alignment when
+  it would overflow a side, then shifts to stay 8px inside the window. It repositions on window
+  resize.
+- It opens with a light scale and fade (120ms) from the edge facing its button, horizontally
+  aligned with the button's centre, computed from the placement it actually took. With
+  `prefers-reduced-motion` it only fades, for 80ms.
+- `placePanel` in `src/lib/placement.ts` holds the decision, with tests.
+
 ## 0.7.0
 
 - Open source under the Mozilla Public License 2.0 (`LICENSE`). The Geist fonts' SIL Open Font

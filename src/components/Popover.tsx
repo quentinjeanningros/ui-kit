@@ -7,11 +7,13 @@ import {
   useContext,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
 import { useDismiss } from "../hooks/useDismiss";
 import { cx } from "../lib/cx";
+import { type PanelAlign, type PanelSide, type PlacedPanel, placePanel } from "../lib/placement";
 import { Panel } from "./Panel";
 
 export type PopoverPlacement = "bottom-start" | "bottom-end" | "top";
@@ -37,6 +39,16 @@ export interface PopoverProps {
   className?: string;
   children: ReactNode;
 }
+
+/** From the anchor, and from the window edge. */
+const GAP = 8;
+const MARGIN = 8;
+
+const PLACEMENTS: Record<PopoverPlacement, [PanelSide, PanelAlign]> = {
+  "bottom-start": ["bottom", "start"],
+  "bottom-end": ["bottom", "end"],
+  top: ["top", "center"],
+};
 
 const PopoverContext = createContext<(() => void) | null>(null);
 
@@ -69,12 +81,42 @@ export function Popover({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const panelId = useId();
+  const [placed, setPlaced] = useState<PlacedPanel | null>(null);
 
   const close = useCallback(() => {
     if (panelRef.current?.contains(document.activeElement)) triggerRef.current?.focus();
     setOpen(false);
   }, []);
   useDismiss(anchorRef, close, open);
+
+  useLayoutEffect(() => {
+    const anchor = anchorRef.current;
+    const panel = panelRef.current;
+    if (!open || !anchor || !panel) return;
+    const view = anchor.ownerDocument.defaultView ?? window;
+    const place = () => {
+      const from = anchor.getBoundingClientRect();
+      const root = anchor.ownerDocument.documentElement;
+      const [side, align] = PLACEMENTS[placement];
+      const next = placePanel(
+        from,
+        { width: panel.offsetWidth, height: panel.offsetHeight },
+        side,
+        align,
+        { width: root.clientWidth, height: root.clientHeight },
+        GAP,
+        MARGIN,
+      );
+      setPlaced({
+        ...next,
+        left: next.left - from.left,
+        top: next.top - from.top,
+      });
+    };
+    place();
+    view.addEventListener("resize", place);
+    return () => view.removeEventListener("resize", place);
+  }, [open, placement]);
 
   useEffect(() => {
     if (open) panelRef.current?.querySelector<HTMLElement>(FOCUSABLE)?.focus();
@@ -96,9 +138,17 @@ export function Popover({
           id={panelId}
           className="uk-popover__panel"
           data-placement={placement}
+          data-side={placed?.side ?? PLACEMENTS[placement][0]}
           role={kind === "dialog" ? "dialog" : undefined}
           aria-label={kind === "dialog" ? title : undefined}
-          style={width ? ({ "--uk-popover-width": `${width}px` } as CSSProperties) : undefined}
+          style={
+            {
+              "--uk-popover-width": width ? `${width}px` : undefined,
+              left: placed?.left,
+              top: placed?.top,
+              transformOrigin: placed ? `${placed.originX}px ${placed.originY}px` : undefined,
+            } as CSSProperties
+          }
         >
           {title && <p className="uk-popover__title">{title}</p>}
           <PopoverContext value={close}>{children}</PopoverContext>

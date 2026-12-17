@@ -69,6 +69,34 @@ function placeFloating(anchor, size, placement, viewport, gap, margin) {
 		top: clamp$1(position.top, margin, viewport.height - margin - size.height)
 	};
 }
+/**
+* Where a panel of `size` opens next to `anchor`: below or above it, aligned to its start, end
+* or centre. It takes the asked side if it fits, else the other if it fits, else the one with
+* more room; the same for the alignment against the left and right edges. It then shifts to stay
+* `margin` inside the viewport. The origin is where the anchor's centre sits against the panel,
+* on the edge facing the anchor, for the panel to grow from.
+*/
+function placePanel(anchor, size, side, align, viewport, gap, margin) {
+	const roomBelow = viewport.height - anchor.top - anchor.height;
+	const room = {
+		top: anchor.top,
+		bottom: roomBelow
+	};
+	const need = size.height + gap + margin;
+	const other = side === "top" ? "bottom" : "top";
+	const opened = room[side] >= need ? side : room[other] >= need || room[other] > room[side] ? other : side;
+	const leftFor = (how) => how === "start" ? anchor.left : how === "end" ? anchor.left + anchor.width - size.width : anchor.left + (anchor.width - size.width) / 2;
+	const fitsAcross = (how) => leftFor(how) >= margin && leftFor(how) + size.width <= viewport.width - margin;
+	const flipped = align === "start" ? "end" : align === "end" ? "start" : align;
+	const left = clamp$1(leftFor(fitsAcross(align) || !fitsAcross(flipped) ? align : flipped), margin, viewport.width - margin - size.width);
+	return {
+		side: opened,
+		left,
+		top: clamp$1(opened === "top" ? anchor.top - gap - size.height : anchor.top + anchor.height + gap, margin, viewport.height - margin - size.height),
+		originX: clamp$1(anchor.left + anchor.width / 2 - left, 0, size.width),
+		originY: opened === "top" ? size.height : 0
+	};
+}
 // src/components/Tooltip.tsx
 /** First hover waits this long. */
 var TOOLTIP_DELAY = 400;
@@ -77,8 +105,8 @@ var TOOLTIP_GRACE = 300;
 /** The hide fade. */
 var EXIT = 80;
 /** From the trigger, and from the window edge. */
-var GAP = 6;
-var MARGIN = 8;
+var GAP$1 = 6;
+var MARGIN$1 = 8;
 var shown = null;
 var warm = false;
 var coolTimer;
@@ -270,7 +298,7 @@ function Bubble({ id, anchor, label, shortcut, placement, closing, instant }) {
 		}, placement, {
 			width: root.clientWidth,
 			height: root.clientHeight
-		}, GAP, MARGIN);
+		}, GAP$1, MARGIN$1);
 		setLayout({
 			...placed,
 			wrap
@@ -772,6 +800,14 @@ function Panel({ raised = false, className, ...rest }) {
 	});
 }
 // src/components/Popover.tsx
+/** From the anchor, and from the window edge. */
+var GAP = 8;
+var MARGIN = 8;
+var PLACEMENTS = {
+	"bottom-start": ["bottom", "start"],
+	"bottom-end": ["bottom", "end"],
+	top: ["top", "center"]
+};
 var PopoverContext = createContext(null);
 /** Closes the popover the component is in (no-op outside one). */
 function usePopoverClose() {
@@ -790,11 +826,38 @@ function Popover({ trigger, title, kind = "dialog", placement = "bottom-start", 
 	const triggerRef = useRef(null);
 	const panelRef = useRef(null);
 	const panelId = useId();
+	const [placed, setPlaced] = useState(null);
 	const close = useCallback(() => {
 		if (panelRef.current?.contains(document.activeElement)) triggerRef.current?.focus();
 		setOpen(false);
 	}, []);
 	useDismiss(anchorRef, close, open);
+	useLayoutEffect(() => {
+		const anchor = anchorRef.current;
+		const panel = panelRef.current;
+		if (!open || !anchor || !panel) return;
+		const view = anchor.ownerDocument.defaultView ?? window;
+		const place = () => {
+			const from = anchor.getBoundingClientRect();
+			const root = anchor.ownerDocument.documentElement;
+			const [side, align] = PLACEMENTS[placement];
+			const next = placePanel(from, {
+				width: panel.offsetWidth,
+				height: panel.offsetHeight
+			}, side, align, {
+				width: root.clientWidth,
+				height: root.clientHeight
+			}, GAP, MARGIN);
+			setPlaced({
+				...next,
+				left: next.left - from.left,
+				top: next.top - from.top
+			});
+		};
+		place();
+		view.addEventListener("resize", place);
+		return () => view.removeEventListener("resize", place);
+	}, [open, placement]);
 	useEffect(() => {
 		if (open) panelRef.current?.querySelector(FOCUSABLE)?.focus();
 	}, [open]);
@@ -813,9 +876,15 @@ function Popover({ trigger, title, kind = "dialog", placement = "bottom-start", 
 			id: panelId,
 			className: "uk-popover__panel",
 			"data-placement": placement,
+			"data-side": placed?.side ?? PLACEMENTS[placement][0],
 			role: kind === "dialog" ? "dialog" : void 0,
 			"aria-label": kind === "dialog" ? title : void 0,
-			style: width ? { "--uk-popover-width": `${width}px` } : void 0,
+			style: {
+				"--uk-popover-width": width ? `${width}px` : void 0,
+				left: placed?.left,
+				top: placed?.top,
+				transformOrigin: placed ? `${placed.originX}px ${placed.originY}px` : void 0
+			},
 			children: [title && /* @__PURE__ */ jsx("p", {
 				className: "uk-popover__title",
 				children: title

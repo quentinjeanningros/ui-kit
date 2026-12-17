@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, test, vi } from "vitest";
+import { afterEach, describe, expect, test, vi } from "vitest";
 import { Button } from "./Button";
 import { Menu, MenuItem } from "./Menu";
 import { Popover } from "./Popover";
@@ -130,5 +130,43 @@ describe("nested popovers", () => {
     fireEvent.pointerUp(screen.getByText("elsewhere"));
     fireEvent.click(screen.getByText("elsewhere"));
     expect(screen.getByRole("menu")).toBeTruthy();
+  });
+});
+
+describe("Popover placement", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  function mockLayout(anchorTop: number) {
+    const rect = (top: number): DOMRect =>
+      ({ left: 100, top, width: 80, height: 30, right: 180, bottom: top + 30 }) as DOMRect;
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(rect(anchorTop));
+    vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(200);
+    vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(300);
+    Object.defineProperty(document.documentElement, "clientWidth", {
+      configurable: true,
+      value: 1000,
+    });
+    Object.defineProperty(document.documentElement, "clientHeight", {
+      configurable: true,
+      value: 800,
+    });
+  }
+
+  test("opens below and grows from its top edge when there is room", () => {
+    mockLayout(100);
+    render(<BoardMenu />);
+    fireEvent.click(trigger());
+    const panel = screen.getByRole("menu", { name: "Board" }).parentElement as HTMLElement;
+    expect(panel.getAttribute("data-side")).toBe("bottom");
+    expect(panel.style.transformOrigin).toBe("40px 0px");
+  });
+
+  test("flips above and grows from its bottom edge when there is no room below", () => {
+    mockLayout(700);
+    render(<BoardMenu />);
+    fireEvent.click(trigger());
+    const panel = screen.getByRole("menu", { name: "Board" }).parentElement as HTMLElement;
+    expect(panel.getAttribute("data-side")).toBe("top");
+    expect(panel.style.transformOrigin).toBe("40px 300px");
   });
 });

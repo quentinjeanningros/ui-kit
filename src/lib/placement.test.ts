@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { placeFloating } from "./placement";
+import { placeFloating, placePanel } from "./placement";
 
 const viewport = { width: 1000, height: 800 };
 const size = { width: 100, height: 24 };
@@ -42,5 +42,55 @@ describe("placeFloating", () => {
     expect(place(anchor(985, 400), "bottom").left).toBe(1000 - 8 - 100);
     expect(place(anchor(400, 0), "right").top).toBe(8);
     expect(place(anchor(400, 790), "left").top).toBe(800 - 8 - 24);
+  });
+});
+
+describe("placePanel", () => {
+  const panel = { width: 200, height: 300 };
+  const at = (
+    box: ReturnType<typeof anchor>,
+    side: "top" | "bottom",
+    align: "start" | "end" | "center",
+  ) => placePanel(box, panel, side, align, viewport, 8, 8);
+
+  test("opens below, from its top edge, at the anchor's centre", () => {
+    expect(at(anchor(100, 100), "bottom", "start")).toEqual({
+      side: "bottom",
+      left: 100,
+      top: 138,
+      originX: 15,
+      originY: 0,
+    });
+  });
+
+  test("flips above when there is no room below, and grows from its bottom edge", () => {
+    const placed = at(anchor(100, 700), "bottom", "start");
+    expect(placed.side).toBe("top");
+    expect(placed.top).toBe(392);
+    expect(placed.originY).toBe(300);
+  });
+
+  test("flips below when there is no room above", () => {
+    expect(at(anchor(500, 20), "top", "center").side).toBe("bottom");
+  });
+
+  test("with room on neither side it takes the one with more", () => {
+    const short = { width: 1000, height: 400 };
+    const placed = placePanel(anchor(100, 250), panel, "bottom", "start", short, 8, 8);
+    expect(placed.side).toBe("top");
+    expect(placed.top).toBe(8);
+  });
+
+  test("aligns to the other edge when the aligned one overflows the window", () => {
+    const end = at(anchor(950, 100), "bottom", "start");
+    expect(end.left).toBe(780);
+    expect(end.originX).toBe(185);
+    expect(at(anchor(20, 100), "bottom", "end").left).toBe(20);
+  });
+
+  test("shifts to stay inside the window and keeps the origin on the anchor", () => {
+    const placed = placePanel(anchor(990, 100), panel, "bottom", "center", viewport, 8, 8);
+    expect(placed.left).toBe(792);
+    expect(placed.originX).toBe(200);
   });
 });
