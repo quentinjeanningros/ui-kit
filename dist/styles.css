@@ -80,7 +80,8 @@
   --color-field-hover: #2b2b2b;
   --color-field-fill: #363636;
   --color-field-active: #404040;
-  --color-field-edge: transparent;
+  --color-control-edge: transparent;
+  --color-field-edge: var(--color-control-edge);
   --color-border: rgb(255 255 255 / 0.07);
   --color-text: #ececec;
   --color-text-muted: #ababab;
@@ -112,7 +113,8 @@
   --color-field-hover: #e4e4e4;
   --color-field-fill: #d6d6d6;
   --color-field-active: #cbcbcb;
-  --color-field-edge: rgb(0 0 0 / 0.1);
+  --color-control-edge: #808080;
+  --color-field-edge: var(--color-control-edge);
   --color-border: rgb(0 0 0 / 0.08);
   --color-text: #161616;
   --color-text-muted: #555555;

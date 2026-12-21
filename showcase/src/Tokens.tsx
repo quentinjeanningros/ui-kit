@@ -9,6 +9,7 @@ const COLORS = [
   "field-fill",
   "field-active",
   "field-edge",
+  "control-edge",
   "border",
   "text",
   "text-muted",
