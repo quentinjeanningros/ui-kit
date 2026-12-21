@@ -719,6 +719,7 @@
   width: 14px;
   height: 14px;
   border-radius: 2px;
+  pointer-events: none;
   background: var(--color-switch-thumb);
   transition: transform var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out);
 }

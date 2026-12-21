@@ -75,6 +75,11 @@ describe("Switch", () => {
     expect(container.querySelector(".uk-row")?.getAttribute("aria-disabled")).toBe("true");
   });
 
+  test("the thumb lets clicks through to the native input", () => {
+    const rule = css.slice(css.indexOf(".uk-switch__thumb {"));
+    expect(rule.slice(0, rule.indexOf("}"))).toContain("pointer-events: none");
+  });
+
   test("the thumb's slide stops when the user asks for reduced motion", () => {
     const reduced = css.slice(css.indexOf("@media (prefers-reduced-motion: reduce)"));
     expect(reduced).toContain(".uk-switch__thumb");

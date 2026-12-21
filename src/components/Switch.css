@@ -15,10 +15,12 @@
   margin-left: auto;
 }
 
+/* The slid thumb stacks above the native input; clicks must pass through to the input. */
 .uk-switch__thumb {
   width: 14px;
   height: 14px;
   border-radius: 2px;
+  pointer-events: none;
   background: var(--color-switch-thumb);
   transition:
     transform var(--duration-fast) var(--ease-out),
