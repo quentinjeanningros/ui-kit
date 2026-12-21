@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.3
+
+- New `--color-control-edge` token (#808080 in light, transparent in dark). `--color-field-edge`
+  (field rows, SegmentedControl, TextAreaField) now uses it, so light controls get a 3:1 edge.
+
 ## 0.8.2
 
 - Light theme contrast: subtle text #808080 -> #646464 and danger #D93A3A -> #C22F2F, so both
