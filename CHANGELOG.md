@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.10.0
 
 - Palette: a fifth gradient, `--gradient-berry` (`--palette-berry-1` to `-3`), and darker
   `--palette-<name>-<n>-light` shades for icons and text on light surfaces (dusk-3, volt-1,
