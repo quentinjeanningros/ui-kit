@@ -145,7 +145,7 @@
   --color-border: rgb(0 0 0 / 0.08);
   --color-text: #161616;
   --color-text-muted: #555555;
-  --color-text-subtle: #808080;
+  --color-text-subtle: #646464;
   --color-primary: #161616;
   --color-primary-hover: #000000;
   --color-primary-active: #383838;
@@ -155,7 +155,7 @@
   --color-on-accent: #fafafa;
   --color-focus: #24589e;
   --color-selection: rgb(36 88 158 / 0.25);
-  --color-danger: #d93a3a;
+  --color-danger: #c22f2f;
   --color-checker-a: #ffffff;
   --color-checker-b: #e6e6e6;
   --color-board: #e2e2e2;
