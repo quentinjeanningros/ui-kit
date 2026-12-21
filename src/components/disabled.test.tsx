@@ -6,6 +6,7 @@ import { ColorField } from "./ColorField";
 import { NumberField } from "./NumberField";
 import { SegmentedControl } from "./SegmentedControl";
 import { SliderField } from "./SliderField";
+import { Switch } from "./Switch";
 import { TextAreaField } from "./TextAreaField";
 import { TextField } from "./TextField";
 
@@ -44,6 +45,7 @@ const cases: [string, ReactElement][] = [
       onChange={noop}
     />,
   ],
+  ["Switch", <Switch key="w" label="Name" checked disabled onChange={noop} />],
   ["TextAreaField", <TextAreaField key="a" label="Name" value="a" disabled onChange={noop} />],
 ];
 

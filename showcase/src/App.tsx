@@ -12,6 +12,7 @@ import {
   Section,
   SegmentedControl,
   SliderField,
+  Switch,
 } from "../../src";
 import { Inspector } from "./Inspector";
 import { Palette } from "./Palette";
@@ -65,6 +66,8 @@ export function App() {
   const [layers, setLayers] = useState(80);
   const [gap, setGap] = useState(48);
   const [scale, setScale] = useState(1);
+  const [snap, setSnap] = useState(true);
+  const [hideBoxes, setHideBoxes] = useState(false);
   const pageWidth = useViewportWidth();
 
   useEffect(() => {
@@ -154,6 +157,15 @@ export function App() {
                   }
                 />
                 <FieldHint>Drag sideways, click to type, arrows to nudge (Shift ×10).</FieldHint>
+              </Section>
+              <Section title="Switches">
+                <Switch label="Snap to grid" checked={snap} onChange={setSnap} />
+                <Switch label="Hide image boxes" checked={hideBoxes} onChange={setHideBoxes} />
+                <Switch label="Locked" checked disabled onChange={setSnap} />
+                <div className="sc-row">
+                  <Switch ariaLabel="Snap, alone" checked={snap} onChange={setSnap} />
+                  <Switch ariaLabel="Disabled, alone" checked={false} disabled onChange={setSnap} />
+                </div>
               </Section>
               <Section title="Closed section" defaultOpen={false}>
                 <FieldHint>Hidden until opened.</FieldHint>

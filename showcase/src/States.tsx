@@ -12,6 +12,7 @@ import {
   SegmentedControl,
   SelectField,
   SliderField,
+  Switch,
   TextField,
 } from "../../src";
 
@@ -127,6 +128,18 @@ const CONTROLS: readonly Control[] = [
         disabled={disabled}
         onChange={noop}
       />
+    ),
+  },
+  {
+    name: "Switch off",
+    render: (disabled) => (
+      <Switch label="Snap to grid" checked={false} disabled={disabled} onChange={noop} />
+    ),
+  },
+  {
+    name: "Switch on",
+    render: (disabled) => (
+      <Switch label="Hide image boxes" checked disabled={disabled} onChange={noop} />
     ),
   },
   {

@@ -30,6 +30,7 @@ export {
 } from "./components/SegmentedControl";
 export { SelectField, type SelectFieldProps, type SelectOption } from "./components/SelectField";
 export { SliderField, type SliderFieldProps } from "./components/SliderField";
+export { Switch, type SwitchProps } from "./components/Switch";
 export { TextAreaField, type TextAreaFieldProps } from "./components/TextAreaField";
 export { TextField, type TextFieldProps } from "./components/TextField";
 export { Toolbar, ToolbarDivider, type ToolbarProps } from "./components/Toolbar";

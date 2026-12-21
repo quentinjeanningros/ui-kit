@@ -110,6 +110,8 @@
   /* The 1px edge of controls (fields, segmented groups); dark controls have none. */
   --color-control-edge: transparent;
   --color-field-edge: var(--color-control-edge);
+  /* The thumb of an off switch. */
+  --color-switch-thumb: var(--color-text-muted);
   --color-border: rgb(255 255 255 / 0.07);
   --color-text: #ececec;
   --color-text-muted: #ababab;
@@ -145,6 +147,7 @@
   --color-field-active: #cbcbcb;
   --color-control-edge: #808080;
   --color-field-edge: var(--color-control-edge);
+  --color-switch-thumb: #ffffff;
   --color-border: rgb(0 0 0 / 0.08);
   --color-text: #161616;
   --color-text-muted: #555555;
@@ -211,6 +214,7 @@
   --color-field-active: var(--color-field-active);
   --color-field-edge: var(--color-field-edge);
   --color-control-edge: var(--color-control-edge);
+  --color-switch-thumb: var(--color-switch-thumb);
   --color-border: var(--color-border);
   --color-text: var(--color-text);
   --color-text-muted: var(--color-text-muted);

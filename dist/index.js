@@ -1557,6 +1557,39 @@ function SliderField({ label, value, min, max, step = 1, unit, disabled = false,
 		]
 	});
 }
+// src/components/Switch.tsx
+/**
+* On / off toggle. Built on a native checkbox with the switch role, so Space
+* toggles it and a click on the row's label does too.
+*/
+function Switch({ label, ariaLabel, checked, disabled = false, onChange }) {
+	const id = useId();
+	const track = /* @__PURE__ */ jsxs("span", {
+		className: "uk-switch",
+		"data-checked": checked || void 0,
+		children: [/* @__PURE__ */ jsx("input", {
+			id,
+			type: "checkbox",
+			role: "switch",
+			className: "uk-switch__native",
+			checked,
+			"aria-checked": checked,
+			"aria-label": label ? void 0 : ariaLabel,
+			disabled,
+			onChange: (event) => onChange(event.currentTarget.checked)
+		}), /* @__PURE__ */ jsx("span", { className: "uk-switch__thumb" })]
+	});
+	if (!label) return track;
+	return /* @__PURE__ */ jsxs("label", {
+		htmlFor: id,
+		className: "uk-row uk-switch-row",
+		"aria-disabled": disabled || void 0,
+		children: [/* @__PURE__ */ jsx("span", {
+			className: "uk-row__label",
+			children: label
+		}), track]
+	});
+}
 // src/components/TextAreaField.tsx
 /** Multi-line text with a small label above it. */
 function TextAreaField({ label, value, rows = 2, maxLength, placeholder, disabled = false, ref, onChange }) {
@@ -1634,4 +1667,4 @@ function ToolbarDivider() {
 		"aria-orientation": "vertical"
 	});
 }
-export { Button, ColorField, ColorPicker, DEFAULT_SWATCHES, DebugDock, FieldGrid, FieldHint, IconButton, Menu, MenuItem, MenuLabel, MenuSeparator, NumberField, Panel, Popover, ReadoutRow, ScrubNumber, Section, SegmentedControl, SelectField, SliderField, TOOLTIP_DELAY, TOOLTIP_GRACE, TextAreaField, TextField, Toolbar, ToolbarDivider, Tooltip, hexToHsv, hsvToHex, normalizeHex, useDismiss, useNumberScrub, usePopoverClose, useTooltip };
+export { Button, ColorField, ColorPicker, DEFAULT_SWATCHES, DebugDock, FieldGrid, FieldHint, IconButton, Menu, MenuItem, MenuLabel, MenuSeparator, NumberField, Panel, Popover, ReadoutRow, ScrubNumber, Section, SegmentedControl, SelectField, SliderField, Switch, TOOLTIP_DELAY, TOOLTIP_GRACE, TextAreaField, TextField, Toolbar, ToolbarDivider, Tooltip, hexToHsv, hsvToHex, normalizeHex, useDismiss, useNumberScrub, usePopoverClose, useTooltip };
