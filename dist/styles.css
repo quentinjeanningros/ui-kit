@@ -54,6 +54,8 @@
   --palette-berry-1-light: #007575;
   --palette-berry-2-light: #995083;
   --palette-berry-3-light: #aa485e;
+  --palette-dune-1-dark: #828347;
+  --palette-tide-3-dark: #338e6f;
   --gradient-dusk: linear-gradient(
     to bottom,
     var(--palette-dusk-1) 3.2%,

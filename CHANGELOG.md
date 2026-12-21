@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Palette: lighter `--palette-<name>-<n>-dark` shades for icons and text on dark surfaces:
+  `--palette-dune-1-dark` (`#828347`) and `--palette-tide-3-dark` (`#338E6F`). Tailwind names:
+  `dune-1-dark`, `tide-3-dark`.
+
 ## 0.10.0
 
 - Palette: a fifth gradient, `--gradient-berry` (`--palette-berry-1` to `-3`), and darker

@@ -18,8 +18,24 @@ const LIGHT_SHADES = [
   "berry-3",
 ].map((name) => `--palette-${name}-light`);
 
+const DARK_SHADES = ["dune-1", "tide-3"].map((name) => `--palette-${name}-dark`);
+
 const read = (token: string) =>
   getComputedStyle(document.documentElement).getPropertyValue(token).trim();
+
+function Shades({ tokens }: { tokens: string[] }) {
+  return (
+    <div className="sc-swatches">
+      {tokens.map((token) => (
+        <div key={token} className="sc-swatch">
+          <span className="sc-swatch__chip" style={{ background: `var(${token})` }} />
+          <code>{token}</code>
+          <span className="sc-muted">{read(token)}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 function Swatch({ token, position }: { token: string; position: string }) {
   return (
@@ -63,15 +79,12 @@ export function Palette() {
       <p className="sc-intro">
         Darker shades of some palette colours, for icons and text on light surfaces.
       </p>
-      <div className="sc-swatches">
-        {LIGHT_SHADES.map((token) => (
-          <div key={token} className="sc-swatch">
-            <span className="sc-swatch__chip" style={{ background: `var(${token})` }} />
-            <code>{token}</code>
-            <span className="sc-muted">{read(token)}</span>
-          </div>
-        ))}
-      </div>
+      <Shades tokens={LIGHT_SHADES} />
+      <h3 className="sc-subtitle">Dark shades</h3>
+      <p className="sc-intro">
+        Lighter shades of some palette colours, for icons and text on dark surfaces.
+      </p>
+      <Shades tokens={DARK_SHADES} />
     </>
   );
 }

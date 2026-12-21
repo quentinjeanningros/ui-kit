@@ -123,10 +123,12 @@ where the wallpaper render turns black.
 }
 ```
 
-Some palette colours also have a darker `--palette-<name>-<n>-light` shade for icons and text
-on light surfaces: `dusk-3` `#D40000`, `volt-1` `#925E00`, `volt-2` `#3E5ED4`, `dune-1`
-`#6A6C43`, `dune-2` `#BB3F05`, `tide-3` `#21792C`, `berry-1` `#007575`, `berry-2` `#995083`,
-`berry-3` `#AA485E`. Like the palette, they are the same in both themes.
+Some palette colours also have a darker `--palette-<name>-<n>-light` shade for icons and text on
+light surfaces: `dusk-3` `#D40000`, `volt-1` `#925E00`, `volt-2` `#3E5ED4`, `dune-1` `#6A6C43`,
+`dune-2` `#BB3F05`, `tide-3` `#21792C`, `berry-1` `#007575`, `berry-2` `#995083`, `berry-3`
+`#AA485E`. Two have a lighter `--palette-<name>-<n>-dark` shade for icons and text on dark surfaces:
+`dune-1` `#828347` and `tide-3` `#338E6F`. Like the palette, these shades are the same in both
+themes.
 
 ### Debug panel
 
