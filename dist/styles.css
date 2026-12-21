@@ -42,6 +42,18 @@
   --palette-tide-1: #cdb9df;
   --palette-tide-2: #6e7fb2;
   --palette-tide-3: #1a7b5d;
+  --palette-berry-1: #b3ede0;
+  --palette-berry-2: #e192c8;
+  --palette-berry-3: #cc667b;
+  --palette-dusk-3-light: #d40000;
+  --palette-volt-1-light: #925e00;
+  --palette-volt-2-light: #3e5ed4;
+  --palette-dune-1-light: #6a6c43;
+  --palette-dune-2-light: #bb3f05;
+  --palette-tide-3-light: #21792c;
+  --palette-berry-1-light: #007575;
+  --palette-berry-2-light: #995083;
+  --palette-berry-3-light: #aa485e;
   --gradient-dusk: linear-gradient(
     to bottom,
     var(--palette-dusk-1) 3.2%,
@@ -68,6 +80,13 @@
     var(--palette-tide-1) 3.2%,
     var(--palette-tide-2) 29.477%,
     var(--palette-tide-3) 50.615%,
+    #000000 72%
+  );
+  --gradient-berry: linear-gradient(
+    to bottom,
+    var(--palette-berry-1) 3.2%,
+    var(--palette-berry-2) 33%,
+    var(--palette-berry-3) 50%,
     #000000 72%
   );
 }

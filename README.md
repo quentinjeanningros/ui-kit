@@ -102,18 +102,19 @@ kit's surfaces in both themes.
 
 ### Palette
 
-For content, not for the interface: four gradients from the owner's Gradient Wallpaper Figma
+For content, not for the interface: five gradients from the owner's Gradient Wallpaper Figma
 file, the same in both themes. Each is a `--gradient-<name>` token, a top-to-bottom
 `linear-gradient` ending in black, with one `--palette-<name>-<n>` colour per stop:
 
-| Gradient          | Stops                                                |
-| ----------------- | ---------------------------------------------------- |
-| `--gradient-dusk` | `#A2C2EA` 3.2%, `#E5674B` 36.264%, `#FF2E00` 50.421% |
-| `--gradient-volt` | `#F0FF80` 3.2%, `#5E84FE` 33.731%, `#001CFD` 49.839% |
-| `--gradient-dune` | `#606139` 3.2%, `#FF7E51` 30.446%, `#D5D2C9` 50.421% |
-| `--gradient-tide` | `#CDB9DF` 3.2%, `#6E7FB2` 29.477%, `#1A7B5D` 50.615% |
+| Gradient           | Stops                                                |
+| ------------------ | ---------------------------------------------------- |
+| `--gradient-dusk`  | `#A2C2EA` 3.2%, `#E5674B` 36.264%, `#FF2E00` 50.421% |
+| `--gradient-volt`  | `#F0FF80` 3.2%, `#5E84FE` 33.731%, `#001CFD` 49.839% |
+| `--gradient-dune`  | `#606139` 3.2%, `#FF7E51` 30.446%, `#D5D2C9` 50.421% |
+| `--gradient-tide`  | `#CDB9DF` 3.2%, `#6E7FB2` 29.477%, `#1A7B5D` 50.615% |
+| `--gradient-berry` | `#B3EDE0` 3.2%, `#E192C8` 33%, `#CC667B` 50%         |
 
-All four reach black at 72%. In Figma the black is a blurred overlay rather than a stop; 72% is
+All five reach black at 72%. In Figma the black is a blurred overlay rather than a stop; 72% is
 where the wallpaper render turns black.
 
 ```css
@@ -121,6 +122,11 @@ where the wallpaper render turns black.
   background: var(--gradient-dusk);
 }
 ```
+
+Some palette colours also have a darker `--palette-<name>-<n>-light` shade for icons and text
+on light surfaces: `dusk-3` `#D40000`, `volt-1` `#925E00`, `volt-2` `#3E5ED4`, `dune-1`
+`#6A6C43`, `dune-2` `#BB3F05`, `tide-3` `#21792C`, `berry-1` `#007575`, `berry-2` `#995083`,
+`berry-3` `#AA485E`. Like the palette, they are the same in both themes.
 
 ### Debug panel
 

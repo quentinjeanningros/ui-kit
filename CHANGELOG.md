@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Palette: a fifth gradient, `--gradient-berry` (`--palette-berry-1` to `-3`), and darker
+  `--palette-<name>-<n>-light` shades for icons and text on light surfaces (dusk-3, volt-1,
+  volt-2, dune-1, dune-2, tide-3, berry-1 to 3). Tailwind names: `berry-1`, `berry-1-light`.
+
 ## 0.9.1
 
 - Switch: clicking the thumb of a standalone switch that is on now turns it off (the thumb no longer
