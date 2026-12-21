@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.2
+
+- Light theme contrast: subtle text #808080 -> #646464 and danger #D93A3A -> #C22F2F, so both
+  reach 4.5:1 on the background. Dark theme unchanged.
+
 ## 0.8.1
 
 - Popover keeps its panel placed after it opens: it watches the panel and its button for size
