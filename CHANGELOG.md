@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.10.1
 
 - Palette: lighter `--palette-<name>-<n>-dark` shades for icons and text on dark surfaces:
   `--palette-dune-1-dark` (`#828347`) and `--palette-tide-3-dark` (`#338E6F`). Tailwind names:
