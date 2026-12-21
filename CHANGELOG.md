@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.0
+
+- New Switch component: square on/off switch (30x18 track, 4px radius), controlled (`checked` +
+  `onChange`, `label` or `ariaLabel`), native checkbox with role=switch. New `--color-switch-thumb`
+  token.
+
 ## 0.8.3
 
 - New `--color-control-edge` token (#808080 in light, transparent in dark). `--color-field-edge`
