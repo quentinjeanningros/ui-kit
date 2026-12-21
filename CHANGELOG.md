@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.1
+
+- Switch: clicking the thumb of a standalone switch that is on now turns it off (the thumb no longer
+  catches the click meant for the input).
+
 ## 0.9.0
 
 - New Switch component: square on/off switch (30x18 track, 4px radius), controlled (`checked` +
