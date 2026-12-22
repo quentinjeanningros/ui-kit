@@ -1,0 +1,21 @@
+/*
+ * The one rule that centres a single line in its box: every kit box or row part holding one takes
+ * --text-drop above it. After the components, as their `padding` would undo it. An app's own such
+ * box, or a kit one it gives a `padding`, does the same.
+ */
+.uk-button,
+.uk-segmented__option,
+.uk-select__option,
+.uk-select__trigger,
+.uk-row__label,
+.uk-row__value,
+.uk-row__input,
+.uk-picker__hex-input,
+.uk-tooltip:not([data-wrap]) {
+  padding-block: var(--text-drop) 0;
+}
+
+/* The drop is for text only: an icon beside it, or alone, stays in the middle. */
+:where(.uk-button, .uk-segmented__option, .uk-select__option, .uk-select__trigger) > svg {
+  margin-top: calc(-1 * var(--text-drop));
+}

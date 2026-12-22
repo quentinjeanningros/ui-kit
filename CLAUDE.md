@@ -53,7 +53,9 @@ source of truth. The `showcase/` app stands in for the Paper component page.
 - `src/lib/`: pure helpers (math, color, cx) with tests.
 - `src/styles/`: `theme.css` (the tokens as plain `:root` properties, then their Tailwind
   `@theme inline reference` map; shipped raw as `dist/theme.css` for apps on Tailwind), `base.css` (defaults scoped to `uk-` elements: box sizing, type,
-  focus ring), `page.css` (opt-in page defaults, shipped as `dist/page.css`).
+  focus ring), `centre.css` (after the components: the one rule that puts `--text-drop` above the
+  line of every one-line box; add a new such box to its list, never a nudge of its own), `page.css`
+  (opt-in page defaults, shipped as `dist/page.css`).
 - `src/styles.css`: the stylesheet entry (fonts, tokens, `base.css`, every component, then the
   `uk:` utilities found in `src/components/*.tsx`), never
   styling the app's own elements. Full apps add `page.css` after it; partial users leave it out.

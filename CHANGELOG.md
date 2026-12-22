@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.12.1
+
+- On screens at 2x and above, 12px and 16px text in one-line boxes (buttons, segmented controls,
+  field rows, selects and their options, one-line tooltips) sits half a pixel lower. The font's
+  rounded metrics left it a quarter of a pixel high, which the eye reads as off; it is now a quarter
+  low, which reads as centred. Other sizes and other screens are unchanged, and so are icons.
+- New token `--text-drop`: what such a box adds above its line, worked out from the font size (1px
+  or 0). One rule, in `centre.css`, sets it as `padding-block` on the kit's boxes. An app that gives
+  one of them a `padding` undoes it: set `padding-inline`. An app's own one-line boxes take
+  `padding-block: var(--text-drop) 0`; text in a font with other metrics sets the token anew.
+
 ## 0.12.0
 
 - Text sits in the middle of its box at every size and in every theme. Browsers round a font's

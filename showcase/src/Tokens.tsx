@@ -45,6 +45,7 @@ const OTHER = [
   "--font-sans",
   "--font-mono",
   "--line-text",
+  "--text-drop",
   "--row-height",
   "--panel-width",
   "--panel-gap",

@@ -16,6 +16,7 @@
     round(0.295em, 1px) +
     round(1.4em - round(1.005em, 1px) - round(0.295em, 1px), 2px)
   );
+  --text-drop: 0px;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -163,6 +164,11 @@
   --shadow-panel: 0 12px 40px rgb(0 0 0 / 0.12), 0 0 0 1px var(--color-border);
   --color-tooltip: var(--color-surface-raised);
   --shadow-tooltip: 0 4px 12px rgb(0 0 0 / 0.1), 0 0 0 1px var(--color-frame-edge);
+}
+@media (min-resolution: 2dppx) {
+  :root {
+    --text-drop: max(0px, round(0.71em - round(1.005em, 1px) + round(0.295em, 1px) + 0.2px, 1px));
+  }
 }
 :where([class^="uk-"], [class*=" uk-"]), :where([class^="uk-"], [class*=" uk-"]) *, :where([class^="uk-"], [class*=" uk-"]) *::before, :where([class^="uk-"], [class*=" uk-"]) *::after, :where([class^="uk-"], [class*=" uk-"])::before, :where([class^="uk-"], [class*=" uk-"])::after {
   box-sizing: border-box;
@@ -1164,6 +1170,12 @@
   to {
     opacity: 0;
   }
+}
+.uk-button, .uk-segmented__option, .uk-select__option, .uk-select__trigger, .uk-row__label, .uk-row__value, .uk-row__input, .uk-picker__hex-input, .uk-tooltip:not([data-wrap]) {
+  padding-block: var(--text-drop) 0;
+}
+:where(.uk-button, .uk-segmented__option, .uk-select__option, .uk-select__trigger) > svg {
+  margin-top: calc(-1 * var(--text-drop));
 }
 .uk\:pointer-events-none {
   pointer-events: none;

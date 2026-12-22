@@ -33,6 +33,13 @@
     round(0.295em, 1px) +
     round(1.4em - round(1.005em, 1px) - round(0.295em, 1px), 2px)
   );
+  /*
+   * What a box holding one centred line adds above it (centre.css), at the size of its text: 1px,
+   * so half a pixel down, where the rounding above leaves the capitals (0.71em) nearer the top
+   * than the bottom, as at 12px and 16px. A hair low reads as centred, a hair high as a mistake,
+   * so 0.2px tips the choice down. 0 on a screen that cannot draw half a pixel.
+   */
+  --text-drop: 0px;
 
   /* Spacing (4px grid) */
   --space-1: 4px;
@@ -202,6 +209,12 @@
   --shadow-panel: 0 12px 40px rgb(0 0 0 / 0.12), 0 0 0 1px var(--color-border);
   --color-tooltip: var(--color-surface-raised);
   --shadow-tooltip: 0 4px 12px rgb(0 0 0 / 0.1), 0 0 0 1px var(--color-frame-edge);
+}
+
+@media (min-resolution: 2dppx) {
+  :root {
+    --text-drop: max(0px, round(0.71em - round(1.005em, 1px) + round(0.295em, 1px) + 0.2px, 1px));
+  }
 }
 
 /*
