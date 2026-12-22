@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.11.0
 
 - App-level motion setting: `data-motion="full"` or `"reduced"` on `<html>` wins over the system's
   `prefers-reduced-motion` in every kit component (Switch, Popover, DebugDock, Tooltip). Without the
