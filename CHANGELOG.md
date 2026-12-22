@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.12.0
+
+- Text sits in the middle of its box at every size and in every theme. Browsers round a font's
+  ascent and descent, and round the space above a line down, so the old `line-height: 1.4` left text
+  up to 1px too high. Every element now takes `line-height: var(--line-text)`, a new token: about
+  1.4, but a whole and even number of pixels over the font's own height (12px on 16px, 13px on 19px,
+  14px on 20px). `page.css` does the same for the app's elements.
+- An app whose element uses a font with other metrics than Geist sets `--line-text` on it. A
+  `line-height` set on a container no longer reaches the elements inside it: set it on them, or set
+  `--line-text`, which is inherited.
+- Removed `--text-optical-offset` and its Tailwind name `optical`: the padding it added is no longer
+  needed.
+
 ## 0.11.0
 
 - App-level motion setting: `data-motion="full"` or `"reduced"` on `<html>` wins over the system's

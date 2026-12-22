@@ -7,6 +7,7 @@
 *::before,
 *::after {
   box-sizing: border-box;
+  line-height: var(--line-text);
 }
 
 body {
@@ -15,7 +16,6 @@ body {
   color: var(--color-text);
   font-family: var(--font-sans);
   font-size: var(--text-md);
-  line-height: 1.4;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -24,6 +24,7 @@ input,
 select,
 textarea {
   font: inherit;
+  line-height: var(--line-text);
   color: inherit;
 }
 

@@ -44,7 +44,7 @@ const RADII = ["sm", "md", "lg"].map((size) => `--radius-${size}`);
 const OTHER = [
   "--font-sans",
   "--font-mono",
-  "--text-optical-offset",
+  "--line-text",
   "--row-height",
   "--panel-width",
   "--panel-gap",

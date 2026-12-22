@@ -10,6 +10,7 @@
 :where([class^="uk-"], [class*=" uk-"])::before,
 :where([class^="uk-"], [class*=" uk-"])::after {
   box-sizing: border-box;
+  line-height: var(--line-text);
 }
 
 /* The outermost kit element sets the type, whatever the app's body uses. */
@@ -17,13 +18,13 @@
   color: var(--color-text);
   font-family: var(--font-sans);
   font-size: var(--text-md);
-  line-height: 1.4;
   -webkit-font-smoothing: antialiased;
 }
 
 :where(button, input, select, textarea):where([class^="uk-"], [class*=" uk-"]),
 :where([class^="uk-"], [class*=" uk-"]) :where(button, input, select, textarea) {
   font: inherit;
+  line-height: var(--line-text);
   color: inherit;
 }
 

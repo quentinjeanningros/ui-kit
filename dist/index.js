@@ -1251,7 +1251,7 @@ function Section({ title, defaultOpen = true, children }) {
 			"aria-controls": contentId,
 			onClick: () => setOpen((current) => !current),
 			children: [/* @__PURE__ */ jsx("span", {
-				className: "uk-section__title uk:pt-optical",
+				className: "uk-section__title",
 				children: title
 			}), /* @__PURE__ */ jsx(ChevronDown, {
 				size: 12,

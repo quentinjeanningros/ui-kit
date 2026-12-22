@@ -22,7 +22,7 @@ export function Section({ title, defaultOpen = true, children }: SectionProps) {
         aria-controls={contentId}
         onClick={() => setOpen((current) => !current)}
       >
-        <span className="uk-section__title uk:pt-optical">{title}</span>
+        <span className="uk-section__title">{title}</span>
         <ChevronDown size={12} className="uk-section__chevron" aria-hidden />
       </button>
       <div id={contentId} className="uk-section__content" hidden={!open}>

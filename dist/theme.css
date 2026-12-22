@@ -21,8 +21,18 @@
   --text-lg: 16px;
   --text-xl: 22px;
   --text-2xl: 32px;
-  /* Top padding that centres Geist in a fixed-height box: the content moves down half of it. */
-  --text-optical-offset: 1px;
+  /*
+   * The line height of text, at the size of the element that uses it: about 1.4, but a whole and
+   * even number of pixels over the font's ascent and descent, which browsers round. They also round
+   * the space above a line down, so any other height (1.4 is 18.2px at 13px) leaves it up to 1px
+   * too high in its box. 1.005 and 0.295 are Geist's metrics; text in a font with others sets this
+   * property anew on its element.
+   */
+  --line-text: calc(
+    round(1.005em, 1px) +
+    round(0.295em, 1px) +
+    round(1.4em - round(1.005em, 1px) - round(0.295em, 1px), 2px)
+  );
 
   /* Spacing (4px grid) */
   --space-1: 4px;
@@ -211,7 +221,6 @@
   --text-2xl: var(--text-2xl);
 
   --spacing: var(--space-1);
-  --spacing-optical: var(--text-optical-offset);
   --spacing-row: var(--row-height);
   --spacing-panel: var(--panel-width);
   --spacing-panel-gap: var(--panel-gap);

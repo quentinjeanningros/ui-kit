@@ -11,8 +11,7 @@
   margin: 0;
   border: 0;
   overflow: visible;
-  padding: calc(var(--space-1) + var(--text-optical-offset)) var(--space-2)
-    calc(var(--space-1) - var(--text-optical-offset));
+  padding: var(--space-1) var(--space-2);
   border-radius: var(--radius-sm);
   background: var(--color-tooltip);
   box-shadow: var(--shadow-tooltip);
