@@ -11,8 +11,8 @@
   animation: uk-popover-in var(--duration-fast) var(--ease-out);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .uk-popover__panel {
+.uk-popover__panel {
+  @variant reduced {
     animation: uk-popover-fade var(--duration-exit) linear;
   }
 }

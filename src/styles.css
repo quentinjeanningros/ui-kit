@@ -30,3 +30,18 @@
 
 @import "tailwindcss/utilities.css" source(none);
 @source "./components/*.tsx";
+
+/*
+ * `@variant reduced` holds a component's reduced-motion styles. They follow the system unless the
+ * root sets data-motion="full" or "reduced"; :where() leaves the rule's specificity unchanged.
+ */
+@custom-variant reduced {
+  @media (prefers-reduced-motion: reduce) {
+    &:where(:root:not([data-motion="full"]) *) {
+      @slot;
+    }
+  }
+  &:where(:root[data-motion="reduced"] *) {
+    @slot;
+  }
+}

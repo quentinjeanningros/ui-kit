@@ -122,7 +122,11 @@ function subscribe(listener) {
 }
 var snapshot = () => shown;
 var serverSnapshot = () => null;
+/** The root's data-motion ("full" or "reduced") wins over the system setting. */
 function reducedMotion() {
+	const { motion } = document.documentElement.dataset;
+	if (motion === "full") return false;
+	if (motion === "reduced") return true;
 	return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 }
 function open(id) {

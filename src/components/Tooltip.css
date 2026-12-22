@@ -53,9 +53,9 @@
   animation: uk-tooltip-out var(--duration-exit) linear forwards;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .uk-tooltip,
-  .uk-tooltip[data-state="closed"] {
+.uk-tooltip,
+.uk-tooltip[data-state="closed"] {
+  @variant reduced {
     animation: none;
   }
 }

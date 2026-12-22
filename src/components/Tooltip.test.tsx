@@ -49,6 +49,7 @@ afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
+  delete document.documentElement.dataset.motion;
 });
 
 describe("Tooltip timing", () => {
@@ -298,6 +299,22 @@ describe("Tooltip input", () => {
     expect(tooltip()?.hasAttribute("data-instant")).toBe(true);
     leave(button("Select"));
     expect(tooltip()).toBeNull();
+  });
+
+  test.each([
+    { motion: "full", system: true, instant: false },
+    { motion: "reduced", system: false, instant: true },
+    { motion: undefined, system: true, instant: true },
+    { motion: undefined, system: false, instant: false },
+  ])("data-motion $motion with system reduce $system: instant $instant", (row) => {
+    vi.stubGlobal("matchMedia", () => ({ matches: row.system }));
+    if (row.motion) document.documentElement.dataset.motion = row.motion;
+    render(<Tools />);
+    hover(button("Select"));
+    wait(TOOLTIP_DELAY);
+    expect(tooltip()?.hasAttribute("data-instant")).toBe(row.instant);
+    leave(button("Select"));
+    expect(tooltip() === null).toBe(row.instant);
   });
 
   test("the wrapper keeps the child's own ref and describedby", () => {

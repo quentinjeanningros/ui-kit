@@ -11,10 +11,6 @@
   transition: background-color var(--duration-fast) var(--ease-out);
 }
 
-.uk-switch-row > .uk-switch {
-  margin-left: auto;
-}
-
 /* The slid thumb stacks above the native input; clicks must pass through to the input. */
 .uk-switch__thumb {
   width: 14px;
@@ -25,6 +21,17 @@
   transition:
     transform var(--duration-fast) var(--ease-out),
     background-color var(--duration-fast) var(--ease-out);
+}
+
+.uk-switch,
+.uk-switch__thumb {
+  @variant reduced {
+    transition: none;
+  }
+}
+
+.uk-switch-row > .uk-switch {
+  margin-left: auto;
 }
 
 .uk-switch:has(:focus-visible) {
@@ -74,11 +81,4 @@
 
 .uk-switch__native:disabled {
   cursor: not-allowed;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .uk-switch,
-  .uk-switch__thumb {
-    transition: none;
-  }
 }

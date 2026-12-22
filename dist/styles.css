@@ -733,9 +733,6 @@
   background: var(--color-field-fill);
   transition: background-color var(--duration-fast) var(--ease-out);
 }
-.uk-switch-row > .uk-switch {
-  margin-left: auto;
-}
 .uk-switch__thumb {
   width: 14px;
   height: 14px;
@@ -743,6 +740,17 @@
   pointer-events: none;
   background: var(--color-switch-thumb);
   transition: transform var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out);
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.uk-switch, .uk-switch__thumb):where(:root:not([data-motion="full"]) *) {
+    transition: none;
+  }
+}
+:is(.uk-switch, .uk-switch__thumb):where(:root[data-motion="reduced"] *) {
+  transition: none;
+}
+.uk-switch-row > .uk-switch {
+  margin-left: auto;
 }
 .uk-switch:has(:focus-visible) {
   outline: 2px solid var(--color-focus);
@@ -778,11 +786,6 @@
 }
 .uk-switch__native:disabled {
   cursor: not-allowed;
-}
-@media (prefers-reduced-motion: reduce) {
-  .uk-switch, .uk-switch__thumb {
-    transition: none;
-  }
 }
 .uk-color__row[aria-expanded="true"] {
   background: var(--color-field-hover);
@@ -901,9 +904,12 @@
   animation: uk-popover-in var(--duration-fast) var(--ease-out);
 }
 @media (prefers-reduced-motion: reduce) {
-  .uk-popover__panel {
+  .uk-popover__panel:where(:root:not([data-motion="full"]) *) {
     animation: uk-popover-fade var(--duration-exit) linear;
   }
+}
+.uk-popover__panel:where(:root[data-motion="reduced"] *) {
+  animation: uk-popover-fade var(--duration-exit) linear;
 }
 @keyframes uk-popover-in {
   from {
@@ -1086,9 +1092,12 @@
   writing-mode: vertical-rl;
 }
 @media (prefers-reduced-motion: reduce) {
-  .uk-dock, :root:is([data-dock-left-motion], [data-dock-right-motion]) body {
+  :is(.uk-dock, :root:is([data-dock-left-motion], [data-dock-right-motion]) body):where(:root:not([data-motion="full"]) *) {
     transition: none;
   }
+}
+:is(.uk-dock, :root:is([data-dock-left-motion], [data-dock-right-motion]) body):where(:root[data-motion="reduced"] *) {
+  transition: none;
 }
 .uk-tooltip {
   position: fixed;
@@ -1137,9 +1146,12 @@
   animation: uk-tooltip-out var(--duration-exit) linear forwards;
 }
 @media (prefers-reduced-motion: reduce) {
-  .uk-tooltip, .uk-tooltip[data-state="closed"] {
+  :is(.uk-tooltip, .uk-tooltip[data-state="closed"]):where(:root:not([data-motion="full"]) *) {
     animation: none;
   }
+}
+:is(.uk-tooltip, .uk-tooltip[data-state="closed"]):where(:root[data-motion="reduced"] *) {
+  animation: none;
 }
 @keyframes uk-tooltip-in {
   from {

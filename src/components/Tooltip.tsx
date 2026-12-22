@@ -75,7 +75,11 @@ function subscribe(listener: () => void) {
 const snapshot = () => shown;
 const serverSnapshot = () => null;
 
+/** The root's data-motion ("full" or "reduced") wins over the system setting. */
 function reducedMotion(): boolean {
+  const { motion } = document.documentElement.dataset;
+  if (motion === "full") return false;
+  if (motion === "reduced") return true;
   return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 }
 

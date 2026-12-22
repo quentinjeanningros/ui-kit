@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- App-level motion setting: `data-motion="full"` or `"reduced"` on `<html>` wins over the system's
+  `prefers-reduced-motion` in every kit component (Switch, Popover, DebugDock, Tooltip). Without the
+  attribute, the kit follows the system as before.
+
 ## 0.10.1
 
 - Palette: lighter `--palette-<name>-<n>-dark` shades for icons and text on dark surfaces:

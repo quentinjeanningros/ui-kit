@@ -26,6 +26,9 @@ source of truth. The `showcase/` app stands in for the Paper component page.
   No preflight and no Tailwind default theme: only the kit's tokens exist.
 - **Nothing global.** `styles.css` only styles `uk-` elements (and the body's side margins while a
   dock is mounted). Page-wide rules go in `page.css`, which apps opt into.
+- **Reduced motion** styles go in `@variant reduced { … }` (defined in `styles.css`), in a rule of
+  their own so the build stays free of nested CSS, never in a bare `prefers-reduced-motion` query:
+  the root's `data-motion` overrides the system.
 - **No app state.** Components are controlled (`value` + `onChange`), know nothing about stores,
   routing or storage, and never fetch.
 - **States are required.** Every interactive control has rest, hover, active, focus-visible and

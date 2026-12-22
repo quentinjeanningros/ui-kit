@@ -86,6 +86,10 @@ function Inspector() {
 Switch themes with `document.documentElement.dataset.theme = "light"` (remove it, or set `"dark"`,
 for dark).
 
+Motion follows the system's reduced-motion setting. For an app-level setting that wins over it, set
+`document.documentElement.dataset.motion` to `"full"` or `"reduced"`; remove it to follow the system
+again.
+
 ### Colour
 
 The interface is pure gray (R = G = B), so it never tints the content it edits. The one hue is the

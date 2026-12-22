@@ -124,9 +124,9 @@
   writing-mode: vertical-rl;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .uk-dock,
-  :root:is([data-dock-left-motion], [data-dock-right-motion]) body {
+.uk-dock,
+:root:is([data-dock-left-motion], [data-dock-right-motion]) body {
+  @variant reduced {
     transition: none;
   }
 }
