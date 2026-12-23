@@ -128,7 +128,7 @@
 }
 
 .uk-calendar__day[data-outside] {
-  color: var(--color-text-subtle);
+  color: var(--color-text-muted);
 }
 
 .uk-calendar__day:has(> .uk-calendar__month-mark) {
