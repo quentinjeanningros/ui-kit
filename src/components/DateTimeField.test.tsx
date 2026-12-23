@@ -43,7 +43,8 @@ const enter = (text: string) => {
 
 describe("DateTimeField", () => {
   test("shows the day and time in the zone; a pick keeps the other part and stays open", () => {
-    render(<Field value={new Date("2026-12-24T07:00:00Z")} />);
+    const { container } = render(<Field value={new Date("2026-12-24T07:00:00Z")} />);
+    expect(container.querySelector(".uk-picker-field__chevron")).toBeTruthy();
     expect(input().value).toBe("Thu 24 Dec 2026 · 08:00");
     fireEvent.click(input());
     pick("Friday, 25 December 2026");

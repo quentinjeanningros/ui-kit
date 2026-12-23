@@ -57,8 +57,9 @@ const pass = (name: string) => screen.getByRole<HTMLInputElement>("radio", { nam
 
 describe("DateTimePicker", () => {
   test("is open from the start, without a popover", () => {
-    render(<Sheet value={CHRISTMAS_EVE} />);
+    const { container } = render(<Sheet value={CHRISTMAS_EVE} />);
     expect(screen.getByRole("group", { name: "Send at" })).toBeTruthy();
+    expect(container.querySelector(".uk-picker-field__chevron")).toBeNull();
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(texts()).toEqual(["Thu 24 Dec 2026", "08:00"]);
     expect(day("Thursday, 24 December 2026").getAttribute("aria-selected")).toBe("true");

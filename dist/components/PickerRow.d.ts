@@ -8,7 +8,7 @@ export interface PickerRowProps extends Omit<ComponentProps<"input">, "value" | 
     /** Digits in the mono font. */
     mono?: boolean;
     invalid: boolean;
-    /** Whether its popover is open. */
+    /** Whether its popover is open. Left out when it has none: it then shows no chevron. */
     open?: boolean;
     rowRef?: Ref<HTMLDivElement>;
     /** A click on the row, on its text or beside it. */
@@ -18,5 +18,5 @@ export interface PickerRowProps extends Omit<ComponentProps<"input">, "value" | 
     /** The popover. */
     children?: ReactNode;
 }
-/** The box of a date or time: an icon, the text to type in and a chevron. */
+/** The box of a date or time: an icon, the text to type in and, over a popover, a chevron. */
 export declare function PickerRow({ icon, text, typed, mono, invalid, open, rowRef, onPress, onType, children, ref, disabled, ...input }: PickerRowProps): import("react").JSX.Element;

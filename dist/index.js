@@ -1511,8 +1511,8 @@ function Panel({ raised = false, className, ...rest }) {
 	});
 }
 // src/components/PickerRow.tsx
-/** The box of a date or time: an icon, the text to type in and a chevron. */
-function PickerRow({ icon, text, typed, mono = false, invalid, open = false, rowRef, onPress, onType, children, ref, disabled, ...input }) {
+/** The box of a date or time: an icon, the text to type in and, over a popover, a chevron. */
+function PickerRow({ icon, text, typed, mono = false, invalid, open, rowRef, onPress, onType, children, ref, disabled, ...input }) {
 	const inputRef = useRef(null);
 	return /* @__PURE__ */ jsxs("div", {
 		ref: rowRef,
@@ -1545,7 +1545,7 @@ function PickerRow({ icon, text, typed, mono = false, invalid, open = false, row
 				onBlur: typed.leave,
 				...input
 			}),
-			/* @__PURE__ */ jsx(ChevronDown, {
+			open !== void 0 && /* @__PURE__ */ jsx(ChevronDown, {
 				size: 14,
 				className: "uk-picker-field__chevron",
 				"aria-hidden": true

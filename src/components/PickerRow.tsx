@@ -13,7 +13,7 @@ export interface PickerRowProps
   /** Digits in the mono font. */
   mono?: boolean;
   invalid: boolean;
-  /** Whether its popover is open. */
+  /** Whether its popover is open. Left out when it has none: it then shows no chevron. */
   open?: boolean;
   rowRef?: Ref<HTMLDivElement>;
   /** A click on the row, on its text or beside it. */
@@ -24,14 +24,14 @@ export interface PickerRowProps
   children?: ReactNode;
 }
 
-/** The box of a date or time: an icon, the text to type in and a chevron. */
+/** The box of a date or time: an icon, the text to type in and, over a popover, a chevron. */
 export function PickerRow({
   icon,
   text,
   typed,
   mono = false,
   invalid,
-  open = false,
+  open,
   rowRef,
   onPress,
   onType,
@@ -75,7 +75,9 @@ export function PickerRow({
         onBlur={typed.leave}
         {...input}
       />
-      <ChevronDown size={14} className="uk-picker-field__chevron" aria-hidden />
+      {open !== undefined && (
+        <ChevronDown size={14} className="uk-picker-field__chevron" aria-hidden />
+      )}
       {children}
     </div>
   );
