@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.14.0
+
+- `DateTimePicker`: a day and a time picked in place, always open, for a sheet. It is made of the
+  calendar and the time columns of `DateTimeField`, under a date field and a time field: typing
+  moves the picker, picking moves the fields. It takes the same options, and asks which of the two
+  when the clocks repeat the hour. `onChange` always gives a `Date`: emptied text comes back.
+- It is as wide as its parent. From 440px (496px with AM/PM) the time sits beside the weeks, below
+  that under them, down to 290px. It never scrolls by itself: its parent does.
+- An arrow key in the calendar scrolls a parent just enough to keep the weeks in view.
+
 ## 0.13.0
 
 - `DateField`: a day, typed ("24 12", "24 Dec", "tomorrow", "mon") or picked in a calendar whose

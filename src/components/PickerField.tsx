@@ -1,4 +1,3 @@
-import { ChevronDown } from "lucide-react";
 import {
   type CSSProperties,
   type KeyboardEvent,
@@ -11,11 +10,12 @@ import {
 } from "react";
 import { useDismiss } from "../hooks/useDismiss";
 import { usePlacedPanel } from "../hooks/usePlacedPanel";
-import { cx } from "../lib/cx";
+import { type TypedTextOptions, useTypedText } from "../hooks/useTypedText";
 import { joinIds } from "../lib/merge";
 import { Panel } from "./Panel";
+import { PickerRow } from "./PickerRow";
 
-export interface PickerFieldProps<T> {
+export interface PickerFieldProps<T> extends TypedTextOptions<T> {
   /** Accessible name; the field shows none, as its icon says what it holds. */
   label: string;
   icon: ReactNode;
@@ -29,13 +29,6 @@ export interface PickerFieldProps<T> {
   error: string | undefined;
   /** Accessible name of the popover. */
   panelLabel: string;
-  read: (typed: string) => T | undefined;
-  /** Shown for typed text that `read` does not understand. */
-  unreadable: string;
-  /** Why a typed value cannot be taken, if so. */
-  refuse: (value: T) => string | undefined;
-  /** The value typed and confirmed, null when the text is emptied. */
-  onCommit: (value: T | null) => void;
   /**
    * The popover. `typed` is what the text being typed means so far; `take` sets a picked value,
    * in place of any typed text.
@@ -54,7 +47,7 @@ export function PickerField<T>({
   icon,
   text,
   placeholder,
-  mono = false,
+  mono,
   disabled,
   error,
   panelLabel,
@@ -65,20 +58,17 @@ export function PickerField<T>({
   children,
 }: PickerFieldProps<T>) {
   const [open, setOpen] = useState(false);
-  const [draft, setDraft] = useState<string | null>(null);
-  const [refused, setRefused] = useState<string>();
   const [entering, setEntering] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const rowRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const placed = usePlacedPanel(rowRef, panelRef, open, "bottom", "start");
+  const typed = useTypedText({ read, unreadable, refuse, onCommit });
   const id = useId();
   const panelId = `${id}-panel`;
   const messageId = `${id}-message`;
-  const message = refused ?? error;
-  const typed = draft === null ? undefined : read(draft);
-  const usable = typed !== undefined && refuse(typed) === undefined ? typed : undefined;
+  const message = typed.refused ?? error;
 
   const close = useCallback(() => {
     if (panelRef.current?.contains(document.activeElement)) inputRef.current?.focus();
@@ -92,39 +82,21 @@ export function PickerField<T>({
     panelRef.current?.querySelector<HTMLElement>(PANEL_STOP)?.focus({ preventScroll: true });
   }, [open, entering]);
 
-  const forget = () => {
-    setDraft(null);
-    setRefused(undefined);
-  };
-
   const take = (value: T) => {
-    forget();
+    typed.forget();
     onCommit(value);
   };
 
-  /** Takes the typed text; gives the reason when it cannot. */
-  const commit = (): string | undefined => {
-    if (draft === null) return undefined;
-    if (draft.trim() === "") onCommit(null);
-    else if (typed === undefined) return unreadable;
-    else if (usable === undefined) return refuse(typed);
-    else onCommit(usable);
-    forget();
-    return undefined;
-  };
-
   const onInputKey = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === "Escape") forget();
+    if (event.key === "Escape") typed.forget();
     if (event.key === "ArrowDown") {
       event.preventDefault();
       setOpen(true);
       setEntering(true);
     }
-    if (event.key === "Enter" && (open || draft !== null)) {
+    if (event.key === "Enter" && (open || typed.draft !== null)) {
       event.preventDefault();
-      const reason = commit();
-      setRefused(reason);
-      if (!reason) close();
+      if (typed.confirm()) close();
     }
   };
 
@@ -144,51 +116,27 @@ export function PickerField<T>({
         if (relatedTarget && !rootRef.current?.contains(relatedTarget)) setOpen(false);
       }}
     >
-      {/* biome-ignore lint/a11y/useKeyWithClickEvents: the input inside has the keys */}
-      {/* biome-ignore lint/a11y/noStaticElementInteractions: a larger target for the input */}
-      <div
-        ref={rowRef}
-        className="uk-picker-field__row"
-        data-open={open || undefined}
-        data-invalid={message !== undefined || undefined}
-        aria-disabled={disabled || undefined}
-        onMouseDown={(event) => {
-          if (event.target !== inputRef.current) event.preventDefault();
-        }}
-        onClick={(event) => {
-          if (disabled) return;
-          inputRef.current?.focus();
-          setOpen(event.target === inputRef.current || !open);
-        }}
+      <PickerRow
+        rowRef={rowRef}
+        ref={inputRef}
+        icon={icon}
+        text={text}
+        typed={typed}
+        mono={mono}
+        invalid={message !== undefined}
+        open={open}
+        onPress={(onText) => setOpen(onText || !open)}
+        onType={() => setOpen(true)}
+        onKeyDown={onInputKey}
+        role="combobox"
+        aria-label={label}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-controls={open ? panelId : undefined}
+        aria-describedby={joinIds(message && messageId)}
+        disabled={disabled}
+        placeholder={placeholder}
       >
-        {icon}
-        <input
-          ref={inputRef}
-          className={cx("uk-picker-field__input", mono && "uk-picker-field__input--mono")}
-          role="combobox"
-          autoComplete="off"
-          spellCheck={false}
-          aria-label={label}
-          aria-haspopup="dialog"
-          aria-expanded={open}
-          aria-controls={open ? panelId : undefined}
-          aria-invalid={message !== undefined || undefined}
-          aria-describedby={joinIds(message && messageId)}
-          disabled={disabled}
-          placeholder={placeholder}
-          value={draft ?? text}
-          onChange={(event) => {
-            setDraft(event.currentTarget.value);
-            setRefused(undefined);
-            setOpen(true);
-          }}
-          onKeyDown={onInputKey}
-          onBlur={() => {
-            commit();
-            forget();
-          }}
-        />
-        <ChevronDown size={14} className="uk-picker-field__chevron" aria-hidden />
         {open && !disabled && (
           <Panel
             ref={panelRef}
@@ -207,10 +155,10 @@ export function PickerField<T>({
             onClick={(event) => event.stopPropagation()}
             onKeyDown={onPanelKey}
           >
-            {children(usable, take, close)}
+            {children(typed.usable, take, close)}
           </Panel>
         )}
-      </div>
+      </PickerRow>
       {message && (
         <p id={messageId} className="uk-picker-field__message" role="alert">
           {message}

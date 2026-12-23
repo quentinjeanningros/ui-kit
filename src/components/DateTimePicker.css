@@ -1,0 +1,41 @@
+.uk-date-time-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.uk-date-time-picker__fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.uk-date-time-picker__fields > .uk-picker-field__row {
+  flex: 0 1 140px;
+  min-width: 0;
+}
+
+.uk-date-time-picker__fields > .uk-picker-field__row:first-child {
+  flex: 1 1 180px;
+}
+
+.uk-date-time-picker__box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.uk-date-time-picker__box[inert] {
+  opacity: var(--opacity-disabled);
+}
+
+/* The repeated or skipped hour is a last line of the box, under a rule. */
+.uk-date-time-picker__box > .uk-date-time__note {
+  margin-top: 2px;
+  padding-top: 10px;
+  border-top: 1px solid var(--color-border);
+}

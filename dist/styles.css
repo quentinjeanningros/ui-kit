@@ -1283,30 +1283,78 @@
 }
 .uk-date-time {
   display: flex;
-  align-items: center;
-  gap: var(--space-3);
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-5);
+  margin: calc(-1 * var(--space-1));
+  padding: var(--space-1);
+  overflow: clip;
 }
-.uk-date-time > .uk-time {
-  margin-left: var(--space-3);
+.uk-date-time__time {
+  position: relative;
+  display: grid;
+  flex: 1 0 auto;
+  align-content: center;
 }
-.uk-date-time > .uk-time::before {
+.uk-date-time__time::before, .uk-date-time__time::after {
   position: absolute;
-  top: -70px;
-  bottom: -70px;
-  left: calc(-1 * var(--space-3));
-  width: 1px;
   background: var(--color-border);
   content: "";
 }
+.uk-date-time__time::before {
+  inset-block: calc(-1 * var(--space-1));
+  left: calc(-1 * var(--space-3));
+  width: 1px;
+}
+.uk-date-time__time::after {
+  inset-inline: 0;
+  top: calc(-1 * var(--space-3));
+  height: 1px;
+}
 .uk-date-time__note {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3);
+  gap: var(--space-2) var(--space-3);
   margin: 0;
   padding-top: var(--space-2);
   color: var(--color-text-muted);
   font-size: var(--text-sm);
+}
+.uk-date-time-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+.uk-date-time-picker__fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.uk-date-time-picker__fields > .uk-picker-field__row {
+  flex: 0 1 140px;
+  min-width: 0;
+}
+.uk-date-time-picker__fields > .uk-picker-field__row:first-child {
+  flex: 1 1 180px;
+}
+.uk-date-time-picker__box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+.uk-date-time-picker__box[inert] {
+  opacity: var(--opacity-disabled);
+}
+.uk-date-time-picker__box > .uk-date-time__note {
+  margin-top: 2px;
+  padding-top: 10px;
+  border-top: 1px solid var(--color-border);
 }
 .uk-menu__item {
   justify-content: flex-start;

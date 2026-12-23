@@ -96,11 +96,29 @@ again.
 <DateField label="Send on" value={day} min="2026-12-23" onChange={setDay} />
 <TimeField label="Send at" value={time} onChange={setTime} />
 <DateTimeField label="Send later" value={date} min={now} onChange={setDate} />
+<DateTimePicker label="Send at" value={date} min={now} onChange={setDate} />
 ```
 
 `DateField` holds `"2026-12-24"`, `TimeField` `"08:00"`, and `DateTimeField` a `Date`; all are `null`
 when empty. Use `DateTimeField` to plan something: only an instant tells apart the two passes of an
 hour the clocks go through twice.
+
+`DateTimePicker` is `DateTimeField` without the popover: always open, under a date field and a time
+field, for a sheet. It fills its parent's width (290px at least) and puts the time below the weeks
+when both do not fit. For a sheet taller than its window, let the part around the picker scroll and
+keep the buttons out of it:
+
+```css
+.sheet {
+  display: flex;
+  flex-direction: column;
+  max-height: 100%;
+}
+.sheet-middle {
+  min-height: 0;
+  overflow-y: auto;
+}
+```
 
 Language, first day of the week and AM/PM come from the browser's locale. A browser does not tell
 when the user changed the first day or the clock in the system's own settings: an app that knows

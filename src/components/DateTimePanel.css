@@ -1,0 +1,51 @@
+/*
+ * The time goes below the weeks where both do not fit. Each has a line drawn halfway across the
+ * gap, and the box clips the one that is out of it; its padding leaves room for the focus rings.
+ */
+.uk-date-time {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-5);
+  margin: calc(-1 * var(--space-1));
+  padding: var(--space-1);
+  overflow: clip;
+}
+
+.uk-date-time__time {
+  position: relative;
+  display: grid;
+  flex: 1 0 auto;
+  align-content: center;
+}
+
+.uk-date-time__time::before,
+.uk-date-time__time::after {
+  position: absolute;
+  background: var(--color-border);
+  content: "";
+}
+
+.uk-date-time__time::before {
+  inset-block: calc(-1 * var(--space-1));
+  left: calc(-1 * var(--space-3));
+  width: 1px;
+}
+
+.uk-date-time__time::after {
+  inset-inline: 0;
+  top: calc(-1 * var(--space-3));
+  height: 1px;
+}
+
+.uk-date-time__note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  margin: 0;
+  padding-top: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}

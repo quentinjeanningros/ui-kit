@@ -5,6 +5,7 @@ import {
   ColorField,
   DateField,
   DateTimeField,
+  DateTimePicker,
   IconButton,
   Menu,
   MenuItem,
@@ -138,6 +139,19 @@ const CONTROLS: readonly Control[] = [
         disabled={disabled}
         onChange={noop}
       />
+    ),
+  },
+  {
+    name: "DateTimePicker",
+    render: (disabled) => (
+      <div className="sc-states__wide">
+        <DateTimePicker
+          label="Date and time, inline"
+          value={new Date(2026, 11, 24, 8)}
+          disabled={disabled}
+          onChange={noop}
+        />
+      </div>
     ),
   },
   {

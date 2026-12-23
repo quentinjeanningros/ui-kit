@@ -17,6 +17,7 @@ import {
 import { DateTimeDemo } from "./DateTimeDemo";
 import { Inspector } from "./Inspector";
 import { Palette } from "./Palette";
+import { SendAtDemo } from "./SendAtDemo";
 import { States } from "./States";
 import { Tokens } from "./Tokens";
 import { ToolbarDemo } from "./ToolbarDemo";
@@ -195,6 +196,14 @@ export function App() {
           intro="Pick or type: 24 12, 24 Dec, tomorrow, mon, 8:37, 8pm. Down goes into the popover, Enter confirms, Escape closes."
         >
           <DateTimeDemo />
+        </Block>
+
+        <Block
+          id="inline-picker"
+          title="Date and time, inline"
+          intro="Always open, for a sheet. Type in either field or pick below: both follow. The sheet's middle scrolls and its buttons stay."
+        >
+          <SendAtDemo />
         </Block>
 
         <Block

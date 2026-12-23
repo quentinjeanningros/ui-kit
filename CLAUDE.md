@@ -50,7 +50,9 @@ source of truth. The `showcase/` app stands in for the Paper component page.
   (`uk-name`, `uk-name__part`, `uk-name--variant`). Rows share `Field.css` (`uk-row`,
   `uk-row__label`, `uk-row__value`, `uk-row__input`).
 - `PickerField` is the shell of the date and time fields (typed text, popover, message); `Calendar`,
-  `TimeColumns` and their parts are internal, not exported.
+  `TimeColumns` and their parts are internal, not exported. `DateTimeField` (popover) and
+  `DateTimePicker` (inline) share `DateTimePanel` (weeks and time), `PickerRow` (the text's box),
+  `useTypedText` (typed text until confirmed) and `lib/dateTimePlan.ts` (value, minimum and zone).
 - `src/hooks/`: `useNumberScrub` (drag / type / keys for every number control), `useDismiss`,
   `usePlacedPanel` (where a popover goes), `useRowWindow` (a long list that draws only what shows).
 - `src/lib/`: pure helpers (math, color, cx, dates) with tests. Days are whole numbers (`days.ts`),

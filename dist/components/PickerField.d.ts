@@ -1,5 +1,6 @@
 import { type ReactNode } from "react";
-export interface PickerFieldProps<T> {
+import { type TypedTextOptions } from "../hooks/useTypedText";
+export interface PickerFieldProps<T> extends TypedTextOptions<T> {
     /** Accessible name; the field shows none, as its icon says what it holds. */
     label: string;
     icon: ReactNode;
@@ -13,13 +14,6 @@ export interface PickerFieldProps<T> {
     error: string | undefined;
     /** Accessible name of the popover. */
     panelLabel: string;
-    read: (typed: string) => T | undefined;
-    /** Shown for typed text that `read` does not understand. */
-    unreadable: string;
-    /** Why a typed value cannot be taken, if so. */
-    refuse: (value: T) => string | undefined;
-    /** The value typed and confirmed, null when the text is emptied. */
-    onCommit: (value: T | null) => void;
     /**
      * The popover. `typed` is what the text being typed means so far; `take` sets a picked value,
      * in place of any typed text.

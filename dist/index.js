@@ -1267,7 +1267,9 @@ function Calendar({ value, shown, today, min, locale, onPick, onToday }) {
 	useLayoutEffect(() => {
 		if (!focusNext.current) return;
 		focusNext.current = false;
-		rootRef.current?.querySelector(FOCUSED)?.focus({ preventScroll: true });
+		const cell = rootRef.current?.querySelector(FOCUSED);
+		cell?.focus({ preventScroll: true });
+		cell?.closest("[role=\"grid\"]")?.scrollIntoView({ block: "nearest" });
 	});
 	const focusDay = (day) => {
 		focusNext.current = true;
@@ -1455,53 +1457,16 @@ function usePlacedPanel(anchorRef, panelRef, open, side, align) {
 	]);
 	return placed;
 }
-// src/components/Panel.tsx
-/** Floating surface. Position it from the parent. */
-function Panel({ raised = false, className, ...rest }) {
-	return /* @__PURE__ */ jsx("div", {
-		className: cx("uk-panel", raised && "uk-panel--raised", className),
-		...rest
-	});
-}
-// src/components/PickerField.tsx
-var PANEL_STOP = "[role=\"grid\"] [tabindex=\"0\"], [role=\"listbox\"]";
-/**
-* The field shared by the date and time fields: typed by hand, with a popover to pick from. The
-* focus stays in the text while the pointer uses the popover; Down moves it in, Escape closes.
-*/
-function PickerField({ label, icon, text, placeholder, mono = false, disabled, error, panelLabel, read, unreadable, refuse, onCommit, children }) {
-	const [open, setOpen] = useState(false);
+// src/hooks/useTypedText.ts
+/** Text typed over a value: kept apart until Enter or leaving the field confirms it. */
+function useTypedText({ read, unreadable, refuse, onCommit }) {
 	const [draft, setDraft] = useState(null);
 	const [refused, setRefused] = useState();
-	const [entering, setEntering] = useState(false);
-	const rootRef = useRef(null);
-	const rowRef = useRef(null);
-	const inputRef = useRef(null);
-	const panelRef = useRef(null);
-	const placed = usePlacedPanel(rowRef, panelRef, open, "bottom", "start");
-	const id = useId();
-	const panelId = `${id}-panel`;
-	const messageId = `${id}-message`;
-	const message = refused ?? error;
 	const typed = draft === null ? void 0 : read(draft);
 	const usable = typed !== void 0 && refuse(typed) === void 0 ? typed : void 0;
-	const close = useCallback(() => {
-		if (panelRef.current?.contains(document.activeElement)) inputRef.current?.focus();
-		setOpen(false);
-	}, []);
-	useDismiss(rootRef, close, open);
-	useEffect(() => {
-		if (!open || !entering) return;
-		setEntering(false);
-		panelRef.current?.querySelector(PANEL_STOP)?.focus({ preventScroll: true });
-	}, [open, entering]);
 	const forget = () => {
 		setDraft(null);
 		setRefused(void 0);
-	};
-	const take = (value) => {
-		forget();
-		onCommit(value);
 	};
 	/** Takes the typed text; gives the reason when it cannot. */
 	const commit = () => {
@@ -1512,18 +1477,131 @@ function PickerField({ label, icon, text, placeholder, mono = false, disabled, e
 		else onCommit(usable);
 		forget();
 	};
+	return {
+		/** The text being typed, null when none is. */
+		draft,
+		/** What it means so far, when it can be taken. */
+		usable,
+		/** Why the confirmed text was not taken. */
+		refused,
+		type: (text) => {
+			setDraft(text);
+			setRefused(void 0);
+		},
+		forget,
+		/** For Enter: whether the text was taken. One that is not stays, with its reason. */
+		confirm: () => {
+			const reason = commit();
+			setRefused(reason);
+			return reason === void 0;
+		},
+		/** For leaving the field: text that cannot be taken is dropped. */
+		leave: () => {
+			commit();
+			forget();
+		}
+	};
+}
+// src/components/Panel.tsx
+/** Floating surface. Position it from the parent. */
+function Panel({ raised = false, className, ...rest }) {
+	return /* @__PURE__ */ jsx("div", {
+		className: cx("uk-panel", raised && "uk-panel--raised", className),
+		...rest
+	});
+}
+// src/components/PickerRow.tsx
+/** The box of a date or time: an icon, the text to type in and a chevron. */
+function PickerRow({ icon, text, typed, mono = false, invalid, open = false, rowRef, onPress, onType, children, ref, disabled, ...input }) {
+	const inputRef = useRef(null);
+	return /* @__PURE__ */ jsxs("div", {
+		ref: rowRef,
+		className: "uk-picker-field__row",
+		"data-open": open || void 0,
+		"data-invalid": invalid || void 0,
+		"aria-disabled": disabled || void 0,
+		onMouseDown: (event) => {
+			if (event.target !== inputRef.current) event.preventDefault();
+		},
+		onClick: (event) => {
+			if (disabled) return;
+			inputRef.current?.focus();
+			onPress?.(event.target === inputRef.current);
+		},
+		children: [
+			icon,
+			/* @__PURE__ */ jsx("input", {
+				ref: mergeRefs(inputRef, ref),
+				className: cx("uk-picker-field__input", mono && "uk-picker-field__input--mono"),
+				autoComplete: "off",
+				spellCheck: false,
+				"aria-invalid": invalid || void 0,
+				disabled,
+				value: typed.draft ?? text,
+				onChange: (event) => {
+					typed.type(event.currentTarget.value);
+					onType?.();
+				},
+				onBlur: typed.leave,
+				...input
+			}),
+			/* @__PURE__ */ jsx(ChevronDown, {
+				size: 14,
+				className: "uk-picker-field__chevron",
+				"aria-hidden": true
+			}),
+			children
+		]
+	});
+}
+// src/components/PickerField.tsx
+var PANEL_STOP = "[role=\"grid\"] [tabindex=\"0\"], [role=\"listbox\"]";
+/**
+* The field shared by the date and time fields: typed by hand, with a popover to pick from. The
+* focus stays in the text while the pointer uses the popover; Down moves it in, Escape closes.
+*/
+function PickerField({ label, icon, text, placeholder, mono, disabled, error, panelLabel, read, unreadable, refuse, onCommit, children }) {
+	const [open, setOpen] = useState(false);
+	const [entering, setEntering] = useState(false);
+	const rootRef = useRef(null);
+	const rowRef = useRef(null);
+	const inputRef = useRef(null);
+	const panelRef = useRef(null);
+	const placed = usePlacedPanel(rowRef, panelRef, open, "bottom", "start");
+	const typed = useTypedText({
+		read,
+		unreadable,
+		refuse,
+		onCommit
+	});
+	const id = useId();
+	const panelId = `${id}-panel`;
+	const messageId = `${id}-message`;
+	const message = typed.refused ?? error;
+	const close = useCallback(() => {
+		if (panelRef.current?.contains(document.activeElement)) inputRef.current?.focus();
+		setOpen(false);
+	}, []);
+	useDismiss(rootRef, close, open);
+	useEffect(() => {
+		if (!open || !entering) return;
+		setEntering(false);
+		panelRef.current?.querySelector(PANEL_STOP)?.focus({ preventScroll: true });
+	}, [open, entering]);
+	const take = (value) => {
+		typed.forget();
+		onCommit(value);
+	};
 	const onInputKey = (event) => {
-		if (event.key === "Escape") forget();
+		if (event.key === "Escape") typed.forget();
 		if (event.key === "ArrowDown") {
 			event.preventDefault();
 			setOpen(true);
 			setEntering(true);
 		}
-		if (event.key === "Enter" && (open || draft !== null)) {
+		if (event.key === "Enter" && (open || typed.draft !== null)) {
 			event.preventDefault();
-			const reason = commit();
-			setRefused(reason);
-			if (!reason) close();
+			if (typed.confirm()) close();
 		}
 	};
 	/** Digits typed in the popover go to the text: it is selected, so they replace it. */
@@ -1538,70 +1616,42 @@ function PickerField({ label, icon, text, placeholder, mono = false, disabled, e
 		onBlur: ({ relatedTarget }) => {
 			if (relatedTarget && !rootRef.current?.contains(relatedTarget)) setOpen(false);
 		},
-		children: [/* @__PURE__ */ jsxs("div", {
-			ref: rowRef,
-			className: "uk-picker-field__row",
-			"data-open": open || void 0,
-			"data-invalid": message !== void 0 || void 0,
-			"aria-disabled": disabled || void 0,
-			onMouseDown: (event) => {
-				if (event.target !== inputRef.current) event.preventDefault();
-			},
-			onClick: (event) => {
-				if (disabled) return;
-				inputRef.current?.focus();
-				setOpen(event.target === inputRef.current || !open);
-			},
-			children: [
-				icon,
-				/* @__PURE__ */ jsx("input", {
-					ref: inputRef,
-					className: cx("uk-picker-field__input", mono && "uk-picker-field__input--mono"),
-					role: "combobox",
-					autoComplete: "off",
-					spellCheck: false,
-					"aria-label": label,
-					"aria-haspopup": "dialog",
-					"aria-expanded": open,
-					"aria-controls": open ? panelId : void 0,
-					"aria-invalid": message !== void 0 || void 0,
-					"aria-describedby": joinIds(message && messageId),
-					disabled,
-					placeholder,
-					value: draft ?? text,
-					onChange: (event) => {
-						setDraft(event.currentTarget.value);
-						setRefused(void 0);
-						setOpen(true);
-					},
-					onKeyDown: onInputKey,
-					onBlur: () => {
-						commit();
-						forget();
-					}
-				}),
-				/* @__PURE__ */ jsx(ChevronDown, {
-					size: 14,
-					className: "uk-picker-field__chevron",
-					"aria-hidden": true
-				}),
-				open && !disabled && /* @__PURE__ */ jsx(Panel, {
-					ref: panelRef,
-					raised: true,
-					id: panelId,
-					className: "uk-popover__panel uk-picker-field__panel",
-					role: "dialog",
-					"aria-label": panelLabel,
-					style: {
-						left: placed?.left,
-						top: placed?.top,
-						transformOrigin: placed ? `${placed.originX}px ${placed.originY}px` : void 0
-					},
-					onClick: (event) => event.stopPropagation(),
-					onKeyDown: onPanelKey,
-					children: children(usable, take, close)
-				})
-			]
+		children: [/* @__PURE__ */ jsx(PickerRow, {
+			rowRef,
+			ref: inputRef,
+			icon,
+			text,
+			typed,
+			mono,
+			invalid: message !== void 0,
+			open,
+			onPress: (onText) => setOpen(onText || !open),
+			onType: () => setOpen(true),
+			onKeyDown: onInputKey,
+			role: "combobox",
+			"aria-label": label,
+			"aria-haspopup": "dialog",
+			"aria-expanded": open,
+			"aria-controls": open ? panelId : void 0,
+			"aria-describedby": joinIds(message && messageId),
+			disabled,
+			placeholder,
+			children: open && !disabled && /* @__PURE__ */ jsx(Panel, {
+				ref: panelRef,
+				raised: true,
+				id: panelId,
+				className: "uk-popover__panel uk-picker-field__panel",
+				role: "dialog",
+				"aria-label": panelLabel,
+				style: {
+					left: placed?.left,
+					top: placed?.top,
+					transformOrigin: placed ? `${placed.originX}px ${placed.originY}px` : void 0
+				},
+				onClick: (event) => event.stopPropagation(),
+				onKeyDown: onPanelKey,
+				children: children(typed.usable, take, close)
+			})
 		}), message && /* @__PURE__ */ jsx("p", {
 			id: messageId,
 			className: "uk-picker-field__message",
@@ -1649,6 +1699,43 @@ function DateField({ label, value, min, placeholder = "Pick a date", disabled = 
 			onToday: () => take(today)
 		})
 	});
+}
+var MINUTE_MS = 6e4;
+var STEP_MS = 5 * MINUTE_MS;
+function dateTimePlan({ value, min, zone }) {
+	const instant = value ? Math.floor(value.getTime() / MINUTE_MS) * MINUTE_MS : void 0;
+	const wall = instant === void 0 ? void 0 : wallTimeOf(instant, zone);
+	const today = wallTimeOf(Date.now(), zone).day;
+	const start = min?.getTime() ?? Number.NEGATIVE_INFINITY;
+	const firstDay = min && wallTimeOf(start, zone).day;
+	/** The pass of a repeated hour the value is in, kept while the time changes. */
+	const pass = wall && instant !== void 0 ? dayClock(wall.day, zone).instants(wall.minutes).indexOf(instant) : 0;
+	const instantOf = ({ day, minutes }) => {
+		const clock = dayClock(day, zone);
+		const passes = clock.instants(minutes);
+		const same = passes[pass];
+		if (same !== void 0 && same >= start) return same;
+		return passes.find((at) => at >= start) ?? passes[0] ?? clock.afterGap(minutes);
+	};
+	const early = ({ day }) => firstDay !== void 0 && day < firstDay ? "day" : "time";
+	const passed = (at) => instantOf(at) < start ? early(at) : void 0;
+	const upcoming = (picked) => passed(picked) ? wallTimeOf(Math.ceil(start / STEP_MS) * STEP_MS, zone) : picked;
+	return {
+		zone,
+		today,
+		start,
+		firstDay,
+		instant,
+		wall,
+		shown: wall ?? upcoming({
+			day: today,
+			minutes: 480
+		}),
+		instantOf,
+		expired: wall && value && value.getTime() < start ? early(wall) : void 0,
+		passed,
+		upcoming
+	};
 }
 // src/components/SegmentedControl.tsx
 /**
@@ -1897,10 +1984,77 @@ function TimeColumns({ value, isOff, locale, onPick }) {
 		]
 	});
 }
+// src/components/DateTimePanel.tsx
+/**
+* Weeks and time side by side, or one above the other when they do not fit. Where the clocks
+* change, the hour they skip is off, and the hour they repeat asks which of the two.
+*/
+function DateTimePanel({ plan, typed, locale, onPick, onPickPass }) {
+	const { zone, start, today, upcoming } = plan;
+	const { day, minutes } = typed ?? plan.shown;
+	const clock = dayClock(day, zone);
+	const passes = clock.instants(minutes);
+	const pickDay = (picked) => onPick(upcoming({
+		day: picked,
+		minutes
+	}));
+	return /* @__PURE__ */ jsxs(Fragment, { children: [
+		/* @__PURE__ */ jsxs("div", {
+			className: "uk-date-time",
+			children: [/* @__PURE__ */ jsx(Calendar, {
+				value: (typed ?? plan.wall)?.day,
+				shown: day,
+				today,
+				min: plan.firstDay,
+				locale,
+				onPick: pickDay,
+				onToday: () => pickDay(today)
+			}), /* @__PURE__ */ jsx("div", {
+				className: "uk-date-time__time",
+				children: /* @__PURE__ */ jsx(TimeColumns, {
+					value: minutes,
+					isOff: (of) => !clock.instants(of).some((candidate) => candidate >= start),
+					locale,
+					onPick: (picked) => onPick({
+						day,
+						minutes: picked
+					})
+				})
+			})]
+		}),
+		passes.length === 0 && /* @__PURE__ */ jsxs("p", {
+			className: "uk-date-time__note",
+			role: "status",
+			children: [
+				"The clocks skip ",
+				locale.time(minutes),
+				" that day: it becomes",
+				" ",
+				locale.time(wallTimeOf(clock.afterGap(minutes), zone).minutes),
+				"."
+			]
+		}),
+		!typed && passes.length > 1 && /* @__PURE__ */ jsxs("div", {
+			className: "uk-date-time__note",
+			role: "status",
+			children: [
+				locale.time(minutes),
+				" comes twice that day.",
+				/* @__PURE__ */ jsx(SegmentedControl, {
+					ariaLabel: "Which one",
+					value: plan.instant ?? 0,
+					options: passes.map((candidate, index) => ({
+						value: candidate,
+						label: `${index === 0 ? "First" : "Second"}, ${offsetName(candidate, zone)}`,
+						disabled: candidate < start
+					})),
+					onChange: onPickPass
+				})
+			]
+		})
+	] });
+}
 // src/components/DateTimeField.tsx
-var DEFAULT_TIME$1 = 480;
-var MINUTE_MS = 6e4;
-var STEP_MS = 5 * MINUTE_MS;
 /**
 * A day and a time in one field and one popover: weeks on the left, time on the right. Typed as
 * "24 Dec 8:30", "tomorrow 8pm" or a part of it. Where the clocks change, the hour they skip is
@@ -1908,24 +2062,20 @@ var STEP_MS = 5 * MINUTE_MS;
 */
 function DateTimeField({ label, value, min, timeZone: zone = systemZone(), placeholder = "Pick a date and time", disabled = false, error, minMessage = "That day has passed.", minTimeMessage = "That time has passed today.", onChange, ...localeOptions }) {
 	const locale = dateLocale(localeOptions);
-	const instant = value ? Math.floor(value.getTime() / MINUTE_MS) * MINUTE_MS : void 0;
-	const wall = instant === void 0 ? void 0 : wallTimeOf(instant, zone);
-	const today = wallTimeOf(Date.now(), zone).day;
-	const start = min?.getTime() ?? Number.NEGATIVE_INFINITY;
-	const firstDay = min && wallTimeOf(start, zone).day;
-	/** The pass of a repeated hour the value is in, kept while the time changes. */
-	const pass = wall && instant !== void 0 ? dayClock(wall.day, zone).instants(wall.minutes).indexOf(instant) : 0;
-	const instantOf = ({ day, minutes }) => {
-		const clock = dayClock(day, zone);
-		const passes = clock.instants(minutes);
-		const same = passes[pass];
-		if (same !== void 0 && same >= start) return same;
-		return passes.find((at) => at >= start) ?? passes[0] ?? clock.afterGap(minutes);
+	const plan = dateTimePlan({
+		value,
+		min,
+		zone
+	});
+	const { wall, today, expired } = plan;
+	const messages = {
+		day: minMessage,
+		time: minTimeMessage
 	};
-	const tooEarly = ({ day }) => firstDay !== void 0 && day < firstDay ? minMessage : minTimeMessage;
-	const refuse = (typed) => instantOf(typed) < start ? tooEarly(typed) : void 0;
-	/** A picked day may leave the time in the past: it then moves to the first one to come. */
-	const upcoming = (picked) => refuse(picked) ? wallTimeOf(Math.ceil(start / STEP_MS) * STEP_MS, zone) : picked;
+	const refuse = (at) => {
+		const passed = plan.passed(at);
+		return passed && messages[passed];
+	};
 	const textOf = ({ day, minutes }) => `${locale.day(day)} · ${locale.time(minutes)}`;
 	return /* @__PURE__ */ jsx(PickerField, {
 		label,
@@ -1936,11 +2086,11 @@ function DateTimeField({ label, value, min, timeZone: zone = systemZone(), place
 		text: wall ? textOf(wall) : "",
 		placeholder,
 		disabled,
-		error: error ?? (wall && value && value.getTime() < start ? tooEarly(wall) : void 0),
+		error: error ?? (expired && messages[expired]),
 		panelLabel: `${label}: calendar and time`,
 		read: (typed) => {
-			const parts = parseTypedDateTime(typed, locale, today, firstDay);
-			const { day = wall?.day ?? today, minutes = wall?.minutes ?? DEFAULT_TIME$1 } = parts ?? {};
+			const parts = parseTypedDateTime(typed, locale, today, plan.firstDay);
+			const { day = wall?.day ?? today, minutes = wall?.minutes ?? 480 } = parts ?? {};
 			return parts && {
 				day,
 				minutes
@@ -1948,72 +2098,153 @@ function DateTimeField({ label, value, min, timeZone: zone = systemZone(), place
 		},
 		unreadable: "Type a date and time, like 24 Dec 8:30.",
 		refuse,
-		onCommit: (picked) => onChange(picked && new Date(instantOf(picked))),
-		children: (typed, take) => {
-			const at = typed ?? wall;
-			const { day, minutes } = at ?? upcoming({
-				day: today,
-				minutes: DEFAULT_TIME$1
-			});
-			const clock = dayClock(day, zone);
-			const passes = clock.instants(minutes);
-			const pickDay = (picked) => take(upcoming({
-				day: picked,
-				minutes
-			}));
-			return /* @__PURE__ */ jsxs(Fragment, { children: [
-				/* @__PURE__ */ jsxs("div", {
-					className: "uk-date-time",
-					children: [/* @__PURE__ */ jsx(Calendar, {
-						value: at?.day,
-						shown: day,
-						today,
-						min: firstDay,
-						locale,
-						onPick: pickDay,
-						onToday: () => pickDay(today)
-					}), /* @__PURE__ */ jsx(TimeColumns, {
-						value: minutes,
-						isOff: (of) => !clock.instants(of).some((candidate) => candidate >= start),
-						locale,
-						onPick: (picked) => take({
-							day,
-							minutes: picked
-						})
-					})]
-				}),
-				passes.length === 0 && /* @__PURE__ */ jsxs("p", {
-					className: "uk-date-time__note",
-					role: "status",
-					children: [
-						"The clocks skip ",
-						locale.time(minutes),
-						" that day: it becomes",
-						" ",
-						locale.time(wallTimeOf(clock.afterGap(minutes), zone).minutes),
-						"."
-					]
-				}),
-				!typed && passes.length > 1 && /* @__PURE__ */ jsxs("div", {
-					className: "uk-date-time__note",
-					role: "status",
-					children: [
-						locale.time(minutes),
-						" comes twice that day.",
-						/* @__PURE__ */ jsx(SegmentedControl, {
-							ariaLabel: "Which one",
-							value: instant ?? 0,
-							options: passes.map((candidate, index) => ({
-								value: candidate,
-								label: `${index === 0 ? "First" : "Second"}, ${offsetName(candidate, zone)}`,
-								disabled: candidate < start
-							})),
-							onChange: (picked) => onChange(new Date(picked))
-						})
-					]
-				})
-			] });
+		onCommit: (picked) => onChange(picked && new Date(plan.instantOf(picked))),
+		children: (typed, take) => /* @__PURE__ */ jsx(DateTimePanel, {
+			plan,
+			typed,
+			locale,
+			onPick: take,
+			onPickPass: (picked) => onChange(new Date(picked))
+		})
+	});
+}
+// src/components/DateTimePicker.tsx
+var DAY_STOP = "[role=\"grid\"] [tabindex=\"0\"]";
+var TIME_STOP = "[role=\"listbox\"]";
+/**
+* A day and a time picked in place, always open: two fields to type in, over the weeks and the
+* time. Typing moves the picker, and Enter or leaving the field confirms; emptied text comes back.
+* It is as wide as its parent, with the time below the weeks when that is narrow.
+*/
+function DateTimePicker({ label, value, min, timeZone: zone = systemZone(), disabled = false, error, minMessage = "That day has passed.", minTimeMessage = "That time has passed today.", onChange, ...localeOptions }) {
+	const locale = dateLocale(localeOptions);
+	const plan = dateTimePlan({
+		value,
+		min,
+		zone
+	});
+	const { wall, shown, today, firstDay, expired } = plan;
+	const messages = {
+		day: minMessage,
+		time: minTimeMessage
+	};
+	const messageId = `${useId()}-message`;
+	const dateRef = useRef(null);
+	const timeRef = useRef(null);
+	const boxRef = useRef(null);
+	const change = (picked) => onChange(new Date(plan.instantOf(picked)));
+	const withDay = (day) => plan.upcoming({
+		day,
+		minutes: shown.minutes
+	});
+	const withTime = (minutes) => ({
+		day: shown.day,
+		minutes
+	});
+	const date = useTypedText({
+		read: (text) => parseTypedDate(text, locale, today, firstDay),
+		unreadable: "Type a date, like 24 Dec.",
+		refuse: (day) => firstDay !== void 0 && day < firstDay ? minMessage : void 0,
+		onCommit: (day) => {
+			if (day !== null) change(withDay(day));
 		}
+	});
+	const time = useTypedText({
+		read: (text) => parseTypedTime(text, locale),
+		unreadable: "Type a time, like 8:30.",
+		refuse: (minutes) => {
+			const passed = plan.passed(withTime(minutes));
+			return passed && messages[passed];
+		},
+		onCommit: (minutes) => {
+			if (minutes !== null) change(withTime(minutes));
+		}
+	});
+	const typedDay = date.usable === void 0 ? void 0 : withDay(date.usable);
+	const typedTime = time.usable === void 0 ? void 0 : withTime(time.usable);
+	const refused = date.refused ?? time.refused;
+	const message = refused ?? error ?? (expired && messages[expired]);
+	const wrong = refused === void 0 && error === void 0 ? expired : void 0;
+	const pick = (picked) => {
+		date.forget();
+		time.forget();
+		change(picked);
+	};
+	/** With text being typed, Enter and Escape are for it, not for the sheet around the picker. */
+	const onFieldKey = (typed, stop) => (event) => {
+		if (event.key === "ArrowDown") {
+			event.preventDefault();
+			boxRef.current?.querySelector(stop)?.focus();
+		}
+		if (typed.draft === null || event.key !== "Enter" && event.key !== "Escape") return;
+		event.preventDefault();
+		event.stopPropagation();
+		if (event.key === "Enter") typed.confirm();
+		else typed.forget();
+	};
+	/** Digits typed in the picker go to the text of that side: it is selected, so they replace it. */
+	const onBoxKey = (event) => {
+		if (!/^\d$/.test(event.key) || event.ctrlKey || event.metaKey || event.altKey) return;
+		const field = event.target instanceof Element && event.target.closest(TIME_STOP) ? timeRef.current : dateRef.current;
+		field?.focus();
+		field?.select();
+	};
+	const describedBy = joinIds(message && messageId);
+	return /* @__PURE__ */ jsxs("div", {
+		className: "uk-date-time-picker",
+		role: "group",
+		"aria-label": label,
+		children: [/* @__PURE__ */ jsxs("div", { children: [/* @__PURE__ */ jsxs("div", {
+			className: "uk-date-time-picker__fields",
+			children: [/* @__PURE__ */ jsx(PickerRow, {
+				ref: dateRef,
+				icon: /* @__PURE__ */ jsx(Calendar$1, {
+					size: 16,
+					"aria-hidden": true
+				}),
+				text: wall ? locale.day(wall.day) : "",
+				typed: date,
+				invalid: Boolean(date.refused ?? error) || wrong === "day",
+				disabled,
+				placeholder: "Pick a date",
+				"aria-label": `${label}: date`,
+				"aria-describedby": describedBy,
+				onKeyDown: onFieldKey(date, DAY_STOP)
+			}), /* @__PURE__ */ jsx(PickerRow, {
+				ref: timeRef,
+				icon: /* @__PURE__ */ jsx(Clock, {
+					size: 16,
+					"aria-hidden": true
+				}),
+				text: wall ? locale.time(wall.minutes) : "",
+				typed: time,
+				mono: true,
+				invalid: Boolean(time.refused ?? error) || wrong === "time",
+				disabled,
+				placeholder: "Pick a time",
+				"aria-label": `${label}: time`,
+				"aria-describedby": describedBy,
+				onKeyDown: onFieldKey(time, TIME_STOP)
+			})]
+		}), message && /* @__PURE__ */ jsx("p", {
+			id: messageId,
+			className: "uk-picker-field__message",
+			role: "alert",
+			children: message
+		})] }), /* @__PURE__ */ jsx("div", {
+			ref: boxRef,
+			className: "uk-date-time-picker__box",
+			inert: disabled,
+			onKeyDown: onBoxKey,
+			onMouseDown: (event) => event.preventDefault(),
+			children: /* @__PURE__ */ jsx(DateTimePanel, {
+				plan,
+				typed: typedDay ?? typedTime,
+				locale,
+				onPick: pick,
+				onPickPass: (picked) => onChange(new Date(picked))
+			})
+		})]
 	});
 }
 // src/components/DebugDock.tsx
@@ -2918,4 +3149,4 @@ function ToolbarDivider() {
 		"aria-orientation": "vertical"
 	});
 }
-export { Button, ColorField, ColorPicker, DEFAULT_SWATCHES, DateField, DateTimeField, DebugDock, FieldGrid, FieldHint, IconButton, Menu, MenuItem, MenuLabel, MenuSeparator, NumberField, Panel, Popover, ReadoutRow, ScrubNumber, Section, SegmentedControl, SelectField, SliderField, Switch, TOOLTIP_DELAY, TOOLTIP_GRACE, TextAreaField, TextField, TimeField, Toolbar, ToolbarDivider, Tooltip, hexToHsv, hsvToHex, normalizeHex, useDismiss, useNumberScrub, usePopoverClose, useTooltip };
+export { Button, ColorField, ColorPicker, DEFAULT_SWATCHES, DateField, DateTimeField, DateTimePicker, DebugDock, FieldGrid, FieldHint, IconButton, Menu, MenuItem, MenuLabel, MenuSeparator, NumberField, Panel, Popover, ReadoutRow, ScrubNumber, Section, SegmentedControl, SelectField, SliderField, Switch, TOOLTIP_DELAY, TOOLTIP_GRACE, TextAreaField, TextField, TimeField, Toolbar, ToolbarDivider, Tooltip, hexToHsv, hsvToHex, normalizeHex, useDismiss, useNumberScrub, usePopoverClose, useTooltip };

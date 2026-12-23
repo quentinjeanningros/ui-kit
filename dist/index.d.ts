@@ -3,6 +3,7 @@ export { ColorField, type ColorFieldProps } from "./components/ColorField";
 export { ColorPicker, type ColorPickerProps, DEFAULT_SWATCHES } from "./components/ColorPicker";
 export { DateField, type DateFieldProps } from "./components/DateField";
 export { DateTimeField, type DateTimeFieldProps } from "./components/DateTimeField";
+export { DateTimePicker, type DateTimePickerProps } from "./components/DateTimePicker";
 export { DebugDock, type DebugDockProps } from "./components/DebugDock";
 export { FieldHint } from "./components/FieldHint";
 export { Menu, MenuItem, type MenuItemProps, MenuLabel, type MenuProps, MenuSeparator, } from "./components/Menu";

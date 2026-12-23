@@ -72,7 +72,9 @@ export function Calendar({ value, shown, today, min, locale, onPick, onToday }: 
   useLayoutEffect(() => {
     if (!focusNext.current) return;
     focusNext.current = false;
-    rootRef.current?.querySelector<HTMLElement>(FOCUSED)?.focus({ preventScroll: true });
+    const cell = rootRef.current?.querySelector<HTMLElement>(FOCUSED);
+    cell?.focus({ preventScroll: true });
+    cell?.closest('[role="grid"]')?.scrollIntoView({ block: "nearest" });
   });
 
   const focusDay = (day: Day) => {
