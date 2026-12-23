@@ -1,7 +1,7 @@
 import { cloneElement, createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
-import { Check, ChevronDown, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen } from "lucide-react";
+import { Calendar as Calendar$1, Check, ChevronDown, ChevronUp, Clock, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen } from "lucide-react";
 // src/lib/cx.ts
 /** Join class names, skipping falsy values. */
 function cx(...classes) {
@@ -716,6 +716,1306 @@ function ColorField({ label, value, swatches, disabled = false, onChange }) {
 		})]
 	});
 }
+// src/lib/days.ts
+var DAY_MS$1 = 864e5;
+/** The calendar runs from year 1000 to 2999. */
+var FIRST_YEAR = 1e3;
+var LAST_YEAR = 2999;
+function dayOf(year, month, date) {
+	return Date.UTC(year, month - 1, date) / DAY_MS$1;
+}
+var FIRST_DAY = dayOf(FIRST_YEAR, 1, 1);
+var LAST_DAY = dayOf(LAST_YEAR, 12, 31);
+/** The day's midnight in UTC, for the Intl formats, which all run in UTC. */
+function dayToUtc(day) {
+	return day * DAY_MS$1;
+}
+function utcToDay(ms) {
+	return Math.floor(ms / DAY_MS$1);
+}
+function yearOf(day) {
+	return new Date(dayToUtc(day)).getUTCFullYear();
+}
+function dateOf(day) {
+	return new Date(dayToUtc(day)).getUTCDate();
+}
+function monthOf(day) {
+	return yearOf(day) * 12 + new Date(dayToUtc(day)).getUTCMonth();
+}
+function startOfMonth(month) {
+	return dayOf(Math.floor(month / 12), month % 12 + 1, 1);
+}
+/** Same date `count` months away, or the month's last day when it has no such date. */
+function addMonths(day, count) {
+	const start = startOfMonth(monthOf(day) + count);
+	const last = startOfMonth(monthOf(day) + count + 1) - 1;
+	return Math.min(start + dateOf(day) - 1, last);
+}
+/** 0 for Sunday to 6 for Saturday. */
+function weekdayOf(day) {
+	return ((day + 4) % 7 + 7) % 7;
+}
+/** The day `weekStart` falls on in the week of `day`. */
+function startOfWeek(day, weekStart) {
+	return day - (weekdayOf(day) - weekStart + 7) % 7;
+}
+/** The day, or undefined for one that does not exist or is out of the calendar's years. */
+function realDay(year, month, date) {
+	if (year < 1e3 || year > 2999) return void 0;
+	if (month < 1 || month > 12 || date < 1) return void 0;
+	const day = dayOf(year, month, date);
+	return dateOf(day) === date ? day : void 0;
+}
+/** Reads "2026-12-24"; undefined for anything else. */
+function parseIsoDay(iso) {
+	const match = iso?.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+	return match ? realDay(Number(match[1]), Number(match[2]), Number(match[3])) : void 0;
+}
+function toIsoDay(day) {
+	return new Date(dayToUtc(day)).toISOString().slice(0, 10);
+}
+/** Reads "08:30" as minutes since midnight; undefined for anything else. */
+function parseIsoTime(iso) {
+	const match = iso?.match(/^([01]\d|2[0-3]):([0-5]\d)$/);
+	return match ? Number(match[1]) * 60 + Number(match[2]) : void 0;
+}
+function toIsoTime(minutes) {
+	const pad = (value) => String(value).padStart(2, "0");
+	return `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`;
+}
+// src/lib/dateLocale.ts
+var UTC = {
+	timeZone: "UTC",
+	calendar: "gregory",
+	numberingSystem: "latn"
+};
+var MONDAY = 1;
+function capital(text, tag) {
+	return text.charAt(0).toLocaleUpperCase(tag) + text.slice(1);
+}
+function weekStartOf(tag) {
+	const locale = new Intl.Locale(tag);
+	return ((locale.getWeekInfo?.() ?? locale.weekInfo)?.firstDay ?? MONDAY) % 7;
+}
+function create(asked) {
+	const format = (options) => new Intl.DateTimeFormat(asked, {
+		...options,
+		...UTC
+	});
+	const { locale: tag, hourCycle } = format({ hour: "numeric" }).resolvedOptions();
+	const names = (options, days) => {
+		const { format: write } = format(options);
+		return days.map((day) => write(dayToUtc(day)));
+	};
+	const monthStarts = Array.from({ length: 12 }, (_, month) => startOfMonth(24312 + month));
+	const sundayOn = Array.from({ length: 7 }, (_, index) => index + 3);
+	const ymd = {
+		year: "numeric",
+		month: "long",
+		day: "numeric"
+	};
+	const short = format({
+		...ymd,
+		month: "short",
+		weekday: "short"
+	});
+	const long = format({
+		...ymd,
+		weekday: "long"
+	});
+	const monthYear = format({
+		year: "numeric",
+		month: "long"
+	});
+	const order = format({
+		...ymd,
+		month: "numeric"
+	}).formatToParts(0).map(({ type }) => type);
+	const relative = new Intl.RelativeTimeFormat(tag, { numeric: "auto" });
+	const ampm = format({
+		hour: "numeric",
+		hour12: true
+	});
+	const half = (hour) => ampm.formatToParts(hour * 36e5).find(({ type }) => type === "dayPeriod")?.value ?? "";
+	const clocks = {
+		12: format({
+			hour: "numeric",
+			minute: "2-digit",
+			hourCycle: "h12"
+		}),
+		24: format({
+			hour: "2-digit",
+			minute: "2-digit",
+			hourCycle: "h23"
+		})
+	};
+	const shared = {
+		dayFirst: order.indexOf("day") < order.indexOf("month"),
+		months: names({ month: "long" }, monthStarts),
+		shortMonths: names({ month: "short" }, monthStarts),
+		weekdays: names({ weekday: "long" }, sundayOn),
+		shortWeekdays: names({ weekday: "short" }, sundayOn),
+		near: [
+			relative.format(-1, "day"),
+			relative.format(0, "day"),
+			relative.format(1, "day")
+		],
+		today: capital(relative.format(0, "day"), tag),
+		halves: [half(0), half(12)],
+		day: (day) => short.format(dayToUtc(day)).replaceAll(",", ""),
+		longDay: (day) => long.format(dayToUtc(day)),
+		monthYear: (day) => capital(monthYear.format(dayToUtc(day)), tag)
+	};
+	const localWeekStart = weekStartOf(tag);
+	const localHours = hourCycle === "h11" || hourCycle === "h12" ? 12 : 24;
+	return ({ weekStart = localWeekStart, hours = localHours }) => ({
+		...shared,
+		weekStart,
+		hours,
+		time: (minutes) => clocks[hours].format(minutes * 6e4).replace(/\s/g, " ")
+	});
+}
+var known = /* @__PURE__ */ new Map();
+function dateLocale(options) {
+	let make = known.get(options.locale);
+	if (!make) {
+		make = create(options.locale);
+		known.set(options.locale, make);
+	}
+	return make(options);
+}
+// src/lib/typedDate.ts
+var english = dateLocale({ locale: "en" });
+function plain(text) {
+	return text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+}
+/** Index of the name `word` is the start of, in the locale's language then in English. */
+function find(word, ...lists) {
+	for (const names of lists) {
+		const index = names.findIndex((name) => plain(name).startsWith(word));
+		if (index >= 0) return index;
+	}
+}
+function fullYear(typed, today) {
+	if (typed >= 100) return typed;
+	return typed > yearOf(today) % 100 + 20 ? 1900 + typed : 2e3 + typed;
+}
+/** The day named by a word alone: "tomorrow", "mon" (the next one). */
+function namedDay(word, locale, today) {
+	const near = find(word, locale.near, english.near);
+	if (word.length >= 3 && near !== void 0) return today + near - 1;
+	const { weekdays, shortWeekdays } = locale;
+	const weekday = find(word, weekdays, shortWeekdays, english.weekdays);
+	if (word.length < 2 || weekday === void 0) return void 0;
+	return today + (weekday - weekdayOf(today) + 6) % 7 + 1;
+}
+/**
+* Reads a typed date: "24 12", "24 Dec", "24/12/26", "2026-12-24", "24", "tomorrow", "mon", or the
+* field's own text edited. Numbers go in the locale's order. Without a year (or a month), it is
+* this year's (or month's), or the next one when that falls before `min`.
+*/
+function parseTypedDate(text, locale, today, min) {
+	const typed = plain(text).trim();
+	const numbers = (typed.match(/\d+/g) ?? []).map(Number);
+	const words = (typed.match(/\p{L}+/gu) ?? []).filter((word) => word.length >= 3);
+	if (numbers.length === 0) return typed ? namedDay(typed, locale, today) : void 0;
+	if (numbers.length > 3) return void 0;
+	const named = words.map((word) => find(word, locale.months, locale.shortMonths, english.months)).filter((month) => month !== void 0).at(-1);
+	const yearFirst = (numbers[0] ?? 0) >= 1e3;
+	if (yearFirst) numbers.push(numbers.shift() ?? 0);
+	if (named !== void 0) {
+		const [date = 0, year] = numbers;
+		return numbers.length > 2 ? void 0 : nearest(date, named + 1, year);
+	}
+	const [first = 0, second, year] = numbers;
+	if (second === void 0) {
+		const month = monthOf(today);
+		const inMonth = (index) => realDay(Math.floor(index / 12), index % 12 + 1, first);
+		const day = inMonth(month);
+		return min !== void 0 && (day === void 0 || day < min) ? inMonth(month + 1) : day;
+	}
+	return locale.dayFirst && !yearFirst ? nearest(first, second, year) : nearest(second, first, year);
+	function nearest(date, month, year) {
+		if (year !== void 0) return realDay(fullYear(year, today), month, date);
+		const day = realDay(yearOf(today), month, date);
+		return min !== void 0 && (day === void 0 || day < min) ? realDay(yearOf(today) + 1, month, date) : day;
+	}
+}
+/** Reads a typed time as minutes since midnight: "8", "8:30", "0830", "8h30", "8.30 pm", "오후 8:30". */
+function parseTypedTime(text, locale) {
+	const match = plain(text).replace(/\s+/g, " ").trim().replace(/^(\D+)(\d.*)$/, "$2 $1").trim().match(/^(\d{1,2})(?: ?[:.h] ?(\d{2})|(\d{2})| ?h)? ?(\D*)$/);
+	if (!match) return void 0;
+	const hour = Number(match[1]);
+	const minute = Number(match[2] ?? match[3] ?? 0);
+	const word = (match[4] ?? "").replaceAll(".", "");
+	const half = word ? find(word, locale.halves, english.halves) : void 0;
+	if (word && half === void 0) return void 0;
+	if (minute > 59 || hour > 23 || word && (hour < 1 || hour > 12)) return void 0;
+	return (half === void 0 ? hour : hour % 12 + half * 12) * 60 + minute;
+}
+/**
+* Reads a date, a time, or both: "24 Dec 8:30", "tomorrow 8pm", "Thu 24 Dec 2026 · 08:00". What is
+* not typed is left out; undefined when a part cannot be read.
+*/
+function parseTypedDateTime(text, locale, today, min) {
+	const typed = text.replace(/\(.*?\)/g, "").trim();
+	const at = typed.includes("·") ? typed.indexOf("·") : typed.search(/(?:^|\s)\d{1,2}(?:\s?[:h]\s?\d{2}|\s?h|\s?[ap]\.?m\.?)(?:\s?\D{1,6})?$/i);
+	const datePart = (at < 0 ? typed : typed.slice(0, at)).trim();
+	const timePart = at < 0 ? "" : typed.slice(at).replace("·", "").trim();
+	const day = datePart ? parseTypedDate(datePart, locale, today, min) : void 0;
+	const minutes = timePart ? parseTypedTime(timePart, locale) : void 0;
+	if (datePart && day === void 0 || timePart && minutes === void 0) return void 0;
+	return day === void 0 && minutes === void 0 ? void 0 : {
+		day,
+		minutes
+	};
+}
+// src/lib/zone.ts
+var MINUTE_MS$1 = 6e4;
+var DAY_MS = 864e5;
+var clocks = /* @__PURE__ */ new Map();
+function clockOf(zone) {
+	let clock = clocks.get(zone);
+	if (!clock) {
+		clock = new Intl.DateTimeFormat("en-US-u-ca-gregory-nu-latn", {
+			timeZone: zone,
+			hourCycle: "h23",
+			year: "numeric",
+			month: "numeric",
+			day: "numeric",
+			hour: "numeric",
+			minute: "numeric",
+			second: "numeric"
+		});
+		clocks.set(zone, clock);
+	}
+	return clock;
+}
+function systemZone() {
+	return new Intl.DateTimeFormat().resolvedOptions().timeZone;
+}
+/** How far the zone's clocks are ahead of UTC at that instant, in ms. */
+function offsetAt(instant, zone) {
+	const parts = {};
+	for (const { type, value } of clockOf(zone).formatToParts(instant)) parts[type] = Number(value);
+	const { year = 0, month = 1, day = 1, hour = 0, minute = 0, second = 0 } = parts;
+	return Date.UTC(year, month - 1, day, hour, minute, second) - Math.floor(instant / 1e3) * 1e3;
+}
+/** What the zone's calendar and clock show at that instant. */
+function wallTimeOf(instant, zone) {
+	const wall = instant + offsetAt(instant, zone);
+	const day = utcToDay(wall);
+	return {
+		day,
+		minutes: Math.floor((wall - dayToUtc(day)) / MINUTE_MS$1)
+	};
+}
+/** The clock of one day in one zone. The offsets on either side of the day tell if it changes. */
+function dayClock(day, zone) {
+	const midnight = dayToUtc(day);
+	const before = offsetAt(midnight - DAY_MS, zone);
+	const after = offsetAt(midnight + 2 * DAY_MS, zone);
+	const at = (minutes, offset) => midnight + minutes * MINUTE_MS$1 - offset;
+	return {
+		instants(minutes) {
+			if (before === after) return [at(minutes, before)];
+			return [before, after].filter((offset) => offsetAt(at(minutes, offset), zone) === offset).map((offset) => at(minutes, offset)).sort((a, b) => a - b);
+		},
+		afterGap: (minutes) => at(minutes, before)
+	};
+}
+/** "GMT+2", to tell apart the two passes of an hour that comes twice. */
+function offsetName(instant, zone) {
+	return new Intl.DateTimeFormat("en-US", {
+		timeZone: zone,
+		timeZoneName: "shortOffset"
+	}).formatToParts(instant).find(({ type }) => type === "timeZoneName")?.value ?? "";
+}
+// src/hooks/useRowWindow.ts
+var EXTRA_ROWS = 2;
+/**
+* A long list that only draws the rows around the ones in view. The box's content is as tall as
+* the whole list and each drawn row sits at `row * step`. `scroll-behavior` in the CSS decides
+* whether the moves are smooth.
+*/
+function useRowWindow({ step, view, start }) {
+	const [middle, setMiddle] = useState(() => start + Math.floor(view / 2 / step));
+	const box = useRef(null);
+	const first = useRef(start);
+	const goal = useRef(null);
+	const reach = Math.ceil(view / 2 / step) + EXTRA_ROWS;
+	/** Sets the first position without a scroll animation, whenever the box mounts. */
+	const ref = useCallback((node) => {
+		box.current = node;
+		node?.scrollTo({
+			top: first.current * step,
+			behavior: "instant"
+		});
+	}, [step]);
+	const scrollTo = (top) => box.current?.scrollTo({ top });
+	return {
+		ref,
+		/** The row in the middle of the box. */
+		middle,
+		rows: Array.from({ length: reach * 2 + 1 }, (_, index) => middle - reach + index),
+		/** The row a running move is going to, so that quick presses add up. */
+		goal,
+		onScroll: () => {
+			const top = box.current?.scrollTop ?? 0;
+			setMiddle(Math.floor((top + view / 2) / step));
+			if (goal.current !== null && Math.abs(top - goal.current * step) < 1) goal.current = null;
+		},
+		/** The user's own scroll ends a running move. */
+		onWheel: () => {
+			goal.current = null;
+		},
+		/** For a box about to mount: the row it opens on. */
+		startAt: (row) => {
+			first.current = row;
+			setMiddle(row + Math.floor(view / 2 / step));
+		},
+		/** Moves a row to the top of the box. */
+		moveTo: (row) => {
+			goal.current = row;
+			scrollTo(row * step);
+		},
+		/** Scrolls just enough to have the row in view, with one more row around it. */
+		reveal: (row) => {
+			const top = box.current?.scrollTop ?? 0;
+			const next = Math.min(Math.max(top, (row + 2) * step - view), (row - 1) * step);
+			goal.current = null;
+			if (next !== top) scrollTo(next);
+		},
+		/** Whether the row is whole in the box, once a running move is over. */
+		shows: (row) => {
+			const top = goal.current === null ? box.current?.scrollTop ?? 0 : goal.current * step;
+			return row * step >= top - 1 && (row + 1) * step <= top + view + 1;
+		}
+	};
+}
+var QUARTERS = [
+	0,
+	1,
+	2
+];
+var COLUMNS = [
+	0,
+	1,
+	2,
+	3
+];
+/**
+* The months of every year, to jump far; drawn around the years in view.
+* A grid by its roles: a real table cannot place its rows one by one.
+*/
+function CalendarMonths({ list, active, first, locale, onKeyDown, onFocus, onPick }) {
+	const activeRow = Math.floor(active / 12) - FIRST_YEAR;
+	const lastRow = LAST_YEAR - FIRST_YEAR;
+	const rows = [.../* @__PURE__ */ new Set([...list.rows, activeRow])].filter((row) => row >= 0 && row <= lastRow);
+	const cell = (month) => {
+		const off = month < first;
+		const year = Math.floor(month / 12);
+		return /* @__PURE__ */ jsx("button", {
+			type: "button",
+			role: "gridcell",
+			className: "uk-calendar__month",
+			tabIndex: month === active ? 0 : -1,
+			"aria-label": `${locale.months[month % 12]} ${year}`,
+			"aria-selected": month === active,
+			"aria-disabled": off || void 0,
+			onClick: off ? void 0 : () => onPick(month),
+			children: locale.shortMonths[month % 12]
+		}, month);
+	};
+	return /* @__PURE__ */ jsx("div", {
+		ref: list.ref,
+		role: "grid",
+		"aria-label": "Months",
+		className: "uk-calendar__years",
+		onScroll: list.onScroll,
+		onWheel: list.onWheel,
+		onTouchMove: list.onWheel,
+		onKeyDown,
+		onFocus,
+		children: /* @__PURE__ */ jsx("div", {
+			role: "presentation",
+			style: { height: (lastRow + 1) * 166 },
+			children: rows.map((row) => {
+				const year = FIRST_YEAR + row;
+				return /* @__PURE__ */ jsxs("div", {
+					role: "rowgroup",
+					"aria-label": String(year),
+					className: "uk-calendar__year",
+					style: { top: row * 166 },
+					children: [/* @__PURE__ */ jsx("span", {
+						className: "uk-calendar__year-name",
+						children: year
+					}), QUARTERS.map((quarter) => /* @__PURE__ */ jsx("div", {
+						role: "row",
+						className: "uk-calendar__months",
+						children: COLUMNS.map((column) => cell(year * 12 + quarter * 4 + column))
+					}, quarter))]
+				}, row);
+			})
+		})
+	});
+}
+var DAYS = [
+	0,
+	1,
+	2,
+	3,
+	4,
+	5,
+	6
+];
+/**
+* The days, drawn a few weeks around the ones in view, and the week of the keyboard's day.
+* A grid by its roles: a real table cannot place its rows one by one.
+*/
+function CalendarWeeks({ list, title, origin, month, value, active, activeRow, today, first, locale, onKeyDown, onFocus, onPick }) {
+	const lastRow = Math.floor((LAST_DAY - origin) / 7);
+	const rows = [.../* @__PURE__ */ new Set([...list.rows, activeRow])].filter((row) => row >= 0 && row <= lastRow);
+	const cell = (day) => {
+		const off = day < first || day > LAST_DAY;
+		const date = dateOf(day);
+		const outside = monthOf(day) !== month;
+		return /* @__PURE__ */ jsxs("button", {
+			type: "button",
+			role: "gridcell",
+			className: "uk-calendar__day",
+			tabIndex: day === active ? 0 : -1,
+			"aria-label": locale.longDay(day),
+			"aria-selected": day === value,
+			"aria-current": day === today ? "date" : void 0,
+			"aria-disabled": off || void 0,
+			"data-outside": outside || void 0,
+			onClick: off ? void 0 : () => onPick(day),
+			children: [outside && date === 1 && /* @__PURE__ */ jsx("span", {
+				className: "uk-calendar__month-mark",
+				children: locale.shortMonths[monthOf(day) % 12]
+			}), date]
+		}, day);
+	};
+	return /* @__PURE__ */ jsxs("div", {
+		role: "grid",
+		"aria-label": title,
+		onKeyDown,
+		onFocus,
+		children: [/* @__PURE__ */ jsx("div", {
+			role: "row",
+			className: "uk-calendar__weekdays",
+			children: DAYS.map((index) => {
+				const weekday = (locale.weekStart + index) % 7;
+				return /* @__PURE__ */ jsx("span", {
+					role: "columnheader",
+					"aria-label": locale.weekdays[weekday],
+					children: [...locale.shortWeekdays[weekday] ?? ""].slice(0, 2).join("")
+				}, weekday);
+			})
+		}), /* @__PURE__ */ jsx("div", {
+			ref: list.ref,
+			role: "rowgroup",
+			className: "uk-calendar__weeks",
+			onScroll: list.onScroll,
+			onWheel: list.onWheel,
+			onTouchMove: list.onWheel,
+			children: /* @__PURE__ */ jsx("div", {
+				role: "presentation",
+				style: { height: (lastRow + 1) * 38 },
+				children: rows.map((row) => /* @__PURE__ */ jsx("div", {
+					role: "row",
+					className: "uk-calendar__week",
+					style: { top: row * 38 },
+					children: DAYS.map((index) => cell(origin + row * 7 + index))
+				}, row))
+			})
+		})]
+	});
+}
+// src/components/Calendar.tsx
+var FOCUSED = "[role=\"grid\"] [tabindex=\"0\"]";
+/** Weeks, or months for a quick jump, that scroll without end under one header. */
+function Calendar({ value, shown, today, min, locale, onPick, onToday }) {
+	const { weekStart } = locale;
+	const first = min ?? FIRST_DAY;
+	const origin = startOfWeek(FIRST_DAY, weekStart);
+	const weekOf = (day) => Math.floor((day - origin) / 7);
+	const monthRow = (month) => weekOf(startOfMonth(month));
+	const [active, setActive] = useState(() => clamp(shown, first, LAST_DAY));
+	const [jumping, setJumping] = useState(false);
+	const weeks = useRowWindow({
+		step: 38,
+		view: 250,
+		start: monthRow(monthOf(active))
+	});
+	const years = useRowWindow({
+		step: 166,
+		view: 282,
+		start: yearOf(active) - FIRST_YEAR
+	});
+	const rootRef = useRef(null);
+	const focusNext = useRef(false);
+	const month = monthOf(clamp(origin + weeks.middle * 7 + 3, FIRST_DAY, LAST_DAY));
+	const year = clamp(FIRST_YEAR + years.middle, FIRST_YEAR, LAST_YEAR);
+	const title = jumping ? String(year) : locale.monthYear(startOfMonth(month));
+	useEffect(() => {
+		const day = clamp(shown, first, LAST_DAY);
+		setActive(day);
+		if (!weeks.shows(weekOf(day))) weeks.moveTo(monthRow(monthOf(day)));
+	}, [shown]);
+	useLayoutEffect(() => {
+		if (!focusNext.current) return;
+		focusNext.current = false;
+		rootRef.current?.querySelector(FOCUSED)?.focus({ preventScroll: true });
+	});
+	const focusDay = (day) => {
+		focusNext.current = true;
+		setActive(clamp(day, first, LAST_DAY));
+	};
+	const reveal = (day) => {
+		if (jumping) years.reveal(yearOf(day) - FIRST_YEAR);
+		else weeks.reveal(weekOf(day));
+	};
+	const onDayKey = (event) => {
+		const weekFirst = startOfWeek(active, weekStart);
+		const months = event.shiftKey ? 12 : 1;
+		move(event, {
+			ArrowLeft: active - 1,
+			ArrowRight: active + 1,
+			ArrowUp: active - 7,
+			ArrowDown: active + 7,
+			Home: weekFirst,
+			End: weekFirst + 6,
+			PageUp: addMonths(active, -months),
+			PageDown: addMonths(active, months)
+		}[event.key]);
+	};
+	const onMonthKey = (event) => {
+		const count = {
+			ArrowLeft: -1,
+			ArrowRight: 1,
+			ArrowUp: -4,
+			ArrowDown: 4,
+			Home: -(monthOf(active) % 12),
+			End: 11 - monthOf(active) % 12,
+			PageUp: -12,
+			PageDown: 12
+		}[event.key];
+		move(event, count === void 0 ? void 0 : addMonths(active, count));
+	};
+	function move(event, day) {
+		if (day === void 0) return;
+		event.preventDefault();
+		focusDay(day);
+		reveal(clamp(day, first, LAST_DAY));
+	}
+	const showWeeks = (of) => {
+		weeks.startAt(monthRow(of));
+		setJumping(false);
+	};
+	const toggle = () => {
+		if (jumping) return showWeeks(month);
+		years.startAt(Math.floor(month / 12) - FIRST_YEAR);
+		if (monthOf(active) !== month) setActive(clamp(startOfMonth(month), first, LAST_DAY));
+		setJumping(true);
+	};
+	const pickMonth = (picked) => {
+		const day = addMonths(active, picked - monthOf(active));
+		if (rootRef.current?.querySelector("[role=\"grid\"]")?.contains(document.activeElement)) focusDay(day);
+		else setActive(clamp(day, first, LAST_DAY));
+		showWeeks(picked);
+	};
+	const step = (by) => {
+		if (jumping) {
+			const row = years.goal.current ?? year - 1e3;
+			return years.moveTo(clamp(row + by, 0, LAST_YEAR - FIRST_YEAR));
+		}
+		const goal = weeks.goal.current;
+		const from = goal === null ? month : monthOf(origin + goal * 7 + 6);
+		weeks.moveTo(monthRow(clamp(from + by, monthOf(FIRST_DAY), monthOf(LAST_DAY))));
+	};
+	const span = jumping ? "year" : "month";
+	return /* @__PURE__ */ jsxs("div", {
+		ref: rootRef,
+		className: "uk-calendar",
+		children: [/* @__PURE__ */ jsxs("div", {
+			className: "uk-calendar__header",
+			children: [
+				/* @__PURE__ */ jsxs(Button, {
+					variant: "ghost",
+					className: "uk-calendar__title",
+					"aria-expanded": jumping,
+					"aria-description": jumping ? "Back to the weeks" : "Choose a month",
+					onClick: toggle,
+					children: [title, jumping ? /* @__PURE__ */ jsx(ChevronUp, {
+						size: 14,
+						"aria-hidden": true
+					}) : /* @__PURE__ */ jsx(ChevronDown, {
+						size: 14,
+						"aria-hidden": true
+					})]
+				}),
+				!jumping && /* @__PURE__ */ jsx(Button, {
+					variant: "ghost",
+					className: "uk-calendar__today",
+					disabled: today < first,
+					onClick: () => {
+						weeks.moveTo(monthRow(monthOf(today)));
+						setActive(today);
+						onToday();
+					},
+					children: locale.today
+				}),
+				/* @__PURE__ */ jsx(IconButton, {
+					label: `Previous ${span}`,
+					icon: /* @__PURE__ */ jsx(ChevronUp, { size: 16 }),
+					onClick: () => step(-1)
+				}),
+				/* @__PURE__ */ jsx(IconButton, {
+					label: `Next ${span}`,
+					icon: /* @__PURE__ */ jsx(ChevronDown, { size: 16 }),
+					onClick: () => step(1)
+				})
+			]
+		}), jumping ? /* @__PURE__ */ jsx(CalendarMonths, {
+			list: years,
+			active: monthOf(active),
+			first: monthOf(first),
+			locale,
+			onKeyDown: onMonthKey,
+			onFocus: () => reveal(active),
+			onPick: pickMonth
+		}) : /* @__PURE__ */ jsx(CalendarWeeks, {
+			list: weeks,
+			title,
+			origin,
+			month,
+			value,
+			active,
+			activeRow: weekOf(active),
+			today,
+			first,
+			locale,
+			onKeyDown: onDayKey,
+			onFocus: () => reveal(active),
+			onPick
+		})]
+	});
+}
+// src/hooks/usePlacedPanel.ts
+/** From the anchor, and from the window edge. */
+var GAP = 8;
+var MARGIN = 8;
+function samePlacement(a, b) {
+	return a !== null && a.side === b.side && a.left === b.left && a.top === b.top && a.originX === b.originX && a.originY === b.originY;
+}
+/** Where an open panel goes, from its anchor's corner; follows scroll, resize and its own size. */
+function usePlacedPanel(anchorRef, panelRef, open, side, align) {
+	const [placed, setPlaced] = useState(null);
+	useLayoutEffect(() => {
+		const anchor = anchorRef.current;
+		const panel = panelRef.current;
+		if (!open || !anchor || !panel) return;
+		const view = anchor.ownerDocument.defaultView ?? window;
+		const place = () => {
+			const from = anchor.getBoundingClientRect();
+			const root = anchor.ownerDocument.documentElement;
+			const next = placePanel(from, {
+				width: panel.offsetWidth,
+				height: panel.offsetHeight
+			}, side, align, {
+				width: root.clientWidth,
+				height: root.clientHeight
+			}, GAP, MARGIN);
+			const relative = {
+				...next,
+				left: next.left - from.left,
+				top: next.top - from.top
+			};
+			setPlaced((current) => samePlacement(current, relative) ? current : relative);
+		};
+		place();
+		const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(place);
+		observer?.observe(panel);
+		observer?.observe(anchor);
+		view.addEventListener("resize", place);
+		view.addEventListener("scroll", place, true);
+		return () => {
+			observer?.disconnect();
+			view.removeEventListener("resize", place);
+			view.removeEventListener("scroll", place, true);
+		};
+	}, [
+		anchorRef,
+		panelRef,
+		open,
+		side,
+		align
+	]);
+	return placed;
+}
+// src/components/Panel.tsx
+/** Floating surface. Position it from the parent. */
+function Panel({ raised = false, className, ...rest }) {
+	return /* @__PURE__ */ jsx("div", {
+		className: cx("uk-panel", raised && "uk-panel--raised", className),
+		...rest
+	});
+}
+// src/components/PickerField.tsx
+var PANEL_STOP = "[role=\"grid\"] [tabindex=\"0\"], [role=\"listbox\"]";
+/**
+* The field shared by the date and time fields: typed by hand, with a popover to pick from. The
+* focus stays in the text while the pointer uses the popover; Down moves it in, Escape closes.
+*/
+function PickerField({ label, icon, text, placeholder, mono = false, disabled, error, panelLabel, read, unreadable, refuse, onCommit, children }) {
+	const [open, setOpen] = useState(false);
+	const [draft, setDraft] = useState(null);
+	const [refused, setRefused] = useState();
+	const [entering, setEntering] = useState(false);
+	const rootRef = useRef(null);
+	const rowRef = useRef(null);
+	const inputRef = useRef(null);
+	const panelRef = useRef(null);
+	const placed = usePlacedPanel(rowRef, panelRef, open, "bottom", "start");
+	const id = useId();
+	const panelId = `${id}-panel`;
+	const messageId = `${id}-message`;
+	const message = refused ?? error;
+	const typed = draft === null ? void 0 : read(draft);
+	const usable = typed !== void 0 && refuse(typed) === void 0 ? typed : void 0;
+	const close = useCallback(() => {
+		if (panelRef.current?.contains(document.activeElement)) inputRef.current?.focus();
+		setOpen(false);
+	}, []);
+	useDismiss(rootRef, close, open);
+	useEffect(() => {
+		if (!open || !entering) return;
+		setEntering(false);
+		panelRef.current?.querySelector(PANEL_STOP)?.focus({ preventScroll: true });
+	}, [open, entering]);
+	const forget = () => {
+		setDraft(null);
+		setRefused(void 0);
+	};
+	const take = (value) => {
+		forget();
+		onCommit(value);
+	};
+	/** Takes the typed text; gives the reason when it cannot. */
+	const commit = () => {
+		if (draft === null) return void 0;
+		if (draft.trim() === "") onCommit(null);
+		else if (typed === void 0) return unreadable;
+		else if (usable === void 0) return refuse(typed);
+		else onCommit(usable);
+		forget();
+	};
+	const onInputKey = (event) => {
+		if (event.key === "Escape") forget();
+		if (event.key === "ArrowDown") {
+			event.preventDefault();
+			setOpen(true);
+			setEntering(true);
+		}
+		if (event.key === "Enter" && (open || draft !== null)) {
+			event.preventDefault();
+			const reason = commit();
+			setRefused(reason);
+			if (!reason) close();
+		}
+	};
+	/** Digits typed in the popover go to the text: it is selected, so they replace it. */
+	const onPanelKey = (event) => {
+		if (!/^\d$/.test(event.key) || event.ctrlKey || event.metaKey || event.altKey) return;
+		inputRef.current?.focus();
+		inputRef.current?.select();
+	};
+	return /* @__PURE__ */ jsxs("div", {
+		ref: rootRef,
+		className: "uk-picker-field",
+		onBlur: ({ relatedTarget }) => {
+			if (relatedTarget && !rootRef.current?.contains(relatedTarget)) setOpen(false);
+		},
+		children: [/* @__PURE__ */ jsxs("div", {
+			ref: rowRef,
+			className: "uk-picker-field__row",
+			"data-open": open || void 0,
+			"data-invalid": message !== void 0 || void 0,
+			"aria-disabled": disabled || void 0,
+			onMouseDown: (event) => {
+				if (event.target !== inputRef.current) event.preventDefault();
+			},
+			onClick: (event) => {
+				if (disabled) return;
+				inputRef.current?.focus();
+				setOpen(event.target === inputRef.current || !open);
+			},
+			children: [
+				icon,
+				/* @__PURE__ */ jsx("input", {
+					ref: inputRef,
+					className: cx("uk-picker-field__input", mono && "uk-picker-field__input--mono"),
+					role: "combobox",
+					autoComplete: "off",
+					spellCheck: false,
+					"aria-label": label,
+					"aria-haspopup": "dialog",
+					"aria-expanded": open,
+					"aria-controls": open ? panelId : void 0,
+					"aria-invalid": message !== void 0 || void 0,
+					"aria-describedby": joinIds(message && messageId),
+					disabled,
+					placeholder,
+					value: draft ?? text,
+					onChange: (event) => {
+						setDraft(event.currentTarget.value);
+						setRefused(void 0);
+						setOpen(true);
+					},
+					onKeyDown: onInputKey,
+					onBlur: () => {
+						commit();
+						forget();
+					}
+				}),
+				/* @__PURE__ */ jsx(ChevronDown, {
+					size: 14,
+					className: "uk-picker-field__chevron",
+					"aria-hidden": true
+				}),
+				open && !disabled && /* @__PURE__ */ jsx(Panel, {
+					ref: panelRef,
+					raised: true,
+					id: panelId,
+					className: "uk-popover__panel uk-picker-field__panel",
+					role: "dialog",
+					"aria-label": panelLabel,
+					style: {
+						left: placed?.left,
+						top: placed?.top,
+						transformOrigin: placed ? `${placed.originX}px ${placed.originY}px` : void 0
+					},
+					onClick: (event) => event.stopPropagation(),
+					onKeyDown: onPanelKey,
+					children: children(usable, take, close)
+				})
+			]
+		}), message && /* @__PURE__ */ jsx("p", {
+			id: messageId,
+			className: "uk-picker-field__message",
+			role: "alert",
+			children: message
+		})]
+	});
+}
+// src/components/DateField.tsx
+/**
+* A day, picked in a calendar whose weeks scroll without end or typed: "24 12", "24 Dec",
+* "tomorrow", "mon". Enter confirms, Escape closes; emptying the text gives null.
+*/
+function DateField({ label, value, min, placeholder = "Pick a date", disabled = false, error, minMessage = "That day has passed.", onChange, ...localeOptions }) {
+	const locale = dateLocale(localeOptions);
+	const today = wallTimeOf(Date.now(), systemZone()).day;
+	const day = parseIsoDay(value);
+	const first = parseIsoDay(min);
+	const refuse = (picked) => first !== void 0 && picked < first ? minMessage : void 0;
+	return /* @__PURE__ */ jsx(PickerField, {
+		label,
+		icon: /* @__PURE__ */ jsx(Calendar$1, {
+			size: 16,
+			"aria-hidden": true
+		}),
+		text: day === void 0 ? "" : locale.day(day),
+		placeholder,
+		disabled,
+		error: error ?? (day === void 0 ? void 0 : refuse(day)),
+		panelLabel: `${label}: calendar`,
+		read: (typed) => parseTypedDate(typed, locale, today, first),
+		unreadable: "Type a date, like 24 Dec.",
+		refuse,
+		onCommit: (picked) => onChange(picked === null ? null : toIsoDay(picked)),
+		children: (typed, take, close) => /* @__PURE__ */ jsx(Calendar, {
+			value: typed ?? day,
+			shown: typed ?? day ?? today,
+			today,
+			min: first,
+			locale,
+			onPick: (picked) => {
+				take(picked);
+				close();
+			},
+			onToday: () => take(today)
+		})
+	});
+}
+// src/components/SegmentedControl.tsx
+/**
+* One-of-N choice. Built on native radio inputs, so arrow keys and
+* focus order come from the browser.
+*/
+function SegmentedControl({ label, ariaLabel, options, value, disabled = false, onChange }) {
+	const groupName = useId();
+	const labelId = useId();
+	const group = /* @__PURE__ */ jsx("div", {
+		className: "uk-segmented",
+		role: "radiogroup",
+		"aria-labelledby": label ? labelId : void 0,
+		"aria-label": label ? void 0 : ariaLabel,
+		"aria-disabled": disabled || void 0,
+		children: options.map((option) => {
+			const off = disabled || option.disabled;
+			return /* @__PURE__ */ jsxs("label", {
+				className: "uk-segmented__option",
+				"data-checked": option.value === value || void 0,
+				"data-disabled": off || void 0,
+				children: [/* @__PURE__ */ jsx("input", {
+					type: "radio",
+					className: "uk-segmented__native",
+					name: groupName,
+					checked: option.value === value,
+					disabled: off,
+					"aria-label": option.ariaLabel,
+					onChange: () => onChange(option.value)
+				}), option.label]
+			}, String(option.value));
+		})
+	});
+	if (!label) return group;
+	return /* @__PURE__ */ jsxs("div", {
+		className: "uk-row uk-segmented-row",
+		"aria-disabled": disabled || void 0,
+		children: [/* @__PURE__ */ jsx("span", {
+			id: labelId,
+			className: "uk-row__label",
+			children: label
+		}), group]
+	});
+}
+// src/components/TimeColumn.tsx
+var ROW_HEIGHT = 36;
+/** Two rows show on each side of the chosen one; two more are drawn for the slide. */
+var DRAWN = [
+	-4,
+	-3,
+	-2,
+	-1,
+	0,
+	1,
+	2,
+	3,
+	4
+];
+var SLIDE_ROWS = 2;
+/** A wheel event after this pause starts a new gesture: it moves one row at once. */
+var NOTCH_PAUSE_MS = 150;
+/**
+* One scrolling column of a time: the chosen row stays in the middle and the others go round. The
+* wheel, a touch drag and the arrows move by row and skip those that are off; a click picks one.
+*/
+function TimeColumn({ label, value, valueAt, size, format, isOff, onPick }) {
+	const id = useId();
+	const columnRef = useRef(null);
+	const travel = useRef({
+		px: 0,
+		at: 0
+	});
+	const touch = useRef(null);
+	/** `turn` is the row the column is slid to; it moves with the value, by the rows between. */
+	const [drawn, setDrawn] = useState({
+		value,
+		valueAt,
+		turn: 0,
+		slides: true
+	});
+	if (drawn.value !== value) {
+		const rows = DRAWN.find((offset) => Math.abs(offset) <= SLIDE_ROWS && drawn.valueAt(offset) === value);
+		setDrawn({
+			value,
+			valueAt,
+			turn: drawn.turn + (rows ?? 0),
+			slides: rows !== void 0
+		});
+	}
+	const step = (direction) => {
+		for (let offset = 1; offset < size; offset += 1) {
+			const next = valueAt(offset * direction);
+			if (next === void 0) return;
+			if (!isOff(next)) return onPick(next);
+		}
+	};
+	const scroll = (px) => {
+		travel.current.px += px;
+		if (Math.abs(travel.current.px) < ROW_HEIGHT) return;
+		const direction = travel.current.px > 0 ? 1 : -1;
+		travel.current.px -= direction * ROW_HEIGHT;
+		step(direction);
+	};
+	const onWheel = (event) => {
+		event.preventDefault();
+		if (event.deltaY === 0) return;
+		const direction = Math.sign(event.deltaY);
+		const fresh = event.timeStamp - travel.current.at > NOTCH_PAUSE_MS;
+		if (fresh) travel.current.px = 0;
+		travel.current.at = event.timeStamp;
+		const px = event.deltaMode === 0 ? event.deltaY : direction * ROW_HEIGHT;
+		scroll(fresh ? direction * ROW_HEIGHT : clamp(px, -36, ROW_HEIGHT));
+	};
+	/** React's own wheel events cannot hold the page still. */
+	const latestWheel = useRef(onWheel);
+	useEffect(() => {
+		latestWheel.current = onWheel;
+	});
+	useEffect(() => {
+		const column = columnRef.current;
+		const listener = (event) => latestWheel.current(event);
+		column?.addEventListener("wheel", listener, { passive: false });
+		return () => column?.removeEventListener("wheel", listener);
+	}, []);
+	const onKeyDown = (event) => {
+		if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+		event.preventDefault();
+		step(event.key === "ArrowDown" ? 1 : -1);
+	};
+	const onPointerDown = (event) => {
+		if (event.pointerType === "mouse") return;
+		touch.current = event.clientY;
+		travel.current.px = 0;
+	};
+	const onPointerMove = (event) => {
+		if (touch.current === null) return;
+		const px = touch.current - event.clientY;
+		if (Math.abs(px) > 3) event.currentTarget.setPointerCapture?.(event.pointerId);
+		else return;
+		touch.current = event.clientY;
+		scroll(px);
+	};
+	const endTouch = () => {
+		touch.current = null;
+	};
+	return /* @__PURE__ */ jsx("div", {
+		ref: columnRef,
+		className: "uk-time__column",
+		role: "listbox",
+		tabIndex: 0,
+		"aria-label": label,
+		"aria-activedescendant": `${id}-${drawn.turn}`,
+		onKeyDown,
+		onPointerDown,
+		onPointerMove,
+		onPointerUp: endTouch,
+		onPointerCancel: endTouch,
+		children: /* @__PURE__ */ jsx("div", {
+			role: "presentation",
+			className: "uk-time__strip",
+			"data-slides": drawn.slides || void 0,
+			style: { transform: `translateY(${-drawn.turn * ROW_HEIGHT}px)` },
+			children: DRAWN.map((offset) => {
+				const row = valueAt(offset);
+				if (row === void 0) return null;
+				const turn = drawn.turn + offset;
+				const off = isOff(row);
+				return /* @__PURE__ */ jsx("div", {
+					id: `${id}-${turn}`,
+					role: "option",
+					className: "uk-time__row",
+					"aria-selected": offset === 0,
+					"aria-disabled": off || void 0,
+					"data-near": Math.abs(offset) === 1 || void 0,
+					style: { top: turn * ROW_HEIGHT },
+					onClick: off || offset === 0 ? void 0 : () => onPick(row),
+					children: format(row)
+				}, turn);
+			})
+		})
+	});
+}
+// src/components/TimeColumns.tsx
+var MINUTE_STEP = 5;
+var MINUTES = Array.from({ length: 60 / MINUTE_STEP }, (_, index) => index * MINUTE_STEP);
+var HOURS = Array.from({ length: 12 }, (_, index) => index);
+var wrap = (value, size) => (value % size + size) % size;
+/** Rows go by steps of 5, from the multiple of 5 next to a typed minute. */
+function minuteAt(minute, offset) {
+	if (offset === 0) return minute;
+	const steps = minute / MINUTE_STEP;
+	return wrap((offset > 0 ? Math.floor(steps) : Math.ceil(steps)) + offset, 12) * MINUTE_STEP;
+}
+/** Hours, minutes and, on a 12-hour clock, AM or PM, with the chosen row in a band. */
+function TimeColumns({ value, isOff, locale, onPick }) {
+	const hour = Math.floor(value / 60);
+	const minute = value % 60;
+	const half = Math.floor(hour / 12);
+	const twelve = locale.hours === 12;
+	const minuteIn = (of) => [minute, ...MINUTES].find((candidate) => !isOff(of * 60 + candidate));
+	const hourIn = (of) => [hour % 12, ...HOURS].map((candidate) => candidate + of * 12).find((candidate) => minuteIn(candidate) !== void 0);
+	const pickHour = (picked) => {
+		const at = picked === void 0 ? void 0 : minuteIn(picked);
+		if (picked !== void 0 && at !== void 0) onPick(picked * 60 + at);
+	};
+	const pad = (of) => String(of).padStart(2, "0");
+	return /* @__PURE__ */ jsxs("div", {
+		className: "uk-time",
+		role: "group",
+		"aria-label": "Time",
+		"data-twelve": twelve || void 0,
+		children: [
+			/* @__PURE__ */ jsx("div", { className: "uk-time__band" }),
+			/* @__PURE__ */ jsx(TimeColumn, {
+				label: "Hour",
+				value: hour,
+				valueAt: (offset) => wrap(hour + offset, 24),
+				size: 24,
+				format: twelve ? (of) => String(of % 12 || 12) : pad,
+				isOff: (of) => minuteIn(of) === void 0,
+				onPick: pickHour
+			}),
+			/* @__PURE__ */ jsx("span", {
+				className: "uk-time__colon",
+				"aria-hidden": true,
+				children: ":"
+			}),
+			/* @__PURE__ */ jsx(TimeColumn, {
+				label: "Minute",
+				value: minute,
+				valueAt: (offset) => minuteAt(minute, offset),
+				size: 12,
+				format: pad,
+				isOff: (of) => isOff(hour * 60 + of),
+				onPick: (picked) => onPick(hour * 60 + picked)
+			}),
+			twelve && /* @__PURE__ */ jsx(TimeColumn, {
+				label: locale.halves.join(" / "),
+				value: half,
+				valueAt: (offset) => [0, 1][half + offset],
+				size: 2,
+				format: (of) => locale.halves[of] ?? "",
+				isOff: (of) => hourIn(of) === void 0,
+				onPick: (picked) => pickHour(hourIn(picked))
+			})
+		]
+	});
+}
+// src/components/DateTimeField.tsx
+var DEFAULT_TIME$1 = 480;
+var MINUTE_MS = 6e4;
+var STEP_MS = 5 * MINUTE_MS;
+/**
+* A day and a time in one field and one popover: weeks on the left, time on the right. Typed as
+* "24 Dec 8:30", "tomorrow 8pm" or a part of it. Where the clocks change, the hour they skip is
+* off, and the hour they repeat asks which of the two.
+*/
+function DateTimeField({ label, value, min, timeZone: zone = systemZone(), placeholder = "Pick a date and time", disabled = false, error, minMessage = "That day has passed.", minTimeMessage = "That time has passed today.", onChange, ...localeOptions }) {
+	const locale = dateLocale(localeOptions);
+	const instant = value ? Math.floor(value.getTime() / MINUTE_MS) * MINUTE_MS : void 0;
+	const wall = instant === void 0 ? void 0 : wallTimeOf(instant, zone);
+	const today = wallTimeOf(Date.now(), zone).day;
+	const start = min?.getTime() ?? Number.NEGATIVE_INFINITY;
+	const firstDay = min && wallTimeOf(start, zone).day;
+	/** The pass of a repeated hour the value is in, kept while the time changes. */
+	const pass = wall && instant !== void 0 ? dayClock(wall.day, zone).instants(wall.minutes).indexOf(instant) : 0;
+	const instantOf = ({ day, minutes }) => {
+		const clock = dayClock(day, zone);
+		const passes = clock.instants(minutes);
+		const same = passes[pass];
+		if (same !== void 0 && same >= start) return same;
+		return passes.find((at) => at >= start) ?? passes[0] ?? clock.afterGap(minutes);
+	};
+	const tooEarly = ({ day }) => firstDay !== void 0 && day < firstDay ? minMessage : minTimeMessage;
+	const refuse = (typed) => instantOf(typed) < start ? tooEarly(typed) : void 0;
+	/** A picked day may leave the time in the past: it then moves to the first one to come. */
+	const upcoming = (picked) => refuse(picked) ? wallTimeOf(Math.ceil(start / STEP_MS) * STEP_MS, zone) : picked;
+	const textOf = ({ day, minutes }) => `${locale.day(day)} · ${locale.time(minutes)}`;
+	return /* @__PURE__ */ jsx(PickerField, {
+		label,
+		icon: /* @__PURE__ */ jsx(Calendar$1, {
+			size: 16,
+			"aria-hidden": true
+		}),
+		text: wall ? textOf(wall) : "",
+		placeholder,
+		disabled,
+		error: error ?? (wall && value && value.getTime() < start ? tooEarly(wall) : void 0),
+		panelLabel: `${label}: calendar and time`,
+		read: (typed) => {
+			const parts = parseTypedDateTime(typed, locale, today, firstDay);
+			const { day = wall?.day ?? today, minutes = wall?.minutes ?? DEFAULT_TIME$1 } = parts ?? {};
+			return parts && {
+				day,
+				minutes
+			};
+		},
+		unreadable: "Type a date and time, like 24 Dec 8:30.",
+		refuse,
+		onCommit: (picked) => onChange(picked && new Date(instantOf(picked))),
+		children: (typed, take) => {
+			const at = typed ?? wall;
+			const { day, minutes } = at ?? upcoming({
+				day: today,
+				minutes: DEFAULT_TIME$1
+			});
+			const clock = dayClock(day, zone);
+			const passes = clock.instants(minutes);
+			const pickDay = (picked) => take(upcoming({
+				day: picked,
+				minutes
+			}));
+			return /* @__PURE__ */ jsxs(Fragment, { children: [
+				/* @__PURE__ */ jsxs("div", {
+					className: "uk-date-time",
+					children: [/* @__PURE__ */ jsx(Calendar, {
+						value: at?.day,
+						shown: day,
+						today,
+						min: firstDay,
+						locale,
+						onPick: pickDay,
+						onToday: () => pickDay(today)
+					}), /* @__PURE__ */ jsx(TimeColumns, {
+						value: minutes,
+						isOff: (of) => !clock.instants(of).some((candidate) => candidate >= start),
+						locale,
+						onPick: (picked) => take({
+							day,
+							minutes: picked
+						})
+					})]
+				}),
+				passes.length === 0 && /* @__PURE__ */ jsxs("p", {
+					className: "uk-date-time__note",
+					role: "status",
+					children: [
+						"The clocks skip ",
+						locale.time(minutes),
+						" that day: it becomes",
+						" ",
+						locale.time(wallTimeOf(clock.afterGap(minutes), zone).minutes),
+						"."
+					]
+				}),
+				!typed && passes.length > 1 && /* @__PURE__ */ jsxs("div", {
+					className: "uk-date-time__note",
+					role: "status",
+					children: [
+						locale.time(minutes),
+						" comes twice that day.",
+						/* @__PURE__ */ jsx(SegmentedControl, {
+							ariaLabel: "Which one",
+							value: instant ?? 0,
+							options: passes.map((candidate, index) => ({
+								value: candidate,
+								label: `${index === 0 ? "First" : "Second"}, ${offsetName(candidate, zone)}`,
+								disabled: candidate < start
+							})),
+							onChange: (picked) => onChange(new Date(picked))
+						})
+					]
+				})
+			] });
+		}
+	});
+}
 // src/components/DebugDock.tsx
 var NARROW_WINDOW_PX = 600;
 var isNarrowWindow = () => window.innerWidth < NARROW_WINDOW_PX;
@@ -795,26 +2095,12 @@ function FieldHint({ children }) {
 		children
 	});
 }
-// src/components/Panel.tsx
-/** Floating surface. Position it from the parent. */
-function Panel({ raised = false, className, ...rest }) {
-	return /* @__PURE__ */ jsx("div", {
-		className: cx("uk-panel", raised && "uk-panel--raised", className),
-		...rest
-	});
-}
 // src/components/Popover.tsx
-/** From the anchor, and from the window edge. */
-var GAP = 8;
-var MARGIN = 8;
 var PLACEMENTS = {
 	"bottom-start": ["bottom", "start"],
 	"bottom-end": ["bottom", "end"],
 	top: ["top", "center"]
 };
-function samePlacement(a, b) {
-	return a !== null && a.side === b.side && a.left === b.left && a.top === b.top && a.originX === b.originX && a.originY === b.originY;
-}
 var PopoverContext = createContext(null);
 /** Closes the popover the component is in (no-op outside one). */
 function usePopoverClose() {
@@ -833,47 +2119,12 @@ function Popover({ trigger, title, kind = "dialog", placement = "bottom-start", 
 	const triggerRef = useRef(null);
 	const panelRef = useRef(null);
 	const panelId = useId();
-	const [placed, setPlaced] = useState(null);
 	const close = useCallback(() => {
 		if (panelRef.current?.contains(document.activeElement)) triggerRef.current?.focus();
 		setOpen(false);
 	}, []);
 	useDismiss(anchorRef, close, open);
-	useLayoutEffect(() => {
-		const anchor = anchorRef.current;
-		const panel = panelRef.current;
-		if (!open || !anchor || !panel) return;
-		const view = anchor.ownerDocument.defaultView ?? window;
-		const place = () => {
-			const from = anchor.getBoundingClientRect();
-			const root = anchor.ownerDocument.documentElement;
-			const [side, align] = PLACEMENTS[placement];
-			const next = placePanel(from, {
-				width: panel.offsetWidth,
-				height: panel.offsetHeight
-			}, side, align, {
-				width: root.clientWidth,
-				height: root.clientHeight
-			}, GAP, MARGIN);
-			const relative = {
-				...next,
-				left: next.left - from.left,
-				top: next.top - from.top
-			};
-			setPlaced((current) => samePlacement(current, relative) ? current : relative);
-		};
-		place();
-		const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(place);
-		observer?.observe(panel);
-		observer?.observe(anchor);
-		view.addEventListener("resize", place);
-		view.addEventListener("scroll", place, true);
-		return () => {
-			observer?.disconnect();
-			view.removeEventListener("resize", place);
-			view.removeEventListener("scroll", place, true);
-		};
-	}, [open, placement]);
+	const placed = usePlacedPanel(anchorRef, panelRef, open, ...PLACEMENTS[placement]);
 	useEffect(() => {
 		if (open) panelRef.current?.querySelector(FOCUSABLE)?.focus();
 	}, [open]);
@@ -1273,49 +2524,6 @@ function FieldGrid({ className, ...rest }) {
 		...rest
 	});
 }
-// src/components/SegmentedControl.tsx
-/**
-* One-of-N choice. Built on native radio inputs, so arrow keys and
-* focus order come from the browser.
-*/
-function SegmentedControl({ label, ariaLabel, options, value, disabled = false, onChange }) {
-	const groupName = useId();
-	const labelId = useId();
-	const group = /* @__PURE__ */ jsx("div", {
-		className: "uk-segmented",
-		role: "radiogroup",
-		"aria-labelledby": label ? labelId : void 0,
-		"aria-label": label ? void 0 : ariaLabel,
-		"aria-disabled": disabled || void 0,
-		children: options.map((option) => {
-			const off = disabled || option.disabled;
-			return /* @__PURE__ */ jsxs("label", {
-				className: "uk-segmented__option",
-				"data-checked": option.value === value || void 0,
-				"data-disabled": off || void 0,
-				children: [/* @__PURE__ */ jsx("input", {
-					type: "radio",
-					className: "uk-segmented__native",
-					name: groupName,
-					checked: option.value === value,
-					disabled: off,
-					"aria-label": option.ariaLabel,
-					onChange: () => onChange(option.value)
-				}), option.label]
-			}, String(option.value));
-		})
-	});
-	if (!label) return group;
-	return /* @__PURE__ */ jsxs("div", {
-		className: "uk-row uk-segmented-row",
-		"aria-disabled": disabled || void 0,
-		children: [/* @__PURE__ */ jsx("span", {
-			id: labelId,
-			className: "uk-row__label",
-			children: label
-		}), group]
-	});
-}
 // src/components/SelectField.tsx
 var TYPE_AHEAD_MS = 500;
 var PAGE = 10;
@@ -1634,6 +2842,45 @@ function TextField({ label, value, placeholder, maxLength, disabled = false, onC
 		})]
 	});
 }
+// src/components/TimeField.tsx
+var DEFAULT_TIME = 480;
+/**
+* A time of day, picked in columns that go round, in steps of 5 minutes, or typed to the minute:
+* "8:37", "0837", "8pm". It knows no day: for one whose clocks may change, use DateTimeField.
+*/
+function TimeField({ label, value, min, placeholder = "Pick a time", disabled = false, error, minMessage = "That time has passed today.", onChange, ...localeOptions }) {
+	const locale = dateLocale(localeOptions);
+	const time = parseIsoTime(value);
+	const first = parseIsoTime(min) ?? 0;
+	const refuse = (picked) => picked < first ? minMessage : void 0;
+	return /* @__PURE__ */ jsx(PickerField, {
+		label,
+		icon: /* @__PURE__ */ jsx(Clock, {
+			size: 16,
+			"aria-hidden": true
+		}),
+		text: time === void 0 ? "" : locale.time(time),
+		placeholder,
+		mono: true,
+		disabled,
+		error: error ?? (time === void 0 ? void 0 : refuse(time)),
+		panelLabel: `${label}: time`,
+		read: (typed) => parseTypedTime(typed, locale),
+		unreadable: "Type a time, like 8:30.",
+		refuse,
+		onCommit: (picked) => onChange(picked === null ? null : toIsoTime(picked)),
+		children: (typed, take) => /* @__PURE__ */ jsx("div", {
+			className: "uk-time-panel",
+			"data-twelve": locale.hours === 12 || void 0,
+			children: /* @__PURE__ */ jsx(TimeColumns, {
+				value: typed ?? time ?? Math.max(DEFAULT_TIME, first),
+				isOff: (minutes) => minutes < first,
+				locale,
+				onPick: take
+			})
+		})
+	});
+}
 // src/components/Toolbar.tsx
 /** Left / Right / Home / End move focus between the bar's own buttons, skipping open popovers. */
 function onToolbarKey(event) {
@@ -1671,4 +2918,4 @@ function ToolbarDivider() {
 		"aria-orientation": "vertical"
 	});
 }
-export { Button, ColorField, ColorPicker, DEFAULT_SWATCHES, DebugDock, FieldGrid, FieldHint, IconButton, Menu, MenuItem, MenuLabel, MenuSeparator, NumberField, Panel, Popover, ReadoutRow, ScrubNumber, Section, SegmentedControl, SelectField, SliderField, Switch, TOOLTIP_DELAY, TOOLTIP_GRACE, TextAreaField, TextField, Toolbar, ToolbarDivider, Tooltip, hexToHsv, hsvToHex, normalizeHex, useDismiss, useNumberScrub, usePopoverClose, useTooltip };
+export { Button, ColorField, ColorPicker, DEFAULT_SWATCHES, DateField, DateTimeField, DebugDock, FieldGrid, FieldHint, IconButton, Menu, MenuItem, MenuLabel, MenuSeparator, NumberField, Panel, Popover, ReadoutRow, ScrubNumber, Section, SegmentedControl, SelectField, SliderField, Switch, TOOLTIP_DELAY, TOOLTIP_GRACE, TextAreaField, TextField, TimeField, Toolbar, ToolbarDivider, Tooltip, hexToHsv, hsvToHex, normalizeHex, useDismiss, useNumberScrub, usePopoverClose, useTooltip };

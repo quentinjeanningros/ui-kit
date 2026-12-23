@@ -1,0 +1,7 @@
+.uk-time-panel {
+  width: 174px;
+}
+
+.uk-time-panel[data-twelve] {
+  width: 214px;
+}

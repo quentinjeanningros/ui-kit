@@ -90,6 +90,22 @@ Motion follows the system's reduced-motion setting. For an app-level setting tha
 `document.documentElement.dataset.motion` to `"full"` or `"reduced"`; remove it to follow the system
 again.
 
+### Dates and times
+
+```tsx
+<DateField label="Send on" value={day} min="2026-12-23" onChange={setDay} />
+<TimeField label="Send at" value={time} onChange={setTime} />
+<DateTimeField label="Send later" value={date} min={now} onChange={setDate} />
+```
+
+`DateField` holds `"2026-12-24"`, `TimeField` `"08:00"`, and `DateTimeField` a `Date`; all are `null`
+when empty. Use `DateTimeField` to plan something: only an instant tells apart the two passes of an
+hour the clocks go through twice.
+
+Language, first day of the week and AM/PM come from the browser's locale. A browser does not tell
+when the user changed the first day or the clock in the system's own settings: an app that knows
+passes `weekStart` (0 for Sunday) and `hours` (12 or 24).
+
 ### Colour
 
 The interface is pure gray (R = G = B), so it never tints the content it edits. The one hue is the

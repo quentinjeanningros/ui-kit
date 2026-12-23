@@ -14,6 +14,7 @@ import {
   SliderField,
   Switch,
 } from "../../src";
+import { DateTimeDemo } from "./DateTimeDemo";
 import { Inspector } from "./Inspector";
 import { Palette } from "./Palette";
 import { States } from "./States";
@@ -186,6 +187,14 @@ export function App() {
           intro="Generic editor primitives. Arrow keys move inside the toolbar and menus; Escape closes and returns focus."
         >
           <ToolbarDemo />
+        </Block>
+
+        <Block
+          id="date-time"
+          title="Date and time"
+          intro="Pick or type: 24 12, 24 Dec, tomorrow, mon, 8:37, 8pm. Down goes into the popover, Enter confirms, Escape closes."
+        >
+          <DateTimeDemo />
         </Block>
 
         <Block

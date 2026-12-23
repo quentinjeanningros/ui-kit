@@ -1,0 +1,187 @@
+/* The header, and the weeks and months that scroll below it (CalendarWeeks, CalendarMonths). */
+.uk-calendar {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 264px;
+}
+
+.uk-calendar__header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.uk-calendar__title.uk-button {
+  gap: var(--space-1);
+  margin-right: auto;
+  padding-inline: var(--space-2);
+  color: var(--color-text);
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.uk-calendar__title[aria-expanded="true"] {
+  background: var(--color-field-hover);
+}
+
+.uk-calendar__title > svg {
+  color: var(--color-text-muted);
+}
+
+.uk-calendar__today.uk-button {
+  font-size: var(--text-md);
+}
+
+.uk-calendar__weekdays {
+  display: flex;
+  gap: 2px;
+}
+
+.uk-calendar__weekdays > span {
+  width: 36px;
+  color: var(--color-text-subtle);
+  font-size: var(--text-xs);
+  text-align: center;
+}
+
+/* The margin gives the focus rings room inside the clipped box. */
+.uk-calendar__weeks,
+.uk-calendar__years {
+  position: relative;
+  margin-inline: calc(-1 * var(--space-1));
+  padding-inline: var(--space-1);
+  overflow-y: scroll;
+  overscroll-behavior: contain;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+}
+
+.uk-calendar__weeks,
+.uk-calendar__years {
+  @variant reduced {
+    scroll-behavior: auto;
+  }
+}
+
+.uk-calendar__weeks {
+  height: 250px;
+  margin-top: var(--space-2);
+  mask-image: linear-gradient(transparent, #000 28px, #000 calc(100% - 28px), transparent);
+}
+
+.uk-calendar__years {
+  height: 282px;
+  mask-image: linear-gradient(#000 calc(100% - 40px), transparent);
+}
+
+.uk-calendar__week,
+.uk-calendar__year {
+  position: absolute;
+  display: flex;
+}
+
+.uk-calendar__week {
+  gap: 2px;
+}
+
+.uk-calendar__year {
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 6px;
+}
+
+.uk-calendar__year-name {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.uk-calendar__months {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.uk-calendar__day,
+.uk-calendar__month {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-text);
+  font-size: var(--text-md);
+  font-variant-numeric: tabular-nums;
+}
+
+.uk-calendar__day {
+  width: 36px;
+}
+
+.uk-calendar__month {
+  width: 60px;
+  height: 40px;
+}
+
+.uk-calendar__day[data-outside] {
+  color: var(--color-text-subtle);
+}
+
+.uk-calendar__day:has(> .uk-calendar__month-mark) {
+  padding-top: 10px;
+}
+
+.uk-calendar__month-mark {
+  position: absolute;
+  top: 2px;
+  color: var(--color-accent);
+  font-size: var(--text-2xs);
+  font-weight: 600;
+}
+
+:is(.uk-calendar__day, .uk-calendar__month):hover {
+  background: var(--color-field-hover);
+}
+
+:is(.uk-calendar__day, .uk-calendar__month):active {
+  background: var(--color-field-active);
+}
+
+.uk-calendar__day[aria-current="date"] {
+  box-shadow: inset 0 0 0 1px var(--color-accent);
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+:is(.uk-calendar__day, .uk-calendar__month)[aria-disabled="true"] {
+  background: transparent;
+  color: var(--color-text-subtle);
+  opacity: var(--opacity-disabled);
+  cursor: not-allowed;
+}
+
+:is(.uk-calendar__day, .uk-calendar__month)[aria-selected="true"] {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.uk-calendar__day[aria-selected="true"] {
+  font-weight: 600;
+}
+
+:is(.uk-calendar__day, .uk-calendar__month)[aria-selected="true"]:hover {
+  background: var(--color-accent-hover);
+}
+
+.uk-calendar__day[aria-selected="true"] > .uk-calendar__month-mark {
+  color: inherit;
+}
+
+:is(.uk-calendar__day, .uk-calendar__month):focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 0;
+}

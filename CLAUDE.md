@@ -49,8 +49,13 @@ source of truth. The `showcase/` app stands in for the Paper component page.
 - `src/components/Name.tsx` + `Name.css`: one component per file, classes prefixed `uk-`
   (`uk-name`, `uk-name__part`, `uk-name--variant`). Rows share `Field.css` (`uk-row`,
   `uk-row__label`, `uk-row__value`, `uk-row__input`).
-- `src/hooks/`: `useNumberScrub` (drag / type / keys for every number control), `useDismiss`.
-- `src/lib/`: pure helpers (math, color, cx) with tests.
+- `PickerField` is the shell of the date and time fields (typed text, popover, message); `Calendar`,
+  `TimeColumns` and their parts are internal, not exported.
+- `src/hooks/`: `useNumberScrub` (drag / type / keys for every number control), `useDismiss`,
+  `usePlacedPanel` (where a popover goes), `useRowWindow` (a long list that draws only what shows).
+- `src/lib/`: pure helpers (math, color, cx, dates) with tests. Days are whole numbers (`days.ts`),
+  never `Date`; only `zone.ts` knows time zones and clock changes; `dateLocale.ts` holds what `Intl`
+  tells of a language.
 - `src/styles/`: `theme.css` (the tokens as plain `:root` properties, then their Tailwind
   `@theme inline reference` map; shipped raw as `dist/theme.css` for apps on Tailwind), `base.css` (defaults scoped to `uk-` elements: box sizing, type,
   focus ring), `centre.css` (after the components: the one rule that puts `--text-drop` above the

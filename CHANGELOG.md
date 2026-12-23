@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.13.0
+
+- `DateField`: a day, typed ("24 12", "24 Dec", "tomorrow", "mon") or picked in a calendar whose
+  weeks scroll without end, with a quick jump by month and year. `min` turns earlier days off.
+- `TimeField`: a time, typed to the minute or picked in columns that go round in steps of 5.
+- `DateTimeField`: both in one field and one popover. Its value is a `Date`, so the day the clocks
+  change is exact: the hour they skip is off, and for the hour they repeat it asks which one.
+  `timeZone` sets another zone than the system's.
+- All three follow the browser's language and region: first day of the week, AM/PM or 24 hours,
+  names and order. `locale`, `weekStart` and `hours` override them. No date library is used.
+- New token `--color-calendar`: the panel of these fields.
+
 ## 0.12.1
 
 - On screens at 2x and above, 12px and 16px text in one-line boxes (buttons, segmented controls,

@@ -173,6 +173,8 @@
   --color-frame-edge: rgb(255 255 255 / 0.1);
   --shadow-panel: 0 12px 40px rgb(0 0 0 / 0.5), 0 0 0 1px var(--color-border);
   --color-tooltip: var(--color-field);
+  /* The panel of the date and time fields. */
+  --color-calendar: var(--color-board);
   --shadow-tooltip: 0 4px 12px rgb(0 0 0 / 0.4), 0 0 0 1px var(--color-frame-edge);
 }
 
@@ -208,6 +210,7 @@
   --color-frame-edge: rgb(0 0 0 / 0.12);
   --shadow-panel: 0 12px 40px rgb(0 0 0 / 0.12), 0 0 0 1px var(--color-border);
   --color-tooltip: var(--color-surface-raised);
+  --color-calendar: var(--color-surface-raised);
   --shadow-tooltip: 0 4px 12px rgb(0 0 0 / 0.1), 0 0 0 1px var(--color-frame-edge);
 }
 
@@ -279,6 +282,7 @@
   --color-board: var(--color-board);
   --color-frame-edge: var(--color-frame-edge);
   --color-tooltip: var(--color-tooltip);
+  --color-calendar: var(--color-calendar);
 
   --color-dusk-1: var(--palette-dusk-1);
   --color-dusk-2: var(--palette-dusk-2);

@@ -1,0 +1,104 @@
+.uk-time {
+  position: relative;
+  display: flex;
+  flex: none;
+  justify-content: center;
+  gap: 2px;
+  height: 180px;
+  padding: 0 var(--space-2);
+}
+
+.uk-time__band {
+  position: absolute;
+  inset: 72px 0;
+  border-radius: 8px;
+  background: var(--color-field-fill);
+}
+
+.uk-time:has(> .uk-time__column:focus-visible) > .uk-time__band {
+  outline: 2px solid var(--color-focus);
+}
+
+.uk-time__column {
+  position: relative;
+  width: 48px;
+  overflow: clip;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  mask-image: linear-gradient(transparent, #000 40px, #000 calc(100% - 40px), transparent);
+}
+
+/* The band draws the focus of its columns. */
+.uk-time__column:focus,
+.uk-time__column:focus-visible {
+  outline: none;
+}
+
+.uk-time[data-twelve] > .uk-time__column:last-child {
+  width: 44px;
+  margin-left: 10px;
+}
+
+.uk-time__strip {
+  position: absolute;
+  inset: 72px 0 auto;
+}
+
+.uk-time__strip[data-slides] {
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.uk-time__strip[data-slides] {
+  @variant reduced {
+    transition: none;
+  }
+}
+
+.uk-time__row {
+  position: absolute;
+  inset-inline: 0;
+  display: grid;
+  place-items: center;
+  height: 36px;
+  color: var(--color-text-subtle);
+  font-family: var(--font-mono);
+  font-size: var(--text-md);
+  white-space: nowrap;
+}
+
+.uk-time__row[data-near] {
+  color: var(--color-text-muted);
+}
+
+.uk-time__row:hover {
+  color: var(--color-text);
+}
+
+.uk-time__row:active {
+  color: var(--color-accent);
+}
+
+.uk-time__row[aria-disabled="true"] {
+  color: var(--color-text-subtle);
+  opacity: var(--opacity-disabled);
+  cursor: not-allowed;
+}
+
+.uk-time__row[aria-selected="true"] {
+  color: var(--color-text);
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+
+.uk-time__column:focus-visible .uk-time__row[aria-selected="true"] {
+  color: var(--color-accent);
+}
+
+.uk-time__colon {
+  position: relative;
+  align-self: center;
+  color: var(--color-text-subtle);
+  font-family: var(--font-mono);
+  font-size: var(--text-lg);
+}

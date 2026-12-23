@@ -3,6 +3,8 @@ import type { ReactNode } from "react";
 import {
   Button,
   ColorField,
+  DateField,
+  DateTimeField,
   IconButton,
   Menu,
   MenuItem,
@@ -14,6 +16,7 @@ import {
   SliderField,
   Switch,
   TextField,
+  TimeField,
 } from "../../src";
 
 type State = "rest" | "hover" | "active" | "focus" | "disabled";
@@ -112,6 +115,29 @@ const CONTROLS: readonly Control[] = [
     name: "ColorField",
     render: (disabled) => (
       <ColorField label="Fill" value="#2f6fe4" disabled={disabled} onChange={noop} />
+    ),
+  },
+  {
+    name: "DateField",
+    render: (disabled) => (
+      <DateField label="Date" value="2026-12-24" disabled={disabled} onChange={noop} />
+    ),
+  },
+  {
+    name: "TimeField",
+    render: (disabled) => (
+      <TimeField label="Time" value="08:00" disabled={disabled} onChange={noop} />
+    ),
+  },
+  {
+    name: "DateTimeField",
+    render: (disabled) => (
+      <DateTimeField
+        label="Date and time"
+        value={new Date(2026, 11, 24, 8)}
+        disabled={disabled}
+        onChange={noop}
+      />
     ),
   },
   {

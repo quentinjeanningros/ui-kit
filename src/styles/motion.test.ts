@@ -25,6 +25,8 @@ describe("Reduced motion styles", () => {
     expect(rules).toEqual([
       ":is(.uk-switch, .uk-switch__thumb) { transition: none; }",
       ".uk-popover__panel { animation: uk-popover-fade var(--duration-exit) linear; }",
+      ":is(.uk-calendar__weeks, .uk-calendar__years) { scroll-behavior: auto; }",
+      ".uk-time__strip[data-slides] { transition: none; }",
       ":is(.uk-dock, :root:is([data-dock-left-motion], [data-dock-right-motion]) body) { transition: none; }",
       ':is(.uk-tooltip, .uk-tooltip[data-state="closed"]) { animation: none; }',
     ]);

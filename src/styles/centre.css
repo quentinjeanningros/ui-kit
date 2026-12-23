@@ -11,6 +11,10 @@
 .uk-row__value,
 .uk-row__input,
 .uk-picker__hex-input,
+.uk-picker-field__input,
+.uk-time__row,
+.uk-calendar__month,
+.uk-calendar__day:not(:has(> .uk-calendar__month-mark)),
 .uk-tooltip:not([data-wrap]) {
   padding-block: var(--text-drop) 0;
 }

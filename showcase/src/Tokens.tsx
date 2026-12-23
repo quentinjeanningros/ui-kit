@@ -30,6 +30,7 @@ const COLORS = [
   "board",
   "frame-edge",
   "tooltip",
+  "calendar",
 ].map((name) => `--color-${name}`);
 
 /** Text tokens shown as a sample on the fill they are made for. */
