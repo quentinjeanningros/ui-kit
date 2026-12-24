@@ -16,6 +16,14 @@
 - A menu or popover whose content changes size while open moves in the same frame: it no longer
   shows for one frame at its old place.
 
+## 0.15.0
+
+- Time columns can be dragged with the mouse, a finger or a pen. They glide a little and settle on the nearest time that can be chosen; with reduced motion they settle at once.
+- Calendar: the 1st of a month is a plain number like the other days, so no number moves while scrolling. Screen readers still hear the month.
+- Menus and popovers that change size while open move to their place before the paint.
+- Late in an hour the minute columns always offer a time, also after 23:55.
+- `useNumberScrub`: a second finger or a missed release no longer cuts or sticks a drag.
+
 ## 0.14.0
 
 - `DateTimePicker`: a day and a time picked in place, always open, for a sheet. It is made of the
