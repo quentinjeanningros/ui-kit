@@ -3124,13 +3124,20 @@ function SelectField({ label, value, options, disabled = false, onChange }) {
 	});
 }
 // src/hooks/useOnScreen.ts
-/** Whether any of the element is in view, in a page that is itself visible. */
+/**
+* Whether any of the element is in view, in a page that is itself visible. Without
+* IntersectionObserver (an old browser, an app's tests) it counts as in view.
+*/
 function useOnScreen(ref) {
 	const [inView, setInView] = useState(false);
 	const [pageVisible, setPageVisible] = useState(true);
 	useEffect(() => {
 		const element = ref.current;
 		if (!element) return;
+		if (typeof IntersectionObserver === "undefined") {
+			setInView(true);
+			return;
+		}
 		const observer = new IntersectionObserver((entries) => setInView(entries.at(-1)?.isIntersecting ?? false));
 		observer.observe(element);
 		return () => observer.disconnect();
@@ -3173,6 +3180,7 @@ function useSkeletonPhase(loading) {
 	return phase;
 }
 // src/components/Skeleton.tsx
+var SWEEP = "uk-skeleton-sweep";
 /** A bar for one line of text, as tall as a line at the font size around it. */
 function SkeletonLine({ width = "100%", className, style, ...rest }) {
 	return /* @__PURE__ */ jsx("span", {
@@ -3226,16 +3234,20 @@ function SkeletonBlock({ width, height, className, style, ...rest }) {
 * The parts of one loading region, in any layout, with one dithered band sweeping across them.
 * The band rests off screen and in a hidden page. `SkeletonGate` brings its own.
 */
-function Skeleton({ phase = "shown", className, ...rest }) {
+function Skeleton({ phase = "shown", className, onAnimationStart, ...rest }) {
 	const ref = useRef(null);
 	const onScreen = useOnScreen(ref);
 	return /* @__PURE__ */ jsx("div", {
 		ref,
 		"aria-hidden": "true",
+		inert: true,
 		className: cx("uk-skeleton", className),
 		"data-state": phase,
 		"data-sweep": onScreen && phase !== "waiting" || void 0,
-		onAnimationStart: joinSweep,
+		onAnimationStart: (event) => {
+			joinSweep(event);
+			onAnimationStart?.(event);
+		},
 		...rest
 	});
 }
@@ -3244,7 +3256,7 @@ function Skeleton({ phase = "shown", className, ...rest }) {
 * fade to the content. From the start the skeleton holds its room, so nothing around it moves.
 */
 function SkeletonGate({ loading, skeleton, error, className, children, ...rest }) {
-	const failed = error !== void 0 && error !== null && error !== false;
+	const failed = Boolean(error);
 	const phase = useSkeletonPhase(loading && !failed);
 	const settled = phase === "leaving" || phase === "done";
 	return /* @__PURE__ */ jsxs("div", {
@@ -3264,10 +3276,18 @@ function SkeletonGate({ loading, skeleton, error, className, children, ...rest }
 function bandHeight(height) {
 	return height ? { "--uk-skeleton-height": `${height}px` } : {};
 }
-/** Parts that mount later join the sweep under way: every band runs on the page's own clock. */
+/**
+* Parts that mount later join the sweep under way: every band runs on the page's own clock. The
+* first band to start sets the whole region at once, as each change of a start time costs a style
+* pass at the next read.
+*/
 function joinSweep(event) {
-	if (event.animationName !== "uk-skeleton-sweep" || !(event.target instanceof Element)) return;
-	for (const animation of event.target.getAnimations({ subtree: true })) if (animation instanceof CSSAnimation && animation.animationName === event.animationName) animation.startTime = 0;
+	if (event.animationName !== SWEEP || !(event.target instanceof Element)) return;
+	if (sweepsOf(event.target).every((sweep) => sweep.startTime === 0)) return;
+	for (const sweep of sweepsOf(event.currentTarget)) sweep.startTime = 0;
+}
+function sweepsOf(element) {
+	return element.getAnimations({ subtree: true }).filter((animation) => animation instanceof CSSAnimation).filter((animation) => animation.animationName === SWEEP);
 }
 // src/components/SliderField.tsx
 /**

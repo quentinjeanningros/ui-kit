@@ -32,7 +32,7 @@ export interface SkeletonProps extends Omit<ComponentProps<"div">, "ref"> {
  * The parts of one loading region, in any layout, with one dithered band sweeping across them.
  * The band rests off screen and in a hidden page. `SkeletonGate` brings its own.
  */
-export declare function Skeleton({ phase, className, ...rest }: SkeletonProps): import("react").JSX.Element;
+export declare function Skeleton({ phase, className, onAnimationStart, ...rest }: SkeletonProps): import("react").JSX.Element;
 export interface SkeletonGateProps extends Omit<ComponentProps<"div">, "children"> {
     loading: boolean;
     /** Skeleton parts, laid out like the content. */

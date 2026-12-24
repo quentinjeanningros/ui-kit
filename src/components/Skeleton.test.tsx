@@ -291,25 +291,36 @@ describe("Skeleton sweep", () => {
     expect(sweeps()).toBe(true);
   });
 
-  test("a part's band joins the page's clock when it starts", () => {
+  test("the first band to start puts the whole region on the page's clock, once", () => {
     class FakeCSSAnimation {
-      startTime = 1234;
+      setStart = vi.fn();
       constructor(readonly animationName: string) {}
+      get startTime() {
+        return this.setStart.mock.lastCall?.[0] ?? 1234;
+      }
+      set startTime(time: number) {
+        this.setStart(time);
+      }
     }
     vi.stubGlobal("CSSAnimation", FakeCSSAnimation);
     const onAnimationStart = vi.fn();
     render(
       <Skeleton onAnimationStart={onAnimationStart}>
-        <SkeletonLine data-testid="line" />
+        <SkeletonLine data-testid="first" />
+        <SkeletonLine data-testid="second" />
       </Skeleton>,
     );
-    const line = screen.getByTestId("line");
-    const band = new FakeCSSAnimation("uk-skeleton-sweep");
+    const [first, second] = [screen.getByTestId("first"), screen.getByTestId("second")];
+    const bands = [first, second].map(() => new FakeCSSAnimation("uk-skeleton-sweep"));
     const other = new FakeCSSAnimation("app-pulse");
-    Object.assign(line, { getAnimations: () => [band, other] });
-    fireEvent.animationStart(line, { animationName: "uk-skeleton-sweep" });
-    expect([band.startTime, other.startTime]).toEqual([0, 1234]);
-    expect(onAnimationStart).toHaveBeenCalledOnce();
+    Object.assign(first, { getAnimations: () => [bands[0]] });
+    Object.assign(second, { getAnimations: () => [bands[1]] });
+    Object.assign(skeleton() ?? {}, { getAnimations: () => [...bands, other] });
+    fireEvent.animationStart(first, { animationName: "uk-skeleton-sweep" });
+    fireEvent.animationStart(second, { animationName: "uk-skeleton-sweep" });
+    expect(bands.map((band) => band.setStart.mock.calls)).toEqual([[[0]], [[0]]]);
+    expect(other.setStart).not.toHaveBeenCalled();
+    expect(onAnimationStart).toHaveBeenCalledTimes(2);
   });
 });
 

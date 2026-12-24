@@ -9,6 +9,8 @@ import { useOnScreen } from "../hooks/useOnScreen";
 import { type SkeletonPhase, useSkeletonPhase } from "../hooks/useSkeletonPhase";
 import { cx } from "../lib/cx";
 
+const SWEEP = "uk-skeleton-sweep";
+
 type PartProps = Omit<ComponentProps<"span">, "children">;
 
 export interface SkeletonLineProps extends PartProps {
@@ -152,12 +154,20 @@ function bandHeight(height: number | undefined): CSSProperties {
   return height ? ({ "--uk-skeleton-height": `${height}px` } as CSSProperties) : {};
 }
 
-/** Parts that mount later join the sweep under way: every band runs on the page's own clock. */
+/**
+ * Parts that mount later join the sweep under way: every band runs on the page's own clock. The
+ * first band to start sets the whole region at once, as each change of a start time costs a style
+ * pass at the next read.
+ */
 function joinSweep(event: AnimationEvent<HTMLElement>) {
-  if (event.animationName !== "uk-skeleton-sweep" || !(event.target instanceof Element)) return;
-  for (const animation of event.target.getAnimations({ subtree: true })) {
-    if (animation instanceof CSSAnimation && animation.animationName === event.animationName) {
-      animation.startTime = 0;
-    }
-  }
+  if (event.animationName !== SWEEP || !(event.target instanceof Element)) return;
+  if (sweepsOf(event.target).every((sweep) => sweep.startTime === 0)) return;
+  for (const sweep of sweepsOf(event.currentTarget)) sweep.startTime = 0;
+}
+
+function sweepsOf(element: Element): CSSAnimation[] {
+  return element
+    .getAnimations({ subtree: true })
+    .filter((animation) => animation instanceof CSSAnimation)
+    .filter((animation) => animation.animationName === SWEEP);
 }
