@@ -105,7 +105,8 @@ again.
 
 `Checkbox` is controlled, like `Switch`. `indeterminate` shows the box as partly on
 (`aria-checked="mixed"`) whatever `checked` says, and a click then calls `onChange(true)`: the app
-turns everything under it on. The whole row is clickable. Without a `label`, give it an `ariaLabel`.
+turns everything under it on. The whole row is clickable. A `label` or an `ariaLabel` is
+required.
 
 ### Dates and times
 

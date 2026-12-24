@@ -56,6 +56,13 @@ describe("Checkbox", () => {
     expect(box.getAttribute("aria-checked")).toBe("false");
   });
 
+  test.each(["Star", "Gmail only"])("a click on the row's %s calls onChange once", (text) => {
+    const onChange = vi.fn();
+    render(<Checkbox label="Star" description="Gmail only" checked={false} onChange={onChange} />);
+    fireEvent.click(screen.getByText(text));
+    expect(onChange).toHaveBeenCalledExactlyOnceWith(true);
+  });
+
   test("a click on a partly on box turns it on", () => {
     const onChange = vi.fn();
     render(<Toggle mixed onChange={onChange} />);
@@ -97,6 +104,12 @@ describe("Checkbox", () => {
     expect(container.querySelector("label")).toBeNull();
   });
 
+  test("needs a label or an aria-label", () => {
+    // @ts-expect-error a checkbox without a name
+    render(<Checkbox checked={false} onChange={noop} />);
+    expect(screen.getByRole("checkbox", { name: "" })).toBeDefined();
+  });
+
   test("does nothing and is not focusable when disabled", () => {
     const onChange = vi.fn();
     const { container } = render(<Toggle disabled onChange={onChange} />);
@@ -119,6 +132,18 @@ describe("Checkbox", () => {
     expect(css).toMatch(
       /\.uk-checkbox,\s*\.uk-checkbox__tick,\s*\.uk-checkbox__dash \{\s*@variant reduced \{\s*transition: none;/,
     );
+  });
+
+  test("a long word wraps instead of leaving the row", () => {
+    expect(css).toMatch(/\.uk-checkbox-row__text \{[^}]*overflow-wrap: anywhere;/);
+  });
+
+  test("draws its box in the system's colours when colours are forced", () => {
+    const forced = css.slice(css.indexOf("@media (forced-colors: active)"));
+    expect(forced).toContain("forced-color-adjust: none");
+    expect(forced).toContain("--color-text-subtle: ButtonText");
+    expect(forced).toContain("--color-accent: Highlight;");
+    expect(forced).toContain("--color-on-accent: HighlightText");
   });
 
   test("the mark lets clicks through to the native input", () => {

@@ -853,6 +853,7 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 .uk-checkbox-row__description {
   color: var(--color-text-subtle);
@@ -895,6 +896,18 @@
 }
 .uk-checkbox__native:disabled {
   cursor: not-allowed;
+}
+@media (forced-colors: active) {
+  .uk-checkbox {
+    --color-text-subtle: ButtonText;
+    --color-text-muted: Highlight;
+    --color-field-hover: Canvas;
+    --color-accent: Highlight;
+    --color-accent-hover: Highlight;
+    --color-on-accent: HighlightText;
+    --color-focus: Highlight;
+    forced-color-adjust: none;
+  }
 }
 .uk-color__row[aria-expanded="true"] {
   background: var(--color-field-hover);
