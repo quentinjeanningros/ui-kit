@@ -1996,9 +1996,9 @@ function TimeColumn({ label, value, valueAt, size, format, isOff, onPick }) {
 		}));
 	};
 	const step = (direction) => {
-		for (let offset = 1; offset < size; offset += 1) {
+		for (let offset = 1; offset <= size; offset += 1) {
 			const next = valueAt(offset * direction);
-			if (next === void 0) return;
+			if (next === void 0 || next === value) return;
 			if (!isOff(next)) return onPick(next);
 		}
 	};
@@ -2645,6 +2645,7 @@ function scrubValue(raw, dx, span, min, max, fine) {
 * Up/Down for big steps, Home/End for min/max, Escape to cancel typing.
 * Spread `targetProps` on the always-mounted focusable element; render an
 * input with `inputProps` next to it (never inside it) while `editing`.
+* A move with no button down means the release was missed: the drag ends there.
 */
 function useNumberScrub({ value, min, max, step = 1, disabled = false, onChange, pixelsPerRange }) {
 	const [editing, setEditing] = useState(false);
@@ -2699,6 +2700,7 @@ function useNumberScrub({ value, min, max, step = 1, disabled = false, onChange,
 			onPointerMove: (event) => {
 				const state = drag.current;
 				if (!state || state.pointerId !== event.pointerId) return;
+				if (event.buttons === 0) return endDrag();
 				const dx = event.clientX - state.lastX;
 				state.lastX = event.clientX;
 				state.travelled += Math.abs(dx);

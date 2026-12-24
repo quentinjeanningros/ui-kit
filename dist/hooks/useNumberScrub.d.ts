@@ -21,6 +21,7 @@ export declare function scrubValue(raw: number, dx: number, span: number, min: n
  * Up/Down for big steps, Home/End for min/max, Escape to cancel typing.
  * Spread `targetProps` on the always-mounted focusable element; render an
  * input with `inputProps` next to it (never inside it) while `editing`.
+ * A move with no button down means the release was missed: the drag ends there.
  */
 export declare function useNumberScrub<T extends HTMLElement>({ value, min, max, step, disabled, onChange, pixelsPerRange, }: NumberScrubOptions): {
     editing: boolean;

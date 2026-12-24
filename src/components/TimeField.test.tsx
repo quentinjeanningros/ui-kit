@@ -119,6 +119,29 @@ describe("TimeField", () => {
     expect(input().value).toBe(min);
   });
 
+  test("Down from the last minute goes round to the only other one left", () => {
+    render(<Field value="14:59" min="14:57" />);
+    fireEvent.click(input());
+    press("Minute", "ArrowDown");
+    expect(input().value).toBe("14:57");
+    onChange.mockReset();
+    press("Minute", "ArrowDown");
+    press("Minute", "ArrowUp");
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  test.each([
+    { min: "23:57", value: "08:00", key: "ArrowDown", takes: "11:57 PM" },
+    { min: "23:57", value: "23:00", key: "ArrowUp", takes: "11:00 PM" },
+    { min: "11:57", value: "20:00", key: "ArrowUp", takes: "11:57 AM" },
+    { min: "12:57", value: "00:00", key: "ArrowDown", takes: "12:57 PM" },
+  ])("on 12 hours from $min on, $key in AM / PM at $value gives $takes", (row) => {
+    render(<Field value={row.value} min={row.min} locale="en-US" />);
+    fireEvent.click(input());
+    press("AM / PM", row.key);
+    expect(input().value).toBe(row.takes);
+  });
+
   test("the last hour of the day is offered, with its last minutes", () => {
     render(<Field value="08:00" min="23:57" />);
     fireEvent.click(input());
@@ -273,6 +296,25 @@ describe("Dragging a time column", () => {
     drag("Minute", 2);
     expect(onChange).toHaveBeenCalledExactlyOnceWith("23:57");
     expect(chosen("Minute")).toBe(middle("Minute"));
+  });
+
+  test.each([-3, 1, 3])("from 23:59 on, 23:58 dragged by %i settles on it", (rows) => {
+    open({ value: "23:58", min: "23:59" });
+    drag("Minute", rows);
+    expect(onChange).toHaveBeenCalledExactlyOnceWith("23:59");
+    expect(chosen("Minute")).toBe(middle("Minute"));
+  });
+
+  test("a minimum that reaches the last minutes during a drag counts at the release", () => {
+    const { rerender } = render(
+      <TimeField label="Send at" value="14:50" min="14:50" onChange={onChange} />,
+    );
+    fireEvent.click(input());
+    pointer(column("Minute"), "down", 90, 0);
+    pointer(column("Minute"), "move", 90 - ROW, 500);
+    rerender(<TimeField label="Send at" value="14:50" min="14:56" onChange={onChange} />);
+    pointer(column("Minute"), "up", 90 - ROW, 2000);
+    expect(onChange).toHaveBeenCalledExactlyOnceWith("14:56");
   });
 
   test("a whole turn lands on the same value without going back", () => {

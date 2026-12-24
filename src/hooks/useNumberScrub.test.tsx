@@ -104,7 +104,8 @@ describe("pointer", () => {
   const drag = (target: HTMLElement, xs: number[], init: object = {}) => {
     const [first = 0, ...rest] = xs;
     fireEvent.pointerDown(target, { pointerId: 1, button: 0, clientX: first });
-    for (const x of rest) fireEvent.pointerMove(target, { pointerId: 1, clientX: x, ...init });
+    for (const x of rest)
+      fireEvent.pointerMove(target, { pointerId: 1, buttons: 1, clientX: x, ...init });
     fireEvent.pointerUp(target, { pointerId: 1, clientX: xs.at(-1) });
   };
 
@@ -115,9 +116,9 @@ describe("pointer", () => {
     );
     const field = screen.getByRole("slider", { name: "X" });
     fireEvent.pointerDown(field, { pointerId: 1, button: 0, clientX: 0 });
-    fireEvent.pointerMove(field, { pointerId: 1, clientX: 2 });
+    fireEvent.pointerMove(field, { pointerId: 1, buttons: 1, clientX: 2 });
     expect(onChange).not.toHaveBeenCalled();
-    fireEvent.pointerMove(field, { pointerId: 1, clientX: 14 });
+    fireEvent.pointerMove(field, { pointerId: 1, buttons: 1, clientX: 14 });
     fireEvent.pointerUp(field, { pointerId: 1, clientX: 14 });
     expect(onChange).toHaveBeenLastCalledWith(12);
     expect(screen.queryByRole("textbox")).toBeNull();
@@ -136,10 +137,10 @@ describe("pointer", () => {
     const onChange = vi.fn();
     render(<Slider onChange={onChange} />);
     fireEvent.pointerDown(slider(), { pointerId: 1, button: 0, clientX: 0 });
-    fireEvent.pointerMove(slider(), { pointerId: 1, clientX: 10 });
+    fireEvent.pointerMove(slider(), { pointerId: 1, buttons: 1, clientX: 10 });
     fireEvent.lostPointerCapture(slider(), { pointerId: 1 });
     onChange.mockClear();
-    fireEvent.pointerMove(slider(), { pointerId: 1, clientX: 40 });
+    fireEvent.pointerMove(slider(), { pointerId: 1, buttons: 1, clientX: 40 });
     expect(onChange).not.toHaveBeenCalled();
     expect(slider().closest("[data-active]")).toBeNull();
   });
@@ -153,15 +154,29 @@ describe("pointer", () => {
       );
       const field = screen.getByRole("slider", { name: "X" });
       fireEvent.pointerDown(field, { pointerId: 1, button: 0, clientX: 0 });
-      fireEvent.pointerMove(field, { pointerId: 1, clientX: 10 });
+      fireEvent.pointerMove(field, { pointerId: 1, buttons: 1, clientX: 10 });
       fireEvent.pointerDown(field, { pointerId: 2, button: 0, clientX: 80 });
-      fireEvent.pointerMove(field, { pointerId: 2, clientX: 90 });
+      fireEvent.pointerMove(field, { pointerId: 2, buttons: 1, clientX: 90 });
       fireEvent[kind](field, { pointerId: 2 });
       expect(onChange).toHaveBeenCalledExactlyOnceWith(10);
-      fireEvent.pointerMove(field, { pointerId: 1, clientX: 30 });
+      fireEvent.pointerMove(field, { pointerId: 1, buttons: 1, clientX: 30 });
       expect(onChange).toHaveBeenLastCalledWith(30);
     },
   );
+
+  test("a move with nothing pressed ends a drag whose release was missed", () => {
+    const onChange = vi.fn();
+    render(<Slider onChange={onChange} />);
+    fireEvent.pointerDown(slider(), { pointerId: 1, button: 0, buttons: 1, clientX: 0 });
+    fireEvent.pointerMove(slider(), { pointerId: 1, buttons: 1, clientX: 10 });
+    onChange.mockClear();
+    fireEvent.pointerMove(slider(), { pointerId: 1, buttons: 0, clientX: 40 });
+    expect(onChange).not.toHaveBeenCalled();
+    expect(slider().closest("[data-active]")).toBeNull();
+    fireEvent.pointerDown(slider(), { pointerId: 2, button: 0, buttons: 1, clientX: 0 });
+    fireEvent.pointerMove(slider(), { pointerId: 2, buttons: 1, clientX: -10 });
+    expect(onChange).toHaveBeenCalledExactlyOnceWith(0);
+  });
 
   test("a press without a drag does not change the value", () => {
     const onChange = vi.fn();

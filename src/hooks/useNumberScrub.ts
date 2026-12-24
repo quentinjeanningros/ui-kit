@@ -44,6 +44,7 @@ export function scrubValue(
  * Up/Down for big steps, Home/End for min/max, Escape to cancel typing.
  * Spread `targetProps` on the always-mounted focusable element; render an
  * input with `inputProps` next to it (never inside it) while `editing`.
+ * A move with no button down means the release was missed: the drag ends there.
  */
 export function useNumberScrub<T extends HTMLElement>({
   value,
@@ -104,6 +105,7 @@ export function useNumberScrub<T extends HTMLElement>({
     onPointerMove: (event: PointerEvent<T>) => {
       const state = drag.current;
       if (!state || state.pointerId !== event.pointerId) return;
+      if (event.buttons === 0) return endDrag();
       const dx = event.clientX - state.lastX;
       state.lastX = event.clientX;
       state.travelled += Math.abs(dx);

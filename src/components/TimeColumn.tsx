@@ -162,9 +162,9 @@ export function TimeColumn({
   };
 
   const step = (direction: 1 | -1) => {
-    for (let offset = 1; offset < size; offset += 1) {
+    for (let offset = 1; offset <= size; offset += 1) {
       const next = valueAt(offset * direction);
-      if (next === undefined) return;
+      if (next === undefined || next === value) return;
       if (!isOff(next)) return onPick(next);
     }
   };

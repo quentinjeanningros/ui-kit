@@ -141,6 +141,35 @@ describe("DateTimePicker", () => {
     expect(texts()).toEqual([text, time]);
   });
 
+  test("a last minute kept on another day steps back to the steps of 5", () => {
+    render(
+      <Sheet value={new Date("2026-12-23T22:57:00Z")} min={new Date("2026-12-23T22:56:20Z")} />,
+    );
+    fireEvent.click(day("Thursday, 24 December 2026"));
+    expect(texts()).toEqual(["Thu 24 Dec 2026", "23:57"]);
+    turn("Minute", "ArrowUp");
+    expect(texts()[1]).toBe("23:55");
+  });
+
+  test.each([
+    { pass: "first", min: "2027-10-31T00:57:20Z", takes: "2027-10-31T01:00:00.000Z" },
+    { pass: "second", min: "2027-10-31T01:57:20Z", takes: "2027-10-31T01:58:00.000Z" },
+  ])("late in the $pass pass of a repeated hour, it takes $takes", ({ min, takes }) => {
+    render(<Sheet value={new Date("2027-10-31T02:00:00Z")} min={new Date(min)} />);
+    turn("Hour", "ArrowUp");
+    expect(onChange).toHaveBeenCalledExactlyOnceWith(takes);
+  });
+
+  test("just before the skipped hour, the last minute stays next to 03", () => {
+    render(
+      <Sheet value={new Date("2027-03-28T01:00:00Z")} min={new Date("2027-03-28T00:56:20Z")} />,
+    );
+    turn("Hour", "ArrowUp");
+    expect(texts()[1]).toBe("01:57");
+    turn("Hour", "ArrowDown");
+    expect(texts()[1]).toBe("03:57");
+  });
+
   test("late in the evening, the columns of a passed time offer the last minutes", () => {
     render(
       <Sheet value={new Date("2026-12-23T14:00:00Z")} min={new Date("2026-12-23T22:56:20Z")} />,
