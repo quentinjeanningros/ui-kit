@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { useState } from "react";
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { TimeField, type TimeFieldProps } from "./TimeField";
 
 const onChange = vi.fn();
@@ -116,5 +116,156 @@ describe("TimeField", () => {
     fireEvent.keyDown(input(), { key: "Enter" });
     expect(screen.getByRole("alert").textContent).toBe("That time has passed today.");
     expect(onChange).not.toHaveBeenCalled();
+  });
+});
+
+const ROW = 36;
+const SLOW_MS = 1000;
+
+/** A pointer event at a height and a time, which happy-dom's own cannot be given. */
+function pointer(target: Element, kind: string, y: number, time: number, init: object = {}) {
+  const event = new PointerEvent(`pointer${kind}`, {
+    bubbles: true,
+    cancelable: true,
+    pointerId: 1,
+    button: 0,
+    clientY: y,
+    ...init,
+  });
+  Object.defineProperty(event, "timeStamp", { value: 1000 + time });
+  fireEvent(target, event);
+}
+
+const row = (name: string, text: string) => within(column(name)).getByText(text);
+const strip = (name: string) => column(name).querySelector<HTMLElement>(".uk-time__strip");
+const middle = (name: string) => column(name).querySelector("[data-middle]")?.textContent;
+
+/** Pulls a column by a number of rows, up for later values, and lets go. */
+function drag(name: string, rows: number, stepMs = SLOW_MS, pointerType = "mouse") {
+  const target = column(name);
+  const y = (part: number) => 90 - rows * ROW * part;
+  pointer(target, "down", y(0), 0, { pointerType });
+  pointer(target, "move", y(0.5), stepMs, { pointerType });
+  pointer(target, "move", y(1), 2 * stepMs, { pointerType });
+  pointer(target, "up", y(1), 2 * stepMs + (stepMs === SLOW_MS ? SLOW_MS : 0), { pointerType });
+}
+
+describe("Dragging a time column", () => {
+  afterEach(() => {
+    delete document.documentElement.dataset.motion;
+  });
+
+  const open = (props: Partial<TimeFieldProps> = {}) => {
+    render(<Field {...props} />);
+    fireEvent.click(input());
+  };
+
+  test.each(["mouse", "touch", "pen"])("a %s pulls it, and it settles on a value", (type) => {
+    open();
+    drag("Hour", 2.3, SLOW_MS, type);
+    expect(input().value).toBe("10:00");
+    expect(strip("Hour")?.style.transform).toBe("translateY(-72px)");
+    drag("Minute", -1.6, SLOW_MS, type);
+    expect(input().value).toBe("10:50");
+    expect(onChange).toHaveBeenCalledTimes(2);
+  });
+
+  test("it follows the pointer, captured, and the value waits for the release", () => {
+    const capture = vi.spyOn(Element.prototype, "setPointerCapture");
+    open();
+    pointer(row("Hour", "08"), "down", 90, 0);
+    expect(capture.mock.contexts).toEqual([column("Hour")]);
+    pointer(column("Hour"), "move", 90 - 5.25 * ROW, 500);
+    expect(strip("Hour")?.style.transform).toBe("translateY(-189px)");
+    expect(strip("Hour")?.dataset.slides).toBeUndefined();
+    expect(middle("Hour")).toBe("13");
+    expect(chosen("Hour")).toBe("08");
+    expect(onChange).not.toHaveBeenCalled();
+    pointer(column("Hour"), "up", 90 - 5.25 * ROW, 1000);
+    expect(onChange).toHaveBeenCalledExactlyOnceWith("13:00");
+    expect(chosen("Hour")).toBe("13");
+    capture.mockRestore();
+  });
+
+  test("a press that does not move picks the row pressed, once", () => {
+    open();
+    const target = row("Hour", "10");
+    pointer(target, "down", 160, 0);
+    pointer(column("Hour"), "move", 158, 20);
+    pointer(column("Hour"), "up", 158, 40);
+    fireEvent.click(column("Hour"), { detail: 1 });
+    expect(onChange).toHaveBeenCalledExactlyOnceWith("10:00");
+  });
+
+  test("the click that ends a drag picks nothing more", () => {
+    open();
+    const target = row("Hour", "10");
+    pointer(target, "down", 160, 0);
+    pointer(column("Hour"), "move", 160 - ROW, SLOW_MS);
+    pointer(column("Hour"), "up", 160 - ROW, 2 * SLOW_MS);
+    fireEvent.click(target, { detail: 1 });
+    expect(onChange).toHaveBeenCalledExactlyOnceWith("09:00");
+  });
+
+  test("a quick release carries on, a little", () => {
+    open();
+    drag("Hour", 2, 25);
+    expect(input().value).toBe("14:00");
+    expect(strip("Hour")?.dataset.slides).toBe("glide");
+    drag("Hour", -2, 1);
+    expect(input().value).toBe("04:00");
+  });
+
+  test("under reduced motion it goes straight to the value", () => {
+    document.documentElement.dataset.motion = "reduced";
+    open();
+    drag("Hour", 2, 25);
+    expect(input().value).toBe("10:00");
+  });
+
+  test("it never settles on a value that is off, but on the nearest that is not", () => {
+    open({ value: "14:30", min: "14:20" });
+    drag("Hour", -2);
+    expect(input().value).toBe("14:30");
+    drag("Minute", -3);
+    expect(input().value).toBe("14:20");
+    drag("Minute", -3);
+    expect(input().value).toBe("14:55");
+    for (const [time] of onChange.mock.calls) expect(time >= "14:20").toBe(true);
+  });
+
+  test("a whole turn lands on the same value without going back", () => {
+    open();
+    drag("Hour", 24);
+    expect(onChange).not.toHaveBeenCalled();
+    expect(strip("Hour")?.style.transform).toBe(`translateY(${-24 * ROW}px)`);
+  });
+
+  test("AM and PM stop at their ends", () => {
+    open({ locale: "en-US" });
+    drag("AM / PM", 5);
+    expect(input().value).toBe("8:00 PM");
+    expect(strip("AM / PM")?.style.transform).toBe("translateY(-36px)");
+  });
+
+  test("a cancelled drag goes back", () => {
+    open();
+    pointer(column("Hour"), "down", 90, 0);
+    pointer(column("Hour"), "move", 0, 100);
+    pointer(column("Hour"), "cancel", 0, 120);
+    expect(strip("Hour")?.style.transform).toBe("translateY(0px)");
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  test("keys and the wheel wait for the end of a drag", () => {
+    open();
+    pointer(column("Hour"), "down", 90, 0);
+    pointer(column("Hour"), "move", 60, 100);
+    press("Hour", "ArrowDown");
+    fireEvent.wheel(column("Hour"), { deltaY: 120 });
+    expect(onChange).not.toHaveBeenCalled();
+    pointer(column("Hour"), "up", 90, 2000);
+    press("Hour", "ArrowDown");
+    expect(input().value).toBe("09:00");
   });
 });

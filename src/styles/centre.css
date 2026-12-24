@@ -14,7 +14,7 @@
 .uk-picker-field__input,
 .uk-time__row,
 .uk-calendar__month,
-.uk-calendar__day:not(:has(> .uk-calendar__month-mark)),
+.uk-calendar__day,
 .uk-tooltip:not([data-wrap]) {
   padding-block: var(--text-drop) 0;
 }

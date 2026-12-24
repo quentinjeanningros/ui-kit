@@ -97,6 +97,14 @@ function placePanel(anchor, size, side, align, viewport, gap, margin) {
 		originY: opened === "top" ? size.height : 0
 	};
 }
+// src/lib/reducedMotion.ts
+/** The root's data-motion ("full" or "reduced") wins over the system setting. */
+function reducedMotion() {
+	const { motion } = document.documentElement.dataset;
+	if (motion === "full") return false;
+	if (motion === "reduced") return true;
+	return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+}
 // src/components/Tooltip.tsx
 /** First hover waits this long. */
 var TOOLTIP_DELAY = 400;
@@ -122,13 +130,6 @@ function subscribe(listener) {
 }
 var snapshot = () => shown;
 var serverSnapshot = () => null;
-/** The root's data-motion ("full" or "reduced") wins over the system setting. */
-function reducedMotion() {
-	const { motion } = document.documentElement.dataset;
-	if (motion === "full") return false;
-	if (motion === "reduced") return true;
-	return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
-}
 function open(id) {
 	clearTimeout(coolTimer);
 	clearTimeout(exitTimer);
@@ -1178,9 +1179,7 @@ function CalendarWeeks({ list, title, origin, month, value, active, activeRow, t
 	const rows = [.../* @__PURE__ */ new Set([...list.rows, activeRow])].filter((row) => row >= 0 && row <= lastRow);
 	const cell = (day) => {
 		const off = day < first || day > LAST_DAY;
-		const date = dateOf(day);
-		const outside = monthOf(day) !== month;
-		return /* @__PURE__ */ jsxs("button", {
+		return /* @__PURE__ */ jsx("button", {
 			type: "button",
 			role: "gridcell",
 			className: "uk-calendar__day",
@@ -1189,12 +1188,9 @@ function CalendarWeeks({ list, title, origin, month, value, active, activeRow, t
 			"aria-selected": day === value,
 			"aria-current": day === today ? "date" : void 0,
 			"aria-disabled": off || void 0,
-			"data-outside": outside || void 0,
+			"data-outside": monthOf(day) !== month || void 0,
 			onClick: off ? void 0 : () => onPick(day),
-			children: [outside && date === 1 && /* @__PURE__ */ jsx("span", {
-				className: "uk-calendar__month-mark",
-				children: locale.shortMonths[monthOf(day) % 12]
-			}), date]
+			children: dateOf(day)
 		}, day);
 	};
 	return /* @__PURE__ */ jsxs("div", {
@@ -1780,51 +1776,200 @@ function SegmentedControl({ label, ariaLabel, options, value, disabled = false, 
 		}), group]
 	});
 }
+/** The speed of a release is measured over this last moment, so a pause before it means none. */
+var SPEED_MS = 100;
+/**
+* Rows pulled up and down by the mouse, a finger or a pen. The pointer is captured from the press,
+* so a quick move cannot leave the column; the browser then aims the click at the column, not at
+* the row, which is why a press in place comes through `onPress`.
+*/
+function useRowDrag({ rowHeight, grab, onPress, onDrag, onDrop, onCancel }) {
+	const [dragging, setDragging] = useState(false);
+	const drag = useRef(null);
+	const rowAt = (state, y) => state.startAt + (state.startY - y) / rowHeight;
+	const end = () => {
+		drag.current = null;
+		setDragging(false);
+	};
+	const cancel = () => {
+		if (!drag.current) return;
+		end();
+		onCancel();
+	};
+	return {
+		dragging,
+		active: () => drag.current !== null,
+		pointerProps: {
+			onPointerDown: (event) => {
+				if (event.button !== 0 || drag.current) return;
+				event.currentTarget.setPointerCapture?.(event.pointerId);
+				const { at, gliding } = grab();
+				drag.current = {
+					pointerId: event.pointerId,
+					startY: event.clientY,
+					pressed: event.target,
+					startAt: at,
+					moved: gliding,
+					trail: [{
+						y: event.clientY,
+						time: event.timeStamp
+					}]
+				};
+				if (!gliding) return;
+				setDragging(true);
+				onDrag(at);
+			},
+			onPointerMove: (event) => {
+				const state = drag.current;
+				if (state?.pointerId !== event.pointerId) return;
+				if (!state.moved && Math.abs(event.clientY - state.startY) < 3) return;
+				state.moved = true;
+				state.trail = state.trail.filter(({ time }) => event.timeStamp - time <= SPEED_MS);
+				state.trail.push({
+					y: event.clientY,
+					time: event.timeStamp
+				});
+				setDragging(true);
+				onDrag(rowAt(state, event.clientY));
+			},
+			onPointerUp: (event) => {
+				const state = drag.current;
+				if (state?.pointerId !== event.pointerId) return;
+				end();
+				if (!state.moved) return onPress(state.pressed);
+				const from = state.trail.find(({ time }) => event.timeStamp - time <= SPEED_MS);
+				const elapsed = from ? event.timeStamp - from.time : 0;
+				const speed = from && elapsed > 0 ? (from.y - event.clientY) / rowHeight / elapsed : 0;
+				onDrop(rowAt(state, event.clientY), speed);
+			},
+			onPointerCancel: cancel,
+			/** A row loses a finger's implicit capture to the column as a drag begins: that is no end. */
+			onLostPointerCapture: (event) => {
+				if (event.target === event.currentTarget) cancel();
+			}
+		}
+	};
+}
 // src/components/TimeColumn.tsx
 var ROW_HEIGHT = 36;
 /** Two rows show on each side of the chosen one; two more are drawn for the slide. */
-var DRAWN = [
-	-4,
-	-3,
-	-2,
-	-1,
+var DRAWN_ROWS = 4;
+var NEAR = [
 	0,
+	-1,
 	1,
-	2,
-	3,
-	4
+	-2,
+	2
 ];
-var SLIDE_ROWS = 2;
 /** A wheel event after this pause starts a new gesture: it moves one row at once. */
 var NOTCH_PAUSE_MS = 150;
 /**
+* A dropped column goes on for as far as its speed covers in this time. The glide takes 400ms and
+* its curve starts 4 times faster than its average, so it starts at the speed of the pointer.
+*/
+var GLIDE_MS = 100;
+var MAX_GLIDE_ROWS = 8;
+/** The rows from the old value to the new one, if near enough to slide. */
+function rowsTo(value, { valueAt, drop }) {
+	return (drop === void 0 ? NEAR : [drop, ...NEAR]).find((offset) => valueAt(offset) === value);
+}
+/** How far a strip is slid right now, in rows, even in the middle of a transition. */
+function slidRows(strip) {
+	const y = getComputedStyle(strip).transform.split(/[(,]/).at(-1) ?? "";
+	return -(Number.parseFloat(y) || 0) / ROW_HEIGHT;
+}
+/**
 * One scrolling column of a time: the chosen row stays in the middle and the others go round. The
-* wheel, a touch drag and the arrows move by row and skip those that are off; a click picks one.
+* wheel and the arrows move by row and skip those that are off; a click picks one. A drag moves the
+* column freely, and the value once let go: the nearest that is not off to where it glides.
+* A row's own click counts only without a pointer (detail 0), as from a screen reader: useRowDrag
+* reports the others.
 */
 function TimeColumn({ label, value, valueAt, size, format, isOff, onPick }) {
 	const id = useId();
 	const columnRef = useRef(null);
+	const stripRef = useRef(null);
 	const travel = useRef({
 		px: 0,
 		at: 0
 	});
-	const touch = useRef(null);
-	/** `turn` is the row the column is slid to; it moves with the value, by the rows between. */
 	const [drawn, setDrawn] = useState({
 		value,
 		valueAt,
 		turn: 0,
-		slides: true
+		at: 0
 	});
 	if (drawn.value !== value) {
-		const rows = DRAWN.find((offset) => Math.abs(offset) <= SLIDE_ROWS && drawn.valueAt(offset) === value);
+		const rows = rowsTo(value, drawn);
+		const turn = drawn.turn + (rows ?? 0);
 		setDrawn({
 			value,
 			valueAt,
-			turn: drawn.turn + (rows ?? 0),
-			slides: rows !== void 0
+			turn,
+			at: drawn.at === drawn.turn || rows === void 0 ? turn : drawn.at,
+			slides: rows === void 0 ? void 0 : rows === drawn.drop ? "glide" : "step"
 		});
 	}
+	const pick = (offset) => {
+		const picked = valueAt(offset);
+		if (offset !== 0 && picked !== void 0 && !isOff(picked)) onPick(picked);
+	};
+	/** The rows to the nearest value that is not off. */
+	const nearest = (rows) => {
+		const middle = Math.round(rows);
+		const side = rows < middle ? -1 : 1;
+		for (let away = 0; away <= size; away += 1) for (const offset of [middle + away * side, middle - away * side]) {
+			const candidate = valueAt(offset);
+			if (candidate !== void 0 && !isOff(candidate)) return offset;
+		}
+		return 0;
+	};
+	/** A column that does not go round stops at its ends. */
+	const within = (at) => {
+		if (valueAt(size) !== void 0) return at;
+		const rows = at - drawn.turn;
+		return valueAt(Math.sign(rows)) === void 0 ? drawn.turn : drawn.turn + clamp(rows, 1 - size, size - 1);
+	};
+	const { dragging, active, pointerProps } = useRowDrag({
+		rowHeight: ROW_HEIGHT,
+		grab: () => {
+			const at = stripRef.current ? slidRows(stripRef.current) : drawn.turn;
+			return {
+				at,
+				gliding: drawn.slides === "glide" && Math.abs(at - drawn.turn) > .01
+			};
+		},
+		onPress: (target) => {
+			const row = target instanceof Element && target.closest("[data-turn]");
+			if (row) pick(Number(row.dataset.turn) - drawn.turn);
+		},
+		onDrag: (at) => setDrawn((current) => ({
+			...current,
+			at: within(at)
+		})),
+		onDrop: (at, speed) => {
+			const still = reducedMotion();
+			const glide = still ? 0 : clamp(speed * GLIDE_MS, -8, MAX_GLIDE_ROWS);
+			const from = within(at);
+			const drop = nearest(from + glide - drawn.turn);
+			const picked = valueAt(drop);
+			const same = picked === value;
+			const turn = same ? drawn.turn + drop : drawn.turn;
+			setDrawn({
+				value,
+				valueAt,
+				turn,
+				at: still ? turn : from,
+				drop: same ? void 0 : drop,
+				slides: "glide"
+			});
+			if (picked !== void 0 && !same) onPick(picked);
+		},
+		onCancel: () => setDrawn((current) => ({
+			...current,
+			slides: "glide"
+		}))
+	});
 	const step = (direction) => {
 		for (let offset = 1; offset < size; offset += 1) {
 			const next = valueAt(offset * direction);
@@ -1841,7 +1986,7 @@ function TimeColumn({ label, value, valueAt, size, format, isOff, onPick }) {
 	};
 	const onWheel = (event) => {
 		event.preventDefault();
-		if (event.deltaY === 0) return;
+		if (event.deltaY === 0 || active()) return;
 		const direction = Math.sign(event.deltaY);
 		const fresh = event.timeStamp - travel.current.at > NOTCH_PAUSE_MS;
 		if (fresh) travel.current.px = 0;
@@ -1863,24 +2008,12 @@ function TimeColumn({ label, value, valueAt, size, format, isOff, onPick }) {
 	const onKeyDown = (event) => {
 		if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
 		event.preventDefault();
-		step(event.key === "ArrowDown" ? 1 : -1);
+		if (!active()) step(event.key === "ArrowDown" ? 1 : -1);
 	};
-	const onPointerDown = (event) => {
-		if (event.pointerType === "mouse") return;
-		touch.current = event.clientY;
-		travel.current.px = 0;
-	};
-	const onPointerMove = (event) => {
-		if (touch.current === null) return;
-		const px = touch.current - event.clientY;
-		if (Math.abs(px) > 3) event.currentTarget.setPointerCapture?.(event.pointerId);
-		else return;
-		touch.current = event.clientY;
-		scroll(px);
-	};
-	const endTouch = () => {
-		touch.current = null;
-	};
+	const middle = dragging ? Math.round(drawn.at) : drawn.turn;
+	const firstRow = Math.min(drawn.turn, Math.floor(drawn.at)) - DRAWN_ROWS;
+	const lastRow = Math.max(drawn.turn, Math.ceil(drawn.at)) + DRAWN_ROWS;
+	const turns = Array.from({ length: lastRow - firstRow + 1 }, (_, index) => firstRow + index);
 	return /* @__PURE__ */ jsx("div", {
 		ref: columnRef,
 		className: "uk-time__column",
@@ -1889,29 +2022,33 @@ function TimeColumn({ label, value, valueAt, size, format, isOff, onPick }) {
 		"aria-label": label,
 		"aria-activedescendant": `${id}-${drawn.turn}`,
 		onKeyDown,
-		onPointerDown,
-		onPointerMove,
-		onPointerUp: endTouch,
-		onPointerCancel: endTouch,
+		"data-dragging": dragging || void 0,
+		...pointerProps,
 		children: /* @__PURE__ */ jsx("div", {
+			ref: stripRef,
 			role: "presentation",
 			className: "uk-time__strip",
-			"data-slides": drawn.slides || void 0,
-			style: { transform: `translateY(${-drawn.turn * ROW_HEIGHT}px)` },
-			children: DRAWN.map((offset) => {
+			"data-slides": dragging ? void 0 : drawn.slides,
+			style: { transform: `translateY(${-(dragging ? drawn.at : drawn.turn) * ROW_HEIGHT}px)` },
+			onTransitionEnd: () => setDrawn((current) => ({
+				...current,
+				at: current.turn
+			})),
+			children: turns.map((turn) => {
+				const offset = turn - drawn.turn;
 				const row = valueAt(offset);
 				if (row === void 0) return null;
-				const turn = drawn.turn + offset;
-				const off = isOff(row);
 				return /* @__PURE__ */ jsx("div", {
 					id: `${id}-${turn}`,
 					role: "option",
 					className: "uk-time__row",
 					"aria-selected": offset === 0,
-					"aria-disabled": off || void 0,
-					"data-near": Math.abs(offset) === 1 || void 0,
+					"aria-disabled": isOff(row) || void 0,
+					"data-turn": turn,
+					"data-middle": turn === middle || void 0,
+					"data-near": Math.abs(turn - middle) === 1 || void 0,
 					style: { top: turn * ROW_HEIGHT },
-					onClick: off || offset === 0 ? void 0 : () => onPick(row),
+					onClick: ({ detail }) => detail === 0 && pick(offset),
 					children: format(row)
 				}, turn);
 			})

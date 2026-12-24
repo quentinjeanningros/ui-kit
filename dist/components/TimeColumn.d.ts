@@ -12,6 +12,9 @@ export interface TimeColumnProps {
 }
 /**
  * One scrolling column of a time: the chosen row stays in the middle and the others go round. The
- * wheel, a touch drag and the arrows move by row and skip those that are off; a click picks one.
+ * wheel and the arrows move by row and skip those that are off; a click picks one. A drag moves the
+ * column freely, and the value once let go: the nearest that is not off to where it glides.
+ * A row's own click counts only without a pointer (detail 0), as from a screen reader: useRowDrag
+ * reports the others.
  */
 export declare function TimeColumn({ label, value, valueAt, size, format, isOff, onPick, }: TimeColumnProps): import("react").JSX.Element;

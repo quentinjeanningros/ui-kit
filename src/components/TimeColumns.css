@@ -29,6 +29,10 @@
   mask-image: linear-gradient(transparent, #000 40px, #000 calc(100% - 40px), transparent);
 }
 
+.uk-time__column[data-dragging] {
+  cursor: grabbing;
+}
+
 /* The band draws the focus of its columns. */
 .uk-time__column:focus,
 .uk-time__column:focus-visible {
@@ -47,6 +51,10 @@
 
 .uk-time__strip[data-slides] {
   transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.uk-time__strip[data-slides="glide"] {
+  transition-duration: calc(2 * var(--duration-normal));
 }
 
 .uk-time__strip[data-slides] {
@@ -75,7 +83,7 @@
   color: var(--color-text);
 }
 
-.uk-time__row:active {
+.uk-time__column:not([data-dragging]) .uk-time__row:active {
   color: var(--color-accent);
 }
 
@@ -85,13 +93,13 @@
   cursor: not-allowed;
 }
 
-.uk-time__row[aria-selected="true"] {
+.uk-time__row[data-middle] {
   color: var(--color-text);
   font-size: var(--text-lg);
   font-weight: 600;
 }
 
-.uk-time__column:focus-visible .uk-time__row[aria-selected="true"] {
+.uk-time__column:focus-visible .uk-time__row[data-middle] {
   color: var(--color-accent);
 }
 

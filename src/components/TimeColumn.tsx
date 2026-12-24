@@ -1,12 +1,20 @@
-import { type KeyboardEvent, type PointerEvent, useEffect, useId, useRef, useState } from "react";
+import { type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
+import { useRowDrag } from "../hooks/useRowDrag";
 import { clamp } from "../lib/math";
+import { reducedMotion } from "../lib/reducedMotion";
 
 const ROW_HEIGHT = 36;
 /** Two rows show on each side of the chosen one; two more are drawn for the slide. */
-const DRAWN = [-4, -3, -2, -1, 0, 1, 2, 3, 4];
-const SLIDE_ROWS = 2;
+const DRAWN_ROWS = 4;
+const NEAR = [0, -1, 1, -2, 2];
 /** A wheel event after this pause starts a new gesture: it moves one row at once. */
 const NOTCH_PAUSE_MS = 150;
+/**
+ * A dropped column goes on for as far as its speed covers in this time. The glide takes 400ms and
+ * its curve starts 4 times faster than its average, so it starts at the speed of the pointer.
+ */
+const GLIDE_MS = 100;
+const MAX_GLIDE_ROWS = 8;
 
 export interface TimeColumnProps {
   /** Accessible name: "Hour". */
@@ -21,9 +29,36 @@ export interface TimeColumnProps {
   onPick: (value: number) => void;
 }
 
+interface Drawn {
+  value: number;
+  valueAt: TimeColumnProps["valueAt"];
+  /** The row of the value; it moves with it, by the rows between. */
+  turn: number;
+  /** The row in the middle during a drag, and where a glide left from: rows are drawn from there. */
+  at: number;
+  /** The rows to the value a drag was dropped on, until it is taken. */
+  drop?: number;
+  slides?: "step" | "glide";
+}
+
+/** The rows from the old value to the new one, if near enough to slide. */
+function rowsTo(value: number, { valueAt, drop }: Drawn): number | undefined {
+  const near = drop === undefined ? NEAR : [drop, ...NEAR];
+  return near.find((offset) => valueAt(offset) === value);
+}
+
+/** How far a strip is slid right now, in rows, even in the middle of a transition. */
+function slidRows(strip: HTMLElement): number {
+  const y = getComputedStyle(strip).transform.split(/[(,]/).at(-1) ?? "";
+  return -(Number.parseFloat(y) || 0) / ROW_HEIGHT;
+}
+
 /**
  * One scrolling column of a time: the chosen row stays in the middle and the others go round. The
- * wheel, a touch drag and the arrows move by row and skip those that are off; a click picks one.
+ * wheel and the arrows move by row and skip those that are off; a click picks one. A drag moves the
+ * column freely, and the value once let go: the nearest that is not off to where it glides.
+ * A row's own click counts only without a pointer (detail 0), as from a screen reader: useRowDrag
+ * reports the others.
  */
 export function TimeColumn({
   label,
@@ -36,18 +71,79 @@ export function TimeColumn({
 }: TimeColumnProps) {
   const id = useId();
   const columnRef = useRef<HTMLDivElement>(null);
+  const stripRef = useRef<HTMLDivElement>(null);
   const travel = useRef({ px: 0, at: 0 });
-  const touch = useRef<number | null>(null);
 
-  /** `turn` is the row the column is slid to; it moves with the value, by the rows between. */
-  const [drawn, setDrawn] = useState({ value, valueAt, turn: 0, slides: true });
+  const [drawn, setDrawn] = useState<Drawn>({ value, valueAt, turn: 0, at: 0 });
   if (drawn.value !== value) {
-    const rows = DRAWN.find(
-      (offset) => Math.abs(offset) <= SLIDE_ROWS && drawn.valueAt(offset) === value,
-    );
+    const rows = rowsTo(value, drawn);
     const turn = drawn.turn + (rows ?? 0);
-    setDrawn({ value, valueAt, turn, slides: rows !== undefined });
+    setDrawn({
+      value,
+      valueAt,
+      turn,
+      at: drawn.at === drawn.turn || rows === undefined ? turn : drawn.at,
+      slides: rows === undefined ? undefined : rows === drawn.drop ? "glide" : "step",
+    });
   }
+
+  const pick = (offset: number) => {
+    const picked = valueAt(offset);
+    if (offset !== 0 && picked !== undefined && !isOff(picked)) onPick(picked);
+  };
+
+  /** The rows to the nearest value that is not off. */
+  const nearest = (rows: number) => {
+    const middle = Math.round(rows);
+    const side = rows < middle ? -1 : 1;
+    for (let away = 0; away <= size; away += 1) {
+      for (const offset of [middle + away * side, middle - away * side]) {
+        const candidate = valueAt(offset);
+        if (candidate !== undefined && !isOff(candidate)) return offset;
+      }
+    }
+    return 0;
+  };
+
+  /** A column that does not go round stops at its ends. */
+  const within = (at: number) => {
+    if (valueAt(size) !== undefined) return at;
+    const rows = at - drawn.turn;
+    const next = valueAt(Math.sign(rows));
+    return next === undefined ? drawn.turn : drawn.turn + clamp(rows, 1 - size, size - 1);
+  };
+
+  const { dragging, active, pointerProps } = useRowDrag<HTMLDivElement>({
+    rowHeight: ROW_HEIGHT,
+    grab: () => {
+      const at = stripRef.current ? slidRows(stripRef.current) : drawn.turn;
+      return { at, gliding: drawn.slides === "glide" && Math.abs(at - drawn.turn) > 0.01 };
+    },
+    onPress: (target) => {
+      const row = target instanceof Element && target.closest<HTMLElement>("[data-turn]");
+      if (row) pick(Number(row.dataset.turn) - drawn.turn);
+    },
+    onDrag: (at) => setDrawn((current) => ({ ...current, at: within(at) })),
+    onDrop: (at, speed) => {
+      const still = reducedMotion();
+      const glide = still ? 0 : clamp(speed * GLIDE_MS, -MAX_GLIDE_ROWS, MAX_GLIDE_ROWS);
+      const from = within(at);
+      const drop = nearest(from + glide - drawn.turn);
+      const picked = valueAt(drop);
+      const same = picked === value;
+      const turn = same ? drawn.turn + drop : drawn.turn;
+      setDrawn({
+        value,
+        valueAt,
+        turn,
+        at: still ? turn : from,
+        drop: same ? undefined : drop,
+        slides: "glide",
+      });
+      if (picked !== undefined && !same) onPick(picked);
+    },
+    onCancel: () => setDrawn((current) => ({ ...current, slides: "glide" })),
+  });
 
   const step = (direction: 1 | -1) => {
     for (let offset = 1; offset < size; offset += 1) {
@@ -67,7 +163,7 @@ export function TimeColumn({
 
   const onWheel = (event: WheelEvent) => {
     event.preventDefault();
-    if (event.deltaY === 0) return;
+    if (event.deltaY === 0 || active()) return;
     const direction = Math.sign(event.deltaY);
     const fresh = event.timeStamp - travel.current.at > NOTCH_PAUSE_MS;
     if (fresh) travel.current.px = 0;
@@ -91,27 +187,13 @@ export function TimeColumn({
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
     event.preventDefault();
-    step(event.key === "ArrowDown" ? 1 : -1);
+    if (!active()) step(event.key === "ArrowDown" ? 1 : -1);
   };
 
-  const onPointerDown = (event: PointerEvent) => {
-    if (event.pointerType === "mouse") return;
-    touch.current = event.clientY;
-    travel.current.px = 0;
-  };
-
-  const onPointerMove = (event: PointerEvent) => {
-    if (touch.current === null) return;
-    const px = touch.current - event.clientY;
-    if (Math.abs(px) > 3) event.currentTarget.setPointerCapture?.(event.pointerId);
-    else return;
-    touch.current = event.clientY;
-    scroll(px);
-  };
-
-  const endTouch = () => {
-    touch.current = null;
-  };
+  const middle = dragging ? Math.round(drawn.at) : drawn.turn;
+  const firstRow = Math.min(drawn.turn, Math.floor(drawn.at)) - DRAWN_ROWS;
+  const lastRow = Math.max(drawn.turn, Math.ceil(drawn.at)) + DRAWN_ROWS;
+  const turns = Array.from({ length: lastRow - firstRow + 1 }, (_, index) => firstRow + index);
 
   return (
     <div
@@ -122,22 +204,21 @@ export function TimeColumn({
       aria-label={label}
       aria-activedescendant={`${id}-${drawn.turn}`}
       onKeyDown={onKeyDown}
-      onPointerDown={onPointerDown}
-      onPointerMove={onPointerMove}
-      onPointerUp={endTouch}
-      onPointerCancel={endTouch}
+      data-dragging={dragging || undefined}
+      {...pointerProps}
     >
       <div
+        ref={stripRef}
         role="presentation"
         className="uk-time__strip"
-        data-slides={drawn.slides || undefined}
-        style={{ transform: `translateY(${-drawn.turn * ROW_HEIGHT}px)` }}
+        data-slides={dragging ? undefined : drawn.slides}
+        style={{ transform: `translateY(${-(dragging ? drawn.at : drawn.turn) * ROW_HEIGHT}px)` }}
+        onTransitionEnd={() => setDrawn((current) => ({ ...current, at: current.turn }))}
       >
-        {DRAWN.map((offset) => {
+        {turns.map((turn) => {
+          const offset = turn - drawn.turn;
           const row = valueAt(offset);
           if (row === undefined) return null;
-          const turn = drawn.turn + offset;
-          const off = isOff(row);
           return (
             // biome-ignore lint/a11y/useKeyWithClickEvents: the column has the keys (aria-activedescendant)
             // biome-ignore lint/a11y/useFocusableInteractive: rows stay unfocusable; the column has the focus
@@ -147,10 +228,12 @@ export function TimeColumn({
               role="option"
               className="uk-time__row"
               aria-selected={offset === 0}
-              aria-disabled={off || undefined}
-              data-near={Math.abs(offset) === 1 || undefined}
+              aria-disabled={isOff(row) || undefined}
+              data-turn={turn}
+              data-middle={turn === middle || undefined}
+              data-near={Math.abs(turn - middle) === 1 || undefined}
               style={{ top: turn * ROW_HEIGHT }}
-              onClick={off || offset === 0 ? undefined : () => onPick(row)}
+              onClick={({ detail }) => detail === 0 && pick(offset)}
             >
               {format(row)}
             </div>

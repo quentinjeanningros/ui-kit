@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
@@ -228,5 +229,28 @@ describe("DateField", () => {
     const row = container.querySelector(".uk-picker-field__row");
     if (row) fireEvent.click(row);
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  test("the 1st is a plain number in and out of the month in view, named in full", () => {
+    render(<Field />);
+    fireEvent.click(input());
+    const first = () => day("Friday, 1 January 2027");
+    expect(first().hasAttribute("data-outside")).toBe(true);
+    expect(first().innerHTML).toBe("1");
+    fireEvent.click(screen.getByRole("button", { name: "Next month" }));
+    const weeks = first().closest('[role="rowgroup"]');
+    if (weeks) fireEvent.scroll(weeks);
+    expect(first().hasAttribute("data-outside")).toBe(false);
+    expect(first().innerHTML).toBe("1");
+  });
+
+  test("the states of a day change its colours only, never its box or its type", () => {
+    const css = readFileSync("src/components/Calendar.css", "utf8");
+    const states = [...css.matchAll(/([^{}]*\.uk-calendar__day[^{}]*[[:][^{}]*)\{([^{}]*)\}/g)]
+      .filter(([, selector = ""]) => /\.uk-calendar__day(?:, [^)]*\))?[[:]/.test(selector))
+      .flatMap(([, , body = ""]) => [...body.matchAll(/([\w-]+):/g)].map(([, name]) => name));
+    const paint = /^(color|background|box-shadow|opacity|cursor|outline|outline-offset)$/;
+    expect(states.length).toBeGreaterThan(8);
+    expect(states.filter((name) => !paint.test(name ?? ""))).toEqual([]);
   });
 });

@@ -15,6 +15,7 @@ import {
 import { createPortal } from "react-dom";
 import { joinIds, mergeRefs } from "../lib/merge";
 import { type Placed, placeFloating, type TooltipPlacement } from "../lib/placement";
+import { reducedMotion } from "../lib/reducedMotion";
 
 /** First hover waits this long. */
 export const TOOLTIP_DELAY = 400;
@@ -74,14 +75,6 @@ function subscribe(listener: () => void) {
 
 const snapshot = () => shown;
 const serverSnapshot = () => null;
-
-/** The root's data-motion ("full" or "reduced") wins over the system setting. */
-function reducedMotion(): boolean {
-  const { motion } = document.documentElement.dataset;
-  if (motion === "full") return false;
-  if (motion === "reduced") return true;
-  return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
-}
 
 function open(id: string) {
   clearTimeout(coolTimer);

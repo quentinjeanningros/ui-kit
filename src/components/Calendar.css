@@ -131,18 +131,6 @@
   color: var(--color-text-muted);
 }
 
-.uk-calendar__day:has(> .uk-calendar__month-mark) {
-  padding-top: 10px;
-}
-
-.uk-calendar__month-mark {
-  position: absolute;
-  top: 2px;
-  color: var(--color-accent);
-  font-size: var(--text-2xs);
-  font-weight: 600;
-}
-
 :is(.uk-calendar__day, .uk-calendar__month):hover {
   background: var(--color-field-hover);
 }
@@ -154,7 +142,6 @@
 .uk-calendar__day[aria-current="date"] {
   box-shadow: inset 0 0 0 1px var(--color-accent);
   color: var(--color-accent);
-  font-weight: 600;
 }
 
 :is(.uk-calendar__day, .uk-calendar__month)[aria-disabled="true"] {
@@ -169,16 +156,8 @@
   color: var(--color-on-accent);
 }
 
-.uk-calendar__day[aria-selected="true"] {
-  font-weight: 600;
-}
-
 :is(.uk-calendar__day, .uk-calendar__month)[aria-selected="true"]:hover {
   background: var(--color-accent-hover);
-}
-
-.uk-calendar__day[aria-selected="true"] > .uk-calendar__month-mark {
-  color: inherit;
 }
 
 :is(.uk-calendar__day, .uk-calendar__month):focus-visible {

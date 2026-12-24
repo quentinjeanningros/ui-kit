@@ -53,8 +53,6 @@ export function CalendarWeeks({
 
   const cell = (day: Day) => {
     const off = day < first || day > LAST_DAY;
-    const date = dateOf(day);
-    const outside = monthOf(day) !== month;
     return (
       <button
         key={day}
@@ -66,13 +64,10 @@ export function CalendarWeeks({
         aria-selected={day === value}
         aria-current={day === today ? "date" : undefined}
         aria-disabled={off || undefined}
-        data-outside={outside || undefined}
+        data-outside={monthOf(day) !== month || undefined}
         onClick={off ? undefined : () => onPick(day)}
       >
-        {outside && date === 1 && (
-          <span className="uk-calendar__month-mark">{locale.shortMonths[monthOf(day) % 12]}</span>
-        )}
-        {date}
+        {dateOf(day)}
       </button>
     );
   };
