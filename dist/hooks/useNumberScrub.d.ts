@@ -32,8 +32,8 @@ export declare function useNumberScrub<T extends HTMLElement>({ value, min, max,
         onPointerDown: (event: PointerEvent<T>) => void;
         onPointerMove: (event: PointerEvent<T>) => void;
         onPointerUp: (event: PointerEvent<T>) => void;
-        onPointerCancel: () => void;
-        onLostPointerCapture: () => void;
+        onPointerCancel: (event: PointerEvent<T>) => void;
+        onLostPointerCapture: (event: PointerEvent<T>) => void;
         onKeyDown: (event: KeyboardEvent<T>) => void;
     };
     inputProps: {

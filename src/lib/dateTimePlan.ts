@@ -29,7 +29,10 @@ export interface DateTimePlan {
   expired: "day" | "time" | undefined;
   /** The same for a time to pick. */
   passed(wall: WallTime): "day" | "time" | undefined;
-  /** A picked day may leave the time in the past: it then moves to the first one to come. */
+  /**
+   * A picked day may leave the time in the past: it then moves to the first one to come, in steps
+   * of 5 minutes, or to the minute when the next step is on another day.
+   */
   upcoming(picked: WallTime): WallTime;
 }
 
@@ -57,8 +60,12 @@ export function dateTimePlan({ value, min, zone }: DateTimePlanOptions): DateTim
   const early = ({ day }: WallTime) => (firstDay !== undefined && day < firstDay ? "day" : "time");
   const passed = (at: WallTime) => (instantOf(at) < start ? early(at) : undefined);
 
-  const upcoming = (picked: WallTime) =>
-    passed(picked) ? wallTimeOf(Math.ceil(start / STEP_MS) * STEP_MS, zone) : picked;
+  const firstBy = (step: number) => wallTimeOf(Math.ceil(start / step) * step, zone);
+  const upcoming = (picked: WallTime) => {
+    if (!passed(picked)) return picked;
+    const next = firstBy(STEP_MS);
+    return next.day === firstDay ? next : firstBy(MINUTE_MS);
+  };
 
   return {
     zone,

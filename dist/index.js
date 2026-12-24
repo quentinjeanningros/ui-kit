@@ -1718,7 +1718,12 @@ function dateTimePlan({ value, min, zone }) {
 	};
 	const early = ({ day }) => firstDay !== void 0 && day < firstDay ? "day" : "time";
 	const passed = (at) => instantOf(at) < start ? early(at) : void 0;
-	const upcoming = (picked) => passed(picked) ? wallTimeOf(Math.ceil(start / STEP_MS) * STEP_MS, zone) : picked;
+	const firstBy = (step) => wallTimeOf(Math.ceil(start / step) * step, zone);
+	const upcoming = (picked) => {
+		if (!passed(picked)) return picked;
+		const next = firstBy(STEP_MS);
+		return next.day === firstDay ? next : firstBy(MINUTE_MS);
+	};
 	return {
 		zone,
 		today,
@@ -2076,13 +2081,21 @@ function TimeColumn({ label, value, valueAt, size, format, isOff, onPick }) {
 // src/components/TimeColumns.tsx
 var MINUTE_STEP = 5;
 var MINUTES = Array.from({ length: 60 / MINUTE_STEP }, (_, index) => index * MINUTE_STEP);
+/** Offered to the minute, when an hour has none of the steps left: from 23:57 on, 57. */
+var LAST_MINUTES = [
+	56,
+	57,
+	58,
+	59
+];
 var HOURS = Array.from({ length: 12 }, (_, index) => index);
 var wrap = (value, size) => (value % size + size) % size;
-/** Rows go by steps of 5, from the multiple of 5 next to a typed minute. */
-function minuteAt(minute, offset) {
+/** Rows go round `minutes`, from the one next to a typed minute. */
+function minuteAt(minutes, minute, offset) {
 	if (offset === 0) return minute;
-	const steps = minute / MINUTE_STEP;
-	return wrap((offset > 0 ? Math.floor(steps) : Math.ceil(steps)) + offset, 12) * MINUTE_STEP;
+	const later = minutes.findIndex((candidate) => candidate >= minute);
+	const next = later === -1 ? minutes.length : later;
+	return minutes[wrap((offset > 0 && minutes[next] !== minute ? next - 1 : next) + offset, minutes.length)] ?? minute;
 }
 /** Hours, minutes and, on a 12-hour clock, AM or PM, with the chosen row in a band. */
 function TimeColumns({ value, isOff, locale, onPick }) {
@@ -2090,12 +2103,18 @@ function TimeColumns({ value, isOff, locale, onPick }) {
 	const minute = value % 60;
 	const half = Math.floor(hour / 12);
 	const twelve = locale.hours === 12;
-	const minuteIn = (of) => [minute, ...MINUTES].find((candidate) => !isOff(of * 60 + candidate));
+	const minuteIn = (of) => [
+		minute,
+		...MINUTES,
+		...LAST_MINUTES
+	].find((candidate) => !isOff(of * 60 + candidate));
 	const hourIn = (of) => [hour % 12, ...HOURS].map((candidate) => candidate + of * 12).find((candidate) => minuteIn(candidate) !== void 0);
 	const pickHour = (picked) => {
 		const at = picked === void 0 ? void 0 : minuteIn(picked);
 		if (picked !== void 0 && at !== void 0) onPick(picked * 60 + at);
 	};
+	const free = [...MINUTES, ...LAST_MINUTES].find((candidate) => !isOff(hour * 60 + candidate));
+	const minutes = free === void 0 || MINUTES.includes(free) ? MINUTES : [...MINUTES, free];
 	const pad = (of) => String(of).padStart(2, "0");
 	return /* @__PURE__ */ jsxs("div", {
 		className: "uk-time",
@@ -2121,8 +2140,8 @@ function TimeColumns({ value, isOff, locale, onPick }) {
 			/* @__PURE__ */ jsx(TimeColumn, {
 				label: "Minute",
 				value: minute,
-				valueAt: (offset) => minuteAt(minute, offset),
-				size: 12,
+				valueAt: (offset) => minuteAt(minutes, minute, offset),
+				size: minutes.length,
 				format: pad,
 				isOff: (of) => isOff(hour * 60 + of),
 				onPick: (picked) => onPick(hour * 60 + picked)
@@ -2656,6 +2675,9 @@ function useNumberScrub({ value, min, max, step = 1, disabled = false, onChange,
 		drag.current = null;
 		setScrubbing(false);
 	};
+	const cancelDrag = (event) => {
+		if (drag.current?.pointerId === event.pointerId) endDrag();
+	};
 	return {
 		editing,
 		scrubbing,
@@ -2665,6 +2687,7 @@ function useNumberScrub({ value, min, max, step = 1, disabled = false, onChange,
 			"aria-description": disabled ? void 0 : EDIT_HINT,
 			onPointerDown: (event) => {
 				if (disabled || editing || event.button !== 0) return;
+				if (drag.current && drag.current.pointerId !== event.pointerId) return;
 				event.currentTarget.setPointerCapture?.(event.pointerId);
 				drag.current = {
 					pointerId: event.pointerId,
@@ -2691,8 +2714,8 @@ function useNumberScrub({ value, min, max, step = 1, disabled = false, onChange,
 				endDrag();
 				if (state.travelled < 3) startEditing();
 			},
-			onPointerCancel: endDrag,
-			onLostPointerCapture: endDrag,
+			onPointerCancel: cancelDrag,
+			onLostPointerCapture: cancelDrag,
 			onKeyDown: (event) => {
 				if (disabled || editing) return;
 				const big = step * 10;

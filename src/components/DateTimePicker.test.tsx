@@ -126,6 +126,43 @@ describe("DateTimePicker", () => {
     expect(texts()).toEqual(["Wed 23 Dec 2026", "14:25"]);
   });
 
+  test.each([
+    { now: "22:56:20", day: "Wed 23 Dec 2026", time: "23:57" },
+    { now: "22:59:30", day: "Thu 24 Dec 2026", time: "00:00" },
+  ])("today, typed or picked at $now UTC, takes $day $time", ({ now, day: text, time }) => {
+    const min = new Date(`2026-12-23T${now}Z`);
+    vi.setSystemTime(min);
+    render(<Sheet value={CHRISTMAS_EVE} min={min} />);
+    fireEvent.click(day("Wednesday, 23 December 2026"));
+    expect(texts()).toEqual([text, time]);
+    type("date", "today");
+    expect([chosen("Hour"), chosen("Minute")]).toEqual(time.split(":"));
+    press("Enter");
+    expect(texts()).toEqual([text, time]);
+  });
+
+  test("late in the evening, the columns of a passed time offer the last minutes", () => {
+    render(
+      <Sheet value={new Date("2026-12-23T14:00:00Z")} min={new Date("2026-12-23T22:56:20Z")} />,
+    );
+    turn("Hour", "ArrowDown");
+    expect(texts()).toEqual(["Wed 23 Dec 2026", "23:57"]);
+  });
+
+  test("with no time left that day, a column comes back to where it was", () => {
+    render(
+      <Sheet value={new Date("2026-12-23T22:58:00Z")} min={new Date("2026-12-23T22:59:30Z")} />,
+    );
+    const minutes = screen.getByRole("listbox", { name: "Minute" });
+    fireEvent.pointerDown(minutes, { pointerId: 1, buttons: 1, clientY: 0 });
+    fireEvent.pointerMove(minutes, { pointerId: 1, buttons: 1, clientY: 108 });
+    fireEvent.pointerUp(minutes, { pointerId: 1, buttons: 0, clientY: 108 });
+    expect(onChange).not.toHaveBeenCalled();
+    expect(minutes.querySelector<HTMLElement>(".uk-time__strip")?.style.transform).toBe(
+      "translateY(0px)",
+    );
+  });
+
   test("what cannot be taken is refused with a reason, on its own field", () => {
     render(<Sheet value={new Date("2026-12-23T15:00:00Z")} min={new Date(NOW)} />);
     const invalid = () =>

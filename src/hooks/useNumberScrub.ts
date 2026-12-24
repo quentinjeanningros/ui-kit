@@ -88,11 +88,16 @@ export function useNumberScrub<T extends HTMLElement>({
     setScrubbing(false);
   };
 
+  const cancelDrag = (event: PointerEvent<T>) => {
+    if (drag.current?.pointerId === event.pointerId) endDrag();
+  };
+
   const targetProps = {
     ref: targetRef,
     "aria-description": disabled ? undefined : EDIT_HINT,
     onPointerDown: (event: PointerEvent<T>) => {
       if (disabled || editing || event.button !== 0) return;
+      if (drag.current && drag.current.pointerId !== event.pointerId) return;
       event.currentTarget.setPointerCapture?.(event.pointerId);
       drag.current = { pointerId: event.pointerId, lastX: event.clientX, travelled: 0, raw: value };
     },
@@ -114,8 +119,8 @@ export function useNumberScrub<T extends HTMLElement>({
       endDrag();
       if (state.travelled < DRAG_THRESHOLD_PX) startEditing();
     },
-    onPointerCancel: endDrag,
-    onLostPointerCapture: endDrag,
+    onPointerCancel: cancelDrag,
+    onLostPointerCapture: cancelDrag,
     onKeyDown: (event: KeyboardEvent<T>) => {
       if (disabled || editing) return;
       const big = step * SHIFT_FACTOR;

@@ -10,6 +10,9 @@
 - In the calendar, the 1st of another month no longer has the month's name above it: every day is
   a plain number, and colour alone tells the month in view. Today and the chosen day keep the weight
   of the other days, so no day moves when its state changes.
+- Late in an hour, when none of its 5-minute steps is left (from 23:57 on), the time columns offer
+  its first minute to come, as typing already did, and picking today takes it instead of midnight.
+- A second finger on a slider or number field no longer takes over or ends the drag of the first.
 - A menu or popover whose content changes size while open moves in the same frame: it no longer
   shows for one frame at its old place.
 

@@ -144,6 +144,25 @@ describe("pointer", () => {
     expect(slider().closest("[data-active]")).toBeNull();
   });
 
+  test.each(["pointerCancel", "lostPointerCapture"] as const)(
+    "a second finger neither takes nor ends the drag of the first, on %s",
+    (kind) => {
+      const onChange = vi.fn();
+      render(
+        <NumberField label="X" value={0} min={-100} max={100} perPixel={1} onChange={onChange} />,
+      );
+      const field = screen.getByRole("slider", { name: "X" });
+      fireEvent.pointerDown(field, { pointerId: 1, button: 0, clientX: 0 });
+      fireEvent.pointerMove(field, { pointerId: 1, clientX: 10 });
+      fireEvent.pointerDown(field, { pointerId: 2, button: 0, clientX: 80 });
+      fireEvent.pointerMove(field, { pointerId: 2, clientX: 90 });
+      fireEvent[kind](field, { pointerId: 2 });
+      expect(onChange).toHaveBeenCalledExactlyOnceWith(10);
+      fireEvent.pointerMove(field, { pointerId: 1, clientX: 30 });
+      expect(onChange).toHaveBeenLastCalledWith(30);
+    },
+  );
+
   test("a press without a drag does not change the value", () => {
     const onChange = vi.fn();
     render(<Slider onChange={onChange} />);

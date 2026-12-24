@@ -24,7 +24,10 @@ export interface DateTimePlan {
     expired: "day" | "time" | undefined;
     /** The same for a time to pick. */
     passed(wall: WallTime): "day" | "time" | undefined;
-    /** A picked day may leave the time in the past: it then moves to the first one to come. */
+    /**
+     * A picked day may leave the time in the past: it then moves to the first one to come, in steps
+     * of 5 minutes, or to the minute when the next step is on another day.
+     */
     upcoming(picked: WallTime): WallTime;
 }
 export declare function dateTimePlan({ value, min, zone }: DateTimePlanOptions): DateTimePlan;

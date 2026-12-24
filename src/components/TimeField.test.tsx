@@ -102,6 +102,31 @@ describe("TimeField", () => {
     expect(input().value).toBe("14:55");
   });
 
+  test.each([
+    { min: "23:57", value: "23:00" },
+    { min: "14:57", value: "14:00" },
+  ])("from $min on, the columns offer that minute, as typing does", ({ min, value }) => {
+    render(<Field value={value} min={min} />);
+    fireEvent.click(input());
+    press("Minute", "ArrowDown");
+    expect(input().value).toBe(min);
+    const [hour] = min.split(":");
+    type(`${hour}:59`);
+    fireEvent.keyDown(input(), { key: "Enter" });
+    expect(input().value).toBe(`${hour}:59`);
+    fireEvent.click(input());
+    press("Minute", "ArrowUp");
+    expect(input().value).toBe(min);
+  });
+
+  test("the last hour of the day is offered, with its last minutes", () => {
+    render(<Field value="08:00" min="23:57" />);
+    fireEvent.click(input());
+    press("Hour", "ArrowUp");
+    expect(input().value).toBe("23:57");
+    expect(row("Minute", "55").getAttribute("aria-disabled")).toBe("true");
+  });
+
   test("an hour picked moves the minutes to the first that is not off", () => {
     render(<Field value="15:00" min="14:20" />);
     fireEvent.click(input());
@@ -243,6 +268,13 @@ describe("Dragging a time column", () => {
     expect(chosen(row.column)).toBe(middle(row.column));
   });
 
+  test("dragged from 23:57 on, the minutes settle on that one", () => {
+    open({ value: "23:30", min: "23:57" });
+    drag("Minute", 2);
+    expect(onChange).toHaveBeenCalledExactlyOnceWith("23:57");
+    expect(chosen("Minute")).toBe(middle("Minute"));
+  });
+
   test("a whole turn lands on the same value without going back", () => {
     open();
     drag("Hour", 24);
@@ -375,13 +407,6 @@ describe("Dragging a time column", () => {
     rerender(<TimeField label="Send at" value="15:00" min="13:05" onChange={onChange} />);
     pointer(column("Hour"), "up", 90 + 3 * ROW, 2000);
     expect(onChange).toHaveBeenCalledExactlyOnceWith("13:05");
-  });
-
-  test("with no time left, a column comes back to where it was", () => {
-    open({ value: "23:58", min: "23:59" });
-    drag("Minute", 3);
-    expect(onChange).not.toHaveBeenCalled();
-    expect(strip("Minute")?.style.transform).toBe("translateY(0px)");
   });
 
   test("a drag cut short by the popover closing leaves nothing behind", () => {

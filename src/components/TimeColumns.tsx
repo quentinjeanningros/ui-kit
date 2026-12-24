@@ -12,15 +12,19 @@ export interface TimeColumnsProps {
 
 const MINUTE_STEP = 5;
 const MINUTES = Array.from({ length: 60 / MINUTE_STEP }, (_, index) => index * MINUTE_STEP);
+/** Offered to the minute, when an hour has none of the steps left: from 23:57 on, 57. */
+const LAST_MINUTES = [56, 57, 58, 59];
 const HOURS = Array.from({ length: 12 }, (_, index) => index);
 
 const wrap = (value: number, size: number) => ((value % size) + size) % size;
 
-/** Rows go by steps of 5, from the multiple of 5 next to a typed minute. */
-function minuteAt(minute: number, offset: number): number {
+/** Rows go round `minutes`, from the one next to a typed minute. */
+function minuteAt(minutes: number[], minute: number, offset: number): number {
   if (offset === 0) return minute;
-  const steps = minute / MINUTE_STEP;
-  return wrap((offset > 0 ? Math.floor(steps) : Math.ceil(steps)) + offset, 12) * MINUTE_STEP;
+  const later = minutes.findIndex((candidate) => candidate >= minute);
+  const next = later === -1 ? minutes.length : later;
+  const from = offset > 0 && minutes[next] !== minute ? next - 1 : next;
+  return minutes[wrap(from + offset, minutes.length)] ?? minute;
 }
 
 /** Hours, minutes and, on a 12-hour clock, AM or PM, with the chosen row in a band. */
@@ -31,7 +35,7 @@ export function TimeColumns({ value, isOff, locale, onPick }: TimeColumnsProps) 
   const twelve = locale.hours === 12;
 
   const minuteIn = (of: number) =>
-    [minute, ...MINUTES].find((candidate) => !isOff(of * 60 + candidate));
+    [minute, ...MINUTES, ...LAST_MINUTES].find((candidate) => !isOff(of * 60 + candidate));
   const hourIn = (of: number) =>
     [hour % 12, ...HOURS]
       .map((candidate) => candidate + of * 12)
@@ -41,6 +45,9 @@ export function TimeColumns({ value, isOff, locale, onPick }: TimeColumnsProps) 
     const at = picked === undefined ? undefined : minuteIn(picked);
     if (picked !== undefined && at !== undefined) onPick(picked * 60 + at);
   };
+
+  const free = [...MINUTES, ...LAST_MINUTES].find((candidate) => !isOff(hour * 60 + candidate));
+  const minutes = free === undefined || MINUTES.includes(free) ? MINUTES : [...MINUTES, free];
 
   const pad = (of: number) => String(of).padStart(2, "0");
 
@@ -63,8 +70,8 @@ export function TimeColumns({ value, isOff, locale, onPick }: TimeColumnsProps) 
       <TimeColumn
         label="Minute"
         value={minute}
-        valueAt={(offset) => minuteAt(minute, offset)}
-        size={12}
+        valueAt={(offset) => minuteAt(minutes, minute, offset)}
+        size={minutes.length}
         format={pad}
         isOff={(of) => isOff(hour * 60 + of)}
         onPick={(picked) => onPick(hour * 60 + picked)}
