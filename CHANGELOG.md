@@ -2,11 +2,6 @@
 
 ## Unreleased
 
-- `Switch`, `SegmentedControl` and `SelectField` take `aria-describedby`, set on the control that
-  takes the focus (each segment for `SegmentedControl`), so a hint under a row can be tied to it.
-- New token `--color-chosen-edge`: in dark, the chosen segment has a 1px inner edge (`#8A8A8A`) on
-  the same fill, so it stands out at 3:1. It is transparent in light, and nothing moves.
-- Light theme: the thumb of an off switch is `#646464` instead of white (4.07:1 on its track).
 - `SkeletonLine`, `SkeletonAvatar` and `SkeletonBlock`: placeholders for what the network has not
   sent yet, in any layout, with one dithered band sweeping across them all. The band only moves by
   `transform`, stops off screen and in a hidden page, and is absent under reduced motion.
@@ -26,6 +21,14 @@
 - A second finger on a slider or number field no longer takes over or ends the drag of the first.
 - A menu or popover whose content changes size while open moves in the same frame: it no longer
   shows for one frame at its old place.
+
+## 0.18.0
+
+- `Switch`, `SegmentedControl` and `SelectField` take `aria-describedby`, set on the control that
+  takes the focus (each segment for `SegmentedControl`), so a hint under a row can be tied to it.
+- New token `--color-chosen-edge`: in dark, the chosen segment has a 1px inner edge (`#8A8A8A`) on
+  the same fill, so it stands out at 3:1. It is transparent in light, and nothing moves.
+- Light theme: the thumb of an off switch is `#646464` instead of white (4.07:1 on its track).
 
 ## 0.17.0
 

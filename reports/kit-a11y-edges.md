@@ -19,19 +19,19 @@ tokens rather than the `--uk-chosen-edge` example.
 
 Light switch, off:
 
-| Pair | Ratio |
-| --- | --- |
+| Pair                                            | Ratio  |
+| ----------------------------------------------- | ------ |
 | Thumb on track, before (`#ffffff` on `#d6d6d6`) | 1.45:1 |
-| Thumb on track, after (`#646464` on `#d6d6d6`) | 4.07:1 |
-| Thumb on hover track (`#cbcbcb`) | 3.65:1 |
+| Thumb on track, after (`#646464` on `#d6d6d6`)  | 4.07:1 |
+| Thumb on hover track (`#cbcbcb`)                | 3.65:1 |
 
 Off and disabled stay different. Disabled is the switch at 40 % opacity:
 
-| Background | Disabled thumb on its track | Off thumb against disabled thumb |
-| --- | --- | --- |
-| Row `#ececec` | 1.58:1 (`#b6b6b6` on `#e3e3e3`) | 2.92:1 |
-| Card `#ffffff` | 1.57:1 | 3.29:1 |
-| Window `#e9e9e9` | 1.59:1 | 2.85:1 |
+| Background       | Disabled thumb on its track     | Off thumb against disabled thumb |
+| ---------------- | ------------------------------- | -------------------------------- |
+| Row `#ececec`    | 1.58:1 (`#b6b6b6` on `#e3e3e3`) | 2.92:1                           |
+| Card `#ffffff`   | 1.57:1                          | 3.29:1                           |
+| Window `#e9e9e9` | 1.59:1                          | 2.85:1                           |
 
 A disabled row also shows the not-allowed cursor and the control reports `disabled`.
 
@@ -52,9 +52,9 @@ before and after (to 0.1 px), in both themes. The token list above it has one mo
 
 State table of the showcase, before is `c34dcbf` (0.17.0):
 
-| | Before | After |
-| --- | --- | --- |
-| Dark | ![before dark](kit-a11y-edges/before-dark.png) | ![after dark](kit-a11y-edges/after-dark.png) |
+|       | Before                                           | After                                          |
+| ----- | ------------------------------------------------ | ---------------------------------------------- |
+| Dark  | ![before dark](kit-a11y-edges/before-dark.png)   | ![after dark](kit-a11y-edges/after-dark.png)   |
 | Light | ![before light](kit-a11y-edges/before-light.png) | ![after light](kit-a11y-edges/after-light.png) |
 
 ## Design board
