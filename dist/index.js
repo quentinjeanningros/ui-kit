@@ -1917,13 +1917,15 @@ function TimeColumn({ label, value, valueAt, size, format, isOff, onPick }) {
 		const picked = valueAt(offset);
 		if (offset !== 0 && picked !== void 0 && !isOff(picked)) onPick(picked);
 	};
-	/** The rows to the nearest value that is not off. */
+	/** The rows to the closest value in time that is not off: never past midnight or the hour. */
 	const nearest = (rows) => {
 		const middle = Math.round(rows);
+		const landed = valueAt(middle) ?? value;
 		const side = rows < middle ? -1 : 1;
-		for (let away = 0; away <= size; away += 1) for (const offset of [middle + away * side, middle - away * side]) {
-			const candidate = valueAt(offset);
-			if (candidate !== void 0 && !isOff(candidate)) return offset;
+		for (let away = 0; away <= size; away += 1) for (const direction of [side, -side]) {
+			const candidate = valueAt(middle + away * direction);
+			if (candidate === void 0 || isOff(candidate)) continue;
+			if ((candidate - landed) * direction >= 0) return middle + away * direction;
 		}
 		return 0;
 	};

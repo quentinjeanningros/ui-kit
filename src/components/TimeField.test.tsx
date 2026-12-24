@@ -223,15 +223,23 @@ describe("Dragging a time column", () => {
     expect(input().value).toBe("10:00");
   });
 
-  test("it never settles on a value that is off, but on the nearest that is not", () => {
-    open({ value: "14:30", min: "14:20" });
-    drag("Hour", -2);
-    expect(input().value).toBe("14:30");
-    drag("Minute", -3);
-    expect(input().value).toBe("14:20");
-    drag("Minute", -3);
-    expect(input().value).toBe("14:55");
-    for (const [time] of onChange.mock.calls) expect(time >= "14:20").toBe(true);
+  test.each([
+    { let: "minutes at 05", value: "14:30", column: "Minute", rows: -5, settles: "14:20" },
+    { let: "minutes at 15", value: "14:55", column: "Minute", rows: 4, settles: "14:20" },
+    { let: "hours at 12", value: "15:30", column: "Hour", rows: -3, settles: "14:30" },
+    { let: "hours at 05", value: "15:30", column: "Hour", rows: -10, settles: "14:30" },
+    {
+      let: "hours at 01, past midnight",
+      value: "23:30",
+      column: "Hour",
+      rows: 2,
+      settles: "14:30",
+    },
+  ])("$let, from 14:20 on, settle on the closest time, not round the wheel", (row) => {
+    open({ value: row.value, min: "14:20" });
+    drag(row.column, row.rows);
+    expect(onChange).toHaveBeenCalledExactlyOnceWith(row.settles);
+    expect(chosen(row.column)).toBe(middle(row.column));
   });
 
   test("a whole turn lands on the same value without going back", () => {

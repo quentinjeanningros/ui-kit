@@ -3,9 +3,10 @@
 ## Unreleased
 
 - The time columns can be dragged with the mouse, a finger or a pen. A quick release carries on a
-  little, and the column always settles on a time that can be picked: the nearest one. The value
-  changes once, on release. A press in place still picks the row pressed. Under reduced motion the
-  column goes straight to the time.
+  little, and the column always settles on a time that can be picked: the closest one, never round
+  the wheel (from 14:20 on, let go at 14:05 gives 14:20). The value changes once, on release. A
+  press in place still picks the row pressed. Under reduced motion the column goes straight to the
+  time.
 - In the calendar, the 1st of another month no longer has the month's name above it: every day is
   a plain number, and colour alone tells the month in view. Today and the chosen day keep the weight
   of the other days, so no day moves when its state changes.
