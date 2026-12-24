@@ -83,17 +83,21 @@ export interface SkeletonProps extends Omit<ComponentProps<"div">, "ref"> {
  * The parts of one loading region, in any layout, with one dithered band sweeping across them.
  * The band rests off screen and in a hidden page. `SkeletonGate` brings its own.
  */
-export function Skeleton({ phase = "shown", className, ...rest }: SkeletonProps) {
+export function Skeleton({ phase = "shown", className, onAnimationStart, ...rest }: SkeletonProps) {
   const ref = useRef<HTMLDivElement>(null);
   const onScreen = useOnScreen(ref);
   return (
     <div
       ref={ref}
       aria-hidden="true"
+      inert
       className={cx("uk-skeleton", className)}
       data-state={phase}
       data-sweep={(onScreen && phase !== "waiting") || undefined}
-      onAnimationStart={joinSweep}
+      onAnimationStart={(event) => {
+        joinSweep(event);
+        onAnimationStart?.(event);
+      }}
       {...rest}
     />
   );
@@ -121,7 +125,7 @@ export function SkeletonGate({
   children,
   ...rest
 }: SkeletonGateProps) {
-  const failed = error !== undefined && error !== null && error !== false;
+  const failed = Boolean(error);
   const phase = useSkeletonPhase(loading && !failed);
   const settled = phase === "leaving" || phase === "done";
   return (

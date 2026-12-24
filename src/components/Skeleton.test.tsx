@@ -38,7 +38,7 @@ function setPage(visibility: DocumentVisibilityState) {
 function gateWith(props: Partial<SkeletonGateProps>) {
   return (
     <SkeletonGate loading skeleton={<SkeletonLine />} {...props}>
-      Content
+      {props.children ?? "Content"}
     </SkeletonGate>
   );
 }
@@ -152,6 +152,13 @@ describe("SkeletonGate failure", () => {
     expect(gate()?.getAttribute("aria-busy")).toBe("false");
   });
 
+  test.each(["", false, null, undefined])("%j is no error", (error) => {
+    render(gateWith({ error }));
+    expect(gate()?.getAttribute("aria-busy")).toBe("true");
+    wait(SKELETON_DELAY);
+    expect(state()).toBe("shown");
+  });
+
   test("trying again starts over", () => {
     const { rerender } = render(gateWith({ loading: false, error: "It failed" }));
     rerender(gateWith({ error: false }));
@@ -161,7 +168,72 @@ describe("SkeletonGate failure", () => {
   });
 });
 
+describe("SkeletonGate races", () => {
+  test("a load that ends right at the delay shows no skeleton", () => {
+    const { rerender } = render(gateWith({}));
+    wait(SKELETON_DELAY - 1);
+    rerender(gateWith({ loading: false }));
+    wait(1);
+    expect(skeleton()).toBeNull();
+    expect(content()).not.toBeNull();
+  });
+
+  test("each new load starts the delay again", () => {
+    const { rerender } = render(gateWith({}));
+    for (let flip = 0; flip < 5; flip++) {
+      wait(SKELETON_DELAY - 1);
+      rerender(gateWith({ loading: false }));
+      rerender(gateWith({ loading: true }));
+      expect(state()).toBe("waiting");
+    }
+    wait(SKELETON_DELAY);
+    expect(state()).toBe("shown");
+  });
+
+  test("a load that starts again during the minimum keeps the skeleton", () => {
+    const { rerender } = render(gateWith({}));
+    wait(SKELETON_DELAY);
+    rerender(gateWith({ loading: false }));
+    wait(SKELETON_MIN - 1);
+    rerender(gateWith({ loading: true }));
+    wait(1000);
+    expect(state()).toBe("shown");
+    rerender(gateWith({ loading: false }));
+    wait(0);
+    expect(state()).toBe("leaving");
+  });
+
+  test("children that change during the fade show at once", () => {
+    const { rerender } = render(gateWith({}));
+    wait(SKELETON_DELAY);
+    wait(SKELETON_MIN);
+    rerender(gateWith({ loading: false }));
+    wait(0);
+    rerender(gateWith({ loading: false, children: "Newer" }));
+    expect(state()).toBe("leaving");
+    expect(screen.getByText("Newer")).toBeTruthy();
+  });
+
+  test("no timer outlives the gate, in any phase", () => {
+    const steps = [() => {}, () => wait(SKELETON_DELAY), () => wait(SKELETON_MIN)];
+    for (let last = 0; last < steps.length; last++) {
+      const { rerender, unmount } = render(gateWith({}));
+      for (const step of steps.slice(0, last + 1)) step();
+      if (last > 0) rerender(gateWith({ loading: false }));
+      if (last === 2) wait(0);
+      expect(vi.getTimerCount()).toBeGreaterThan(0);
+      unmount();
+      expect(vi.getTimerCount()).toBe(0);
+    }
+  });
+});
+
 describe("Skeleton accessibility", () => {
+  test("nothing in the skeleton can take the focus", () => {
+    render(<Skeleton />);
+    expect(skeleton()?.hasAttribute("inert")).toBe(true);
+  });
+
   test("the gate is busy until its content is there", () => {
     const { rerender } = render(gateWith({}));
     expect(gate()?.getAttribute("aria-busy")).toBe("true");
@@ -203,6 +275,14 @@ describe("Skeleton sweep", () => {
     expect(disconnect).toHaveBeenCalledOnce();
   });
 
+  test("runs where the browser cannot tell what is on screen", () => {
+    vi.stubGlobal("IntersectionObserver", undefined);
+    render(<Skeleton />);
+    expect(sweeps()).toBe(true);
+    setPage("hidden");
+    expect(sweeps()).toBe(false);
+  });
+
   test("does not run while the skeleton waits to show", () => {
     render(gateWith({}));
     seen(true);
@@ -217,8 +297,9 @@ describe("Skeleton sweep", () => {
       constructor(readonly animationName: string) {}
     }
     vi.stubGlobal("CSSAnimation", FakeCSSAnimation);
+    const onAnimationStart = vi.fn();
     render(
-      <Skeleton>
+      <Skeleton onAnimationStart={onAnimationStart}>
         <SkeletonLine data-testid="line" />
       </Skeleton>,
     );
@@ -228,6 +309,7 @@ describe("Skeleton sweep", () => {
     Object.assign(line, { getAnimations: () => [band, other] });
     fireEvent.animationStart(line, { animationName: "uk-skeleton-sweep" });
     expect([band.startTime, other.startTime]).toEqual([0, 1234]);
+    expect(onAnimationStart).toHaveBeenCalledOnce();
   });
 });
 
