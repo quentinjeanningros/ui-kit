@@ -109,6 +109,7 @@
   --color-field-active: #404040;
   --color-control-edge: transparent;
   --color-field-edge: var(--color-control-edge);
+  --color-chosen-edge: #8a8a8a;
   --color-switch-thumb: var(--color-text-muted);
   --color-border: rgb(255 255 255 / 0.07);
   --color-text: #ececec;
@@ -146,7 +147,8 @@
   --color-field-active: #cbcbcb;
   --color-control-edge: #808080;
   --color-field-edge: var(--color-control-edge);
-  --color-switch-thumb: #ffffff;
+  --color-chosen-edge: transparent;
+  --color-switch-thumb: var(--color-text-subtle);
   --color-border: rgb(0 0 0 / 0.08);
   --color-text: #161616;
   --color-text-muted: #555555;
@@ -709,6 +711,7 @@
 }
 .uk-segmented__option[data-checked] {
   background: var(--color-field-active);
+  box-shadow: inset 0 0 0 1px var(--color-chosen-edge);
   color: var(--color-text);
 }
 .uk-segmented__option:has(:focus-visible) {

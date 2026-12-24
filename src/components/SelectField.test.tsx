@@ -56,6 +56,19 @@ describe("typeAheadMatch", () => {
 });
 
 describe("SelectField", () => {
+  test("passes aria-describedby to the combobox", () => {
+    render(
+      <SelectField
+        label="Blend"
+        aria-describedby="hint"
+        value="normal"
+        options={blends}
+        onChange={() => {}}
+      />,
+    );
+    expect(combo().getAttribute("aria-describedby")).toBe("hint");
+  });
+
   test("shows the current value, closed", () => {
     render(<Blend />);
     expect(combo().textContent).toBe("Multiply");

@@ -1812,7 +1812,7 @@ function dateTimePlan({ value, min, zone }) {
 * One-of-N choice. Built on native radio inputs, so arrow keys and
 * focus order come from the browser.
 */
-function SegmentedControl({ label, ariaLabel, options, value, disabled = false, onChange }) {
+function SegmentedControl({ label, ariaLabel, "aria-describedby": describedBy, options, value, disabled = false, onChange }) {
 	const groupName = useId();
 	const labelId = useId();
 	const group = /* @__PURE__ */ jsx("div", {
@@ -1834,6 +1834,7 @@ function SegmentedControl({ label, ariaLabel, options, value, disabled = false, 
 					checked: option.value === value,
 					disabled: off,
 					"aria-label": option.ariaLabel,
+					"aria-describedby": describedBy,
 					onChange: () => onChange(option.value)
 				}), option.label]
 			}, String(option.value));
@@ -3024,7 +3025,7 @@ function typeAheadMatch(labels, query, current) {
 * control. A select-only combobox (WAI-ARIA pattern): focus stays on the row
 * while the arrows, Home / End and typed letters move through the list.
 */
-function SelectField({ label, value, options, disabled = false, onChange }) {
+function SelectField({ label, "aria-describedby": describedBy, value, options, disabled = false, onChange }) {
 	const [open, setOpen] = useState(false);
 	const [active, setActive] = useState(0);
 	const [placement, setPlacement] = useState("bottom");
@@ -3139,6 +3140,7 @@ function SelectField({ label, value, options, disabled = false, onChange }) {
 				role: "combobox",
 				tabIndex: disabled ? -1 : 0,
 				"aria-labelledby": labelId,
+				"aria-describedby": describedBy,
 				"aria-haspopup": "listbox",
 				"aria-expanded": open,
 				"aria-controls": listId,
@@ -3417,7 +3419,7 @@ function SliderField({ label, value, min, max, step = 1, unit, disabled = false,
 * On / off toggle. Built on a native checkbox with the switch role, so Space
 * toggles it and a click on the row's label does too.
 */
-function Switch({ label, ariaLabel, checked, disabled = false, onChange }) {
+function Switch({ label, ariaLabel, "aria-describedby": describedBy, checked, disabled = false, onChange }) {
 	const id = useId();
 	const track = /* @__PURE__ */ jsxs("span", {
 		className: "uk-switch",
@@ -3430,6 +3432,7 @@ function Switch({ label, ariaLabel, checked, disabled = false, onChange }) {
 			checked,
 			"aria-checked": checked,
 			"aria-label": label ? void 0 : ariaLabel,
+			"aria-describedby": describedBy,
 			disabled,
 			onChange: (event) => onChange(event.currentTarget.checked)
 		}), /* @__PURE__ */ jsx("span", { className: "uk-switch__thumb" })]

@@ -11,6 +11,7 @@ const COLORS = [
   "field-edge",
   "control-edge",
   "switch-thumb",
+  "chosen-edge",
   "border",
   "text",
   "text-muted",

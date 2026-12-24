@@ -6,6 +6,8 @@ import { Switch } from "./Switch";
 
 const sheet = "./Switch.css";
 const css = readFileSync(new URL(sheet, import.meta.url), "utf8");
+const tokens = "../styles/theme.css";
+const theme = readFileSync(new URL(tokens, import.meta.url), "utf8");
 
 function Toggle({ label = "Hide image boxes", disabled = false, onChange = vi.fn() }) {
   const [checked, setChecked] = useState(false);
@@ -73,6 +75,24 @@ describe("Switch", () => {
     fireEvent.click(toggle);
     expect(onChange).not.toHaveBeenCalled();
     expect(container.querySelector(".uk-row")?.getAttribute("aria-disabled")).toBe("true");
+  });
+
+  test("passes aria-describedby to the focusable input, with a label or alone", () => {
+    const { rerender } = render(
+      <Switch label="Snap" aria-describedby="hint" checked={false} onChange={() => {}} />,
+    );
+    expect(screen.getByRole("switch").getAttribute("aria-describedby")).toBe("hint");
+    rerender(
+      <Switch ariaLabel="Snap" aria-describedby="hint" checked={false} onChange={() => {}} />,
+    );
+    expect(screen.getByRole("switch").getAttribute("aria-describedby")).toBe("hint");
+  });
+
+  test("the light off thumb is the subtle gray, and dark keeps the muted one", () => {
+    const [dark = "", light = ""] = theme.split(':root[data-theme="light"] {');
+    expect(dark).toContain("--color-switch-thumb: var(--color-text-muted);");
+    expect(light).toContain("--color-switch-thumb: var(--color-text-subtle);");
+    expect(light).toContain("--color-text-subtle: #646464;");
   });
 
   test("the thumb lets clicks through to the native input", () => {

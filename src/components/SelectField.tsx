@@ -18,6 +18,8 @@ export interface SelectOption<T extends string> {
 
 export interface SelectFieldProps<T extends string> {
   label: string;
+  /** Ids of the text that describes the field, such as a hint under its row. */
+  "aria-describedby"?: string;
   value: T;
   options: readonly SelectOption<T>[];
   disabled?: boolean;
@@ -55,6 +57,7 @@ export function typeAheadMatch(
  */
 export function SelectField<T extends string>({
   label,
+  "aria-describedby": describedBy,
   value,
   options,
   disabled = false,
@@ -174,6 +177,7 @@ export function SelectField<T extends string>({
         role="combobox"
         tabIndex={disabled ? -1 : 0}
         aria-labelledby={labelId}
+        aria-describedby={describedBy}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={listId}

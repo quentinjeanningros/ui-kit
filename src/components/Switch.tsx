@@ -5,6 +5,8 @@ export interface SwitchProps {
   label?: string;
   /** Accessible name when there is no visible label. */
   ariaLabel?: string;
+  /** Ids of the text that describes the switch, such as a hint under its row. */
+  "aria-describedby"?: string;
   checked: boolean;
   disabled?: boolean;
   onChange: (checked: boolean) => void;
@@ -14,7 +16,14 @@ export interface SwitchProps {
  * On / off toggle. Built on a native checkbox with the switch role, so Space
  * toggles it and a click on the row's label does too.
  */
-export function Switch({ label, ariaLabel, checked, disabled = false, onChange }: SwitchProps) {
+export function Switch({
+  label,
+  ariaLabel,
+  "aria-describedby": describedBy,
+  checked,
+  disabled = false,
+  onChange,
+}: SwitchProps) {
   const id = useId();
   const track = (
     <span className="uk-switch" data-checked={checked || undefined}>
@@ -26,6 +35,7 @@ export function Switch({ label, ariaLabel, checked, disabled = false, onChange }
         checked={checked}
         aria-checked={checked}
         aria-label={label ? undefined : ariaLabel}
+        aria-describedby={describedBy}
         disabled={disabled}
         onChange={(event) => onChange(event.currentTarget.checked)}
       />

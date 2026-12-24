@@ -13,6 +13,8 @@ export interface SegmentedControlProps<T extends string | number> {
   label?: string;
   /** Accessible name when there is no visible label. */
   ariaLabel?: string;
+  /** Ids of the text that describes the control; set on each segment, which takes the focus. */
+  "aria-describedby"?: string;
   options: readonly SegmentOption<T>[];
   value: T;
   disabled?: boolean;
@@ -26,6 +28,7 @@ export interface SegmentedControlProps<T extends string | number> {
 export function SegmentedControl<T extends string | number>({
   label,
   ariaLabel,
+  "aria-describedby": describedBy,
   options,
   value,
   disabled = false,
@@ -58,6 +61,7 @@ export function SegmentedControl<T extends string | number>({
               checked={option.value === value}
               disabled={off}
               aria-label={option.ariaLabel}
+              aria-describedby={describedBy}
               onChange={() => onChange(option.value)}
             />
             {option.label}
