@@ -32,6 +32,18 @@ export {
   type SegmentOption,
 } from "./components/SegmentedControl";
 export { SelectField, type SelectFieldProps, type SelectOption } from "./components/SelectField";
+export {
+  Skeleton,
+  SkeletonAvatar,
+  type SkeletonAvatarProps,
+  SkeletonBlock,
+  type SkeletonBlockProps,
+  SkeletonGate,
+  type SkeletonGateProps,
+  SkeletonLine,
+  type SkeletonLineProps,
+  type SkeletonProps,
+} from "./components/Skeleton";
 export { SliderField, type SliderFieldProps } from "./components/SliderField";
 export { Switch, type SwitchProps } from "./components/Switch";
 export { TextAreaField, type TextAreaFieldProps } from "./components/TextAreaField";
@@ -48,6 +60,7 @@ export {
 } from "./components/Tooltip";
 export { useDismiss } from "./hooks/useDismiss";
 export { type NumberScrubOptions, useNumberScrub } from "./hooks/useNumberScrub";
+export { SKELETON_DELAY, SKELETON_FADE, SKELETON_MIN } from "./hooks/useSkeletonPhase";
 export { type Hsv, hexToHsv, hsvToHex, normalizeHex } from "./lib/color";
 export type { DateLocaleOptions } from "./lib/dateLocale";
 export type { TooltipPlacement } from "./lib/placement";

@@ -564,3 +564,33 @@ code {
 .sc-edge--bottom {
   bottom: var(--space-2);
 }
+
+/* Skeleton */
+.sc-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.sc-skeleton p {
+  margin: 0;
+}
+
+.sc-mail-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: 38px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.sc-mail-row > :last-child {
+  margin-left: auto;
+}
+
+.sc-mail-avatar {
+  width: 22px;
+  height: 22px;
+  border-radius: var(--radius-sm);
+  background: var(--color-field-active);
+}

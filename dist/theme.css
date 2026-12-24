@@ -62,6 +62,8 @@
   --duration-fast: 120ms;
   --duration-normal: 200ms;
   --duration-exit: 80ms;
+  /* One pass of the band across a skeleton. */
+  --duration-sweep: 1600ms;
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 
   /* States */
@@ -175,6 +177,9 @@
   --color-tooltip: var(--color-field);
   /* The panel of the date and time fields. */
   --color-calendar: var(--color-board);
+  /* Skeleton parts, and the dots of the band that sweeps across them. */
+  --color-skeleton: var(--color-field);
+  --color-skeleton-dot: #6e6e6e;
   --shadow-tooltip: 0 4px 12px rgb(0 0 0 / 0.4), 0 0 0 1px var(--color-frame-edge);
 }
 
@@ -211,6 +216,8 @@
   --shadow-panel: 0 12px 40px rgb(0 0 0 / 0.12), 0 0 0 1px var(--color-border);
   --color-tooltip: var(--color-surface-raised);
   --color-calendar: var(--color-surface-raised);
+  --color-skeleton: var(--color-field-fill);
+  --color-skeleton-dot: #9a9a9a;
   --shadow-tooltip: 0 4px 12px rgb(0 0 0 / 0.1), 0 0 0 1px var(--color-frame-edge);
 }
 
@@ -251,6 +258,7 @@
   --transition-duration-fast: var(--duration-fast);
   --transition-duration-normal: var(--duration-normal);
   --transition-duration-exit: var(--duration-exit);
+  --transition-duration-sweep: var(--duration-sweep);
   --opacity-disabled: var(--opacity-disabled);
 
   --color-bg: var(--color-bg);
@@ -283,6 +291,8 @@
   --color-frame-edge: var(--color-frame-edge);
   --color-tooltip: var(--color-tooltip);
   --color-calendar: var(--color-calendar);
+  --color-skeleton: var(--color-skeleton);
+  --color-skeleton-dot: var(--color-skeleton-dot);
 
   --color-dusk-1: var(--palette-dusk-1);
   --color-dusk-2: var(--palette-dusk-2);

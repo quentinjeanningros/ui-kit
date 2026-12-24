@@ -18,6 +18,7 @@ import { DateTimeDemo } from "./DateTimeDemo";
 import { Inspector } from "./Inspector";
 import { Palette } from "./Palette";
 import { SendAtDemo } from "./SendAtDemo";
+import { SkeletonDemo } from "./SkeletonDemo";
 import { States } from "./States";
 import { Tokens } from "./Tokens";
 import { ToolbarDemo } from "./ToolbarDemo";
@@ -212,6 +213,14 @@ export function App() {
           intro="The kit's name tag for controls. The first hover waits 400 ms; a neighbour within 300 ms shows at once. Keyboard focus shows it, a press, Escape or scroll hides it, touch never shows it."
         >
           <TooltipDemo />
+        </Block>
+
+        <Block
+          id="skeleton"
+          title="Skeleton"
+          intro="Holds the place of what the network has not sent yet. It shows after 200 ms, stays at least 300 ms and fades to the content in 120 ms: a fast load shows nothing. Still under reduced motion."
+        >
+          <SkeletonDemo />
         </Block>
 
         <Block

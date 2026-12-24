@@ -8,7 +8,10 @@ const REDUCED = ':where(:root[data-motion="reduced"] *)';
 /** The rules guarded by `guard`, as "selector { declarations }" without the guard. */
 function guarded(source: string, guard: string): string[] {
   return [...source.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
-    .map(([, selector = "", body = ""]) => ({ selector: selector.trim(), body: body.trim() }))
+    .map(([, selector = "", body = ""]) => ({
+      selector: selector.trim(),
+      body: body.trim().replace(/\s+/g, " "),
+    }))
     .filter(({ selector }) => selector.endsWith(guard))
     .map(({ selector, body }) => `${selector.slice(0, -guard.length)} { ${body} }`);
 }
@@ -29,7 +32,13 @@ describe("Reduced motion styles", () => {
       ".uk-time__strip[data-slides] { transition: none; }",
       ":is(.uk-dock, :root:is([data-dock-left-motion], [data-dock-right-motion]) body) { transition: none; }",
       ':is(.uk-tooltip, .uk-tooltip[data-state="closed"]) { animation: none; }',
+      ".uk-skeleton[data-state] { --uk-skeleton-band: none; animation: none; }",
+      ".uk-skeleton-gate__content[data-entering] { animation: none; }",
     ]);
+  });
+
+  test("never sit on a pseudo-element, where the guard would make the selector invalid", () => {
+    expect(css).not.toMatch(/::(before|after):where\(/);
   });
 
   test('apply whatever the system says when data-motion is "reduced"', () => {

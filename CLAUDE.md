@@ -53,6 +53,8 @@ source of truth. The `showcase/` app stands in for the Paper component page.
   `TimeColumns` and their parts are internal, not exported. `DateTimeField` (popover) and
   `DateTimePicker` (inline) share `DateTimePanel` (weeks and time), `PickerRow` (the text's box),
   `useTypedText` (typed text until confirmed) and `lib/dateTimePlan.ts` (value, minimum and zone).
+- `Skeleton` (the region, with its band) holds the parts; `SkeletonGate` adds the timing
+  (`useSkeletonPhase`). The band relies on the parts not being positioned: see `Skeleton.css`.
 - `src/hooks/`: `useNumberScrub` (drag / type / keys for every number control), `useRowDrag`
   (the time columns pulled by the pointer), `useDismiss`,
   `usePlacedPanel` (where a popover goes), `useRowWindow` (a long list that draws only what shows).

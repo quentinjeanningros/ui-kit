@@ -33,6 +33,7 @@
   --duration-fast: 120ms;
   --duration-normal: 200ms;
   --duration-exit: 80ms;
+  --duration-sweep: 1600ms;
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --opacity-disabled: 0.4;
   --palette-dusk-1: #a2c2ea;
@@ -130,6 +131,8 @@
   --shadow-panel: 0 12px 40px rgb(0 0 0 / 0.5), 0 0 0 1px var(--color-border);
   --color-tooltip: var(--color-field);
   --color-calendar: var(--color-board);
+  --color-skeleton: var(--color-field);
+  --color-skeleton-dot: #6e6e6e;
   --shadow-tooltip: 0 4px 12px rgb(0 0 0 / 0.4), 0 0 0 1px var(--color-frame-edge);
 }
 :root[data-theme="light"] {
@@ -165,6 +168,8 @@
   --shadow-panel: 0 12px 40px rgb(0 0 0 / 0.12), 0 0 0 1px var(--color-border);
   --color-tooltip: var(--color-surface-raised);
   --color-calendar: var(--color-surface-raised);
+  --color-skeleton: var(--color-field-fill);
+  --color-skeleton-dot: #9a9a9a;
   --shadow-tooltip: 0 4px 12px rgb(0 0 0 / 0.1), 0 0 0 1px var(--color-frame-edge);
 }
 @media (min-resolution: 2dppx) {
@@ -1576,6 +1581,103 @@
 @keyframes uk-tooltip-out {
   to {
     opacity: 0;
+  }
+}
+.uk-skeleton {
+  position: relative;
+  overflow: clip;
+}
+.uk-skeleton[data-state="waiting"] {
+  visibility: hidden;
+}
+.uk-skeleton[data-state="shown"] {
+  animation: uk-skeleton-in var(--duration-fast) linear;
+}
+.uk-skeleton[data-state="leaving"] {
+  position: absolute;
+  grid-area: 1 / 1 / 2 / 2;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  animation: uk-skeleton-out var(--duration-fast) linear;
+}
+.uk-skeleton__line, .uk-skeleton__avatar, .uk-skeleton__block {
+  display: block;
+  flex-shrink: 0;
+  max-width: 100%;
+  background: var(--color-skeleton);
+}
+.uk-skeleton__line {
+  --uk-skeleton-lead: round(down, (1lh - 8px) / 2, 1px);
+  --uk-skeleton-height: 1lh;
+  height: 1lh;
+  clip-path: inset(var(--uk-skeleton-lead) 0 calc(1lh - 8px - var(--uk-skeleton-lead)) round 4px);
+}
+.uk-skeleton__avatar, .uk-skeleton__block {
+  border-radius: var(--radius-sm);
+  clip-path: inset(0 round var(--radius-sm));
+}
+.uk-skeleton[data-sweep] :is(.uk-skeleton__line, .uk-skeleton__avatar, .uk-skeleton__block)::before {
+  content: var(--uk-skeleton-band, "");
+  position: absolute;
+  left: 0;
+  width: calc(100% / 3);
+  height: var(--uk-skeleton-height, 100%);
+  line-height: inherit;
+  background: conic-gradient(at 1px 1px, transparent 75%, var(--color-skeleton-dot) 0) 1px calc(var(--uk-skeleton-lead, 0px) + 1px) / 3px 3px;
+  transform: translateX(-100%);
+  animation: uk-skeleton-sweep var(--duration-sweep) linear infinite;
+}
+.uk-skeleton[data-sweep] .uk-skeleton__block::before {
+  --uk-skeleton-dot: conic-gradient(at 1px 1px, transparent 75%, var(--color-skeleton-dot) 0);
+  background: var(--uk-skeleton-dot) 1px 1px / 6px 6px, var(--uk-skeleton-dot) 4px 4px / 6px 6px;
+}
+.uk-skeleton-gate {
+  position: relative;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  color: inherit;
+  font-family: inherit;
+  font-size: inherit;
+}
+.uk-skeleton-gate__content {
+  min-width: 0;
+  min-height: 0;
+}
+.uk-skeleton-gate__content[data-entering] {
+  animation: uk-skeleton-in var(--duration-fast) linear;
+}
+@media (prefers-reduced-motion: reduce) {
+  .uk-skeleton[data-state]:where(:root:not([data-motion="full"]) *) {
+    --uk-skeleton-band: none;
+    animation: none;
+  }
+}
+.uk-skeleton[data-state]:where(:root[data-motion="reduced"] *) {
+  --uk-skeleton-band: none;
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .uk-skeleton-gate__content[data-entering]:where(:root:not([data-motion="full"]) *) {
+    animation: none;
+  }
+}
+.uk-skeleton-gate__content[data-entering]:where(:root[data-motion="reduced"] *) {
+  animation: none;
+}
+@keyframes uk-skeleton-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes uk-skeleton-out {
+  from {
+    opacity: 1;
+  }
+}
+@keyframes uk-skeleton-sweep {
+  to {
+    transform: translateX(300%);
   }
 }
 .uk-button, .uk-segmented__option, .uk-select__option, .uk-select__trigger, .uk-row__label, .uk-row__value, .uk-row__input, .uk-picker__hex-input, .uk-picker-field__input, .uk-time__row, .uk-calendar__month, .uk-calendar__day, .uk-tooltip:not([data-wrap]) {

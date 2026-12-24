@@ -31,6 +31,8 @@ const COLORS = [
   "frame-edge",
   "tooltip",
   "calendar",
+  "skeleton",
+  "skeleton-dot",
 ].map((name) => `--color-${name}`);
 
 /** Text tokens shown as a sample on the fill they are made for. */
@@ -53,6 +55,7 @@ const OTHER = [
   "--duration-fast",
   "--duration-normal",
   "--duration-exit",
+  "--duration-sweep",
   "--ease-out",
   "--opacity-disabled",
   "--shadow-panel",

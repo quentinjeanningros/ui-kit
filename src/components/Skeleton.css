@@ -1,0 +1,122 @@
+/*
+ * One band of dots sweeps across every part of a .uk-skeleton. Each part shows its own copy of it,
+ * placed against the .uk-skeleton (the parts are not positioned, so `left: 0` is the skeleton's
+ * edge) and cut to the part's shape by clip-path: the copies line up as one band, and only their
+ * transform moves. A positioned box between a part and its .uk-skeleton gets a band of its own.
+ */
+.uk-skeleton {
+  position: relative;
+  overflow: clip;
+}
+
+.uk-skeleton[data-state="waiting"] {
+  visibility: hidden;
+}
+
+.uk-skeleton[data-state="shown"] {
+  animation: uk-skeleton-in var(--duration-fast) linear;
+}
+
+.uk-skeleton[data-state="leaving"] {
+  position: absolute;
+  grid-area: 1 / 1 / 2 / 2;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  animation: uk-skeleton-out var(--duration-fast) linear;
+}
+
+.uk-skeleton__line,
+.uk-skeleton__avatar,
+.uk-skeleton__block {
+  display: block;
+  flex-shrink: 0;
+  max-width: 100%;
+  background: var(--color-skeleton);
+}
+
+/* As tall as the line of text it stands for, showing only the 8px bar in its middle. */
+.uk-skeleton__line {
+  --uk-skeleton-lead: round(down, (1lh - 8px) / 2, 1px);
+  --uk-skeleton-height: 1lh;
+  height: 1lh;
+  clip-path: inset(var(--uk-skeleton-lead) 0 calc(1lh - 8px - var(--uk-skeleton-lead)) round 4px);
+}
+
+.uk-skeleton__avatar,
+.uk-skeleton__block {
+  border-radius: var(--radius-sm);
+  clip-path: inset(0 round var(--radius-sm));
+}
+
+.uk-skeleton[data-sweep]
+  :is(.uk-skeleton__line, .uk-skeleton__avatar, .uk-skeleton__block)::before {
+  content: var(--uk-skeleton-band, "");
+  position: absolute;
+  left: 0;
+  width: calc(100% / 3);
+  height: var(--uk-skeleton-height, 100%);
+  line-height: inherit;
+  background:
+    conic-gradient(at 1px 1px, transparent 75%, var(--color-skeleton-dot) 0) 1px
+    calc(var(--uk-skeleton-lead, 0px) + 1px) / 3px 3px;
+  transform: translateX(-100%);
+  animation: uk-skeleton-sweep var(--duration-sweep) linear infinite;
+}
+
+.uk-skeleton[data-sweep] .uk-skeleton__block::before {
+  --uk-skeleton-dot: conic-gradient(at 1px 1px, transparent 75%, var(--color-skeleton-dot) 0);
+  background:
+    var(--uk-skeleton-dot) 1px 1px / 6px 6px,
+    var(--uk-skeleton-dot) 4px 4px / 6px 6px;
+}
+
+/* One cell for the skeleton and the content, which keep the app's own type. */
+.uk-skeleton-gate {
+  position: relative;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  color: inherit;
+  font-family: inherit;
+  font-size: inherit;
+}
+
+.uk-skeleton-gate__content {
+  min-width: 0;
+  min-height: 0;
+}
+
+.uk-skeleton-gate__content[data-entering] {
+  animation: uk-skeleton-in var(--duration-fast) linear;
+}
+
+.uk-skeleton[data-state] {
+  @variant reduced {
+    --uk-skeleton-band: none;
+    animation: none;
+  }
+}
+
+.uk-skeleton-gate__content[data-entering] {
+  @variant reduced {
+    animation: none;
+  }
+}
+
+@keyframes uk-skeleton-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes uk-skeleton-out {
+  from {
+    opacity: 1;
+  }
+}
+
+@keyframes uk-skeleton-sweep {
+  to {
+    transform: translateX(300%);
+  }
+}

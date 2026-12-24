@@ -3123,6 +3123,152 @@ function SelectField({ label, value, options, disabled = false, onChange }) {
 		]
 	});
 }
+// src/hooks/useOnScreen.ts
+/** Whether any of the element is in view, in a page that is itself visible. */
+function useOnScreen(ref) {
+	const [inView, setInView] = useState(false);
+	const [pageVisible, setPageVisible] = useState(true);
+	useEffect(() => {
+		const element = ref.current;
+		if (!element) return;
+		const observer = new IntersectionObserver((entries) => setInView(entries.at(-1)?.isIntersecting ?? false));
+		observer.observe(element);
+		return () => observer.disconnect();
+	}, [ref]);
+	useEffect(() => {
+		const update = () => setPageVisible(document.visibilityState === "visible");
+		update();
+		document.addEventListener("visibilitychange", update);
+		return () => document.removeEventListener("visibilitychange", update);
+	}, []);
+	return inView && pageVisible;
+}
+// src/hooks/useSkeletonPhase.ts
+/** How long a load runs, in ms, before its skeleton shows. */
+var SKELETON_DELAY = 200;
+/** How long, in ms, a skeleton stays once shown. */
+var SKELETON_MIN = 300;
+/** The fade from the skeleton to the content, in ms (`--duration-fast`). */
+var SKELETON_FADE = 120;
+function useSkeletonPhase(loading) {
+	const [phase, setPhase] = useState(loading ? "waiting" : "done");
+	const shownAt = useRef(0);
+	if (loading && (phase === "leaving" || phase === "done")) setPhase("waiting");
+	if (!loading && phase === "waiting") setPhase("done");
+	useEffect(() => {
+		if (phase === "shown") shownAt.current = performance.now();
+	}, [phase]);
+	useEffect(() => {
+		const after = (ms, next) => {
+			const timer = setTimeout(() => setPhase(next()), ms);
+			return () => clearTimeout(timer);
+		};
+		if (phase === "waiting") return after(200, () => "shown");
+		if (phase === "leaving") return after(120, () => "done");
+		if (phase === "shown" && !loading) {
+			const left = shownAt.current + 300 - performance.now();
+			return after(Math.max(0, left), () => reducedMotion() ? "done" : "leaving");
+		}
+	}, [phase, loading]);
+	return phase;
+}
+// src/components/Skeleton.tsx
+/** A bar for one line of text, as tall as a line at the font size around it. */
+function SkeletonLine({ width = "100%", className, style, ...rest }) {
+	return /* @__PURE__ */ jsx("span", {
+		"aria-hidden": "true",
+		className: cx("uk-skeleton__line", className),
+		style: {
+			width,
+			...style
+		},
+		...rest
+	});
+}
+/** A small rounded square for an avatar or an icon. */
+function SkeletonAvatar({ size = 22, className, style, ...rest }) {
+	return /* @__PURE__ */ jsx("span", {
+		"aria-hidden": "true",
+		className: cx("uk-skeleton__avatar", className),
+		style: {
+			width: size,
+			height: size,
+			...bandHeight(size),
+			...style
+		},
+		...rest
+	});
+}
+/**
+* A picture or a page, at the exact size of what comes. In a narrower parent it shrinks and keeps
+* its shape, as an image does.
+*/
+function SkeletonBlock({ width, height, className, style, ...rest }) {
+	const size = width === void 0 && height !== void 0 ? {
+		width: "100%",
+		height
+	} : {
+		width: width ?? "100%",
+		aspectRatio: width && height ? `${width} / ${height}` : "16 / 9"
+	};
+	return /* @__PURE__ */ jsx("span", {
+		"aria-hidden": "true",
+		className: cx("uk-skeleton__block", className),
+		style: {
+			...size,
+			...bandHeight(height),
+			...style
+		},
+		...rest
+	});
+}
+/**
+* The parts of one loading region, in any layout, with one dithered band sweeping across them.
+* The band rests off screen and in a hidden page. `SkeletonGate` brings its own.
+*/
+function Skeleton({ phase = "shown", className, ...rest }) {
+	const ref = useRef(null);
+	const onScreen = useOnScreen(ref);
+	return /* @__PURE__ */ jsx("div", {
+		ref,
+		"aria-hidden": "true",
+		className: cx("uk-skeleton", className),
+		"data-state": phase,
+		"data-sweep": onScreen && phase !== "waiting" || void 0,
+		onAnimationStart: joinSweep,
+		...rest
+	});
+}
+/**
+* Shows a skeleton while content loads: only after 200 ms, then for at least 300 ms, with a 120 ms
+* fade to the content. From the start the skeleton holds its room, so nothing around it moves.
+*/
+function SkeletonGate({ loading, skeleton, error, className, children, ...rest }) {
+	const failed = error !== void 0 && error !== null && error !== false;
+	const phase = useSkeletonPhase(loading && !failed);
+	const settled = phase === "leaving" || phase === "done";
+	return /* @__PURE__ */ jsxs("div", {
+		className: cx("uk-skeleton-gate", className),
+		"aria-busy": !settled,
+		...rest,
+		children: [settled && /* @__PURE__ */ jsx("div", {
+			className: "uk-skeleton-gate__content",
+			"data-entering": phase === "leaving" || void 0,
+			children: failed ? error : children
+		}, "content"), phase !== "done" && /* @__PURE__ */ jsx(Skeleton, {
+			phase,
+			children: skeleton
+		}, "skeleton")]
+	});
+}
+function bandHeight(height) {
+	return height ? { "--uk-skeleton-height": `${height}px` } : {};
+}
+/** Parts that mount later join the sweep under way: every band runs on the page's own clock. */
+function joinSweep(event) {
+	if (event.animationName !== "uk-skeleton-sweep" || !(event.target instanceof Element)) return;
+	for (const animation of event.target.getAnimations({ subtree: true })) if (animation instanceof CSSAnimation && animation.animationName === event.animationName) animation.startTime = 0;
+}
 // src/components/SliderField.tsx
 /**
 * Fill-bar slider: the whole row is the track.
@@ -3329,4 +3475,4 @@ function ToolbarDivider() {
 		"aria-orientation": "vertical"
 	});
 }
-export { Button, ColorField, ColorPicker, DEFAULT_SWATCHES, DateField, DateTimeField, DateTimePicker, DebugDock, FieldGrid, FieldHint, IconButton, Menu, MenuItem, MenuLabel, MenuSeparator, NumberField, Panel, Popover, ReadoutRow, ScrubNumber, Section, SegmentedControl, SelectField, SliderField, Switch, TOOLTIP_DELAY, TOOLTIP_GRACE, TextAreaField, TextField, TimeField, Toolbar, ToolbarDivider, Tooltip, hexToHsv, hsvToHex, normalizeHex, useDismiss, useNumberScrub, usePopoverClose, useTooltip };
+export { Button, ColorField, ColorPicker, DEFAULT_SWATCHES, DateField, DateTimeField, DateTimePicker, DebugDock, FieldGrid, FieldHint, IconButton, Menu, MenuItem, MenuLabel, MenuSeparator, NumberField, Panel, Popover, ReadoutRow, SKELETON_DELAY, SKELETON_FADE, SKELETON_MIN, ScrubNumber, Section, SegmentedControl, SelectField, Skeleton, SkeletonAvatar, SkeletonBlock, SkeletonGate, SkeletonLine, SliderField, Switch, TOOLTIP_DELAY, TOOLTIP_GRACE, TextAreaField, TextField, TimeField, Toolbar, ToolbarDivider, Tooltip, hexToHsv, hsvToHex, normalizeHex, useDismiss, useNumberScrub, usePopoverClose, useTooltip };

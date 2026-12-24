@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- `SkeletonLine`, `SkeletonAvatar` and `SkeletonBlock`: placeholders for what the network has not
+  sent yet, in any layout, with one dithered band sweeping across them all. The band only moves by
+  `transform`, stops off screen and in a hidden page, and is absent under reduced motion.
+- `SkeletonGate`: shows a skeleton only after 200 ms of loading, keeps it at least 300 ms, then fades
+  to the content, or to the `error`, in 120 ms. `Skeleton` is the region alone, without the timing.
+- New tokens: `--color-skeleton`, `--color-skeleton-dot` and `--duration-sweep`.
 - The time columns can be dragged with the mouse, a finger or a pen. A quick release carries on a
   little, and the column always settles on a time that can be picked: the closest one, never round
   the wheel (from 14:20 on, let go at 14:05 gives 14:20). The value changes once, on release. A

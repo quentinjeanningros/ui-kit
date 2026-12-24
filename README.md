@@ -124,6 +124,43 @@ Language, first day of the week and AM/PM come from the browser's locale. A brow
 when the user changed the first day or the clock in the system's own settings: an app that knows
 passes `weekStart` (0 for Sunday) and `hours` (12 or 24).
 
+### Skeletons
+
+```tsx
+<SkeletonGate
+  loading={mail.loading}
+  skeleton={
+    <div className="mail-row">
+      <SkeletonAvatar />
+      <SkeletonLine width={90} />
+      <SkeletonLine width={150} />
+    </div>
+  }
+  error={mail.error && <LoadFailed onRetry={mail.retry} />}
+>
+  <MailRow mail={mail.data} />
+</SkeletonGate>;
+```
+
+`SkeletonGate` keeps the time: nothing shows for the first 200 ms, then the skeleton stays at least
+300 ms and fades to the content in 120 ms (`SKELETON_DELAY`, `SKELETON_MIN`, `SKELETON_FADE`). The
+skeleton holds its room from the start, so nothing around it moves. `children` are drawn only once
+`loading` is false; `error` takes the place of both, even while `loading` is true. The gate is
+`aria-busy` until then, and the parts are hidden from screen readers. To refresh content that stays
+on screen, leave `loading` false.
+
+- `SkeletonLine`: an 8px bar, as tall as a line at the font size around it, so lines stack like the
+  text they stand for. `width` in px or any CSS width.
+- `SkeletonAvatar`: 22px, or `size`.
+- `SkeletonBlock`: `width` and `height` of the picture; it shrinks in a narrower parent and keeps its
+  shape. 16:9 without a height, as wide as its parent without a width.
+- `Skeleton`: the same region without the timing, always shown.
+
+One band sweeps across all the parts of a region. It is placed against the region, so a box with a
+`position` or a `transform` between the two (a virtual list's row, say) gets a band of its own: the
+same one if it is as wide as the region. The band stops off screen, in a hidden page and under
+reduced motion.
+
 ### Colour
 
 The interface is pure gray (R = G = B), so it never tints the content it edits. The one hue is the

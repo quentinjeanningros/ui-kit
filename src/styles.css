@@ -33,6 +33,7 @@
 @import "./components/Toolbar.css";
 @import "./components/DebugDock.css";
 @import "./components/Tooltip.css";
+@import "./components/Skeleton.css";
 @import "./styles/centre.css";
 
 @import "tailwindcss/utilities.css" source(none);
