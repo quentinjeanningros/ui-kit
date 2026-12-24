@@ -1,5 +1,5 @@
 import { cloneElement, createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { createPortal } from "react-dom";
+import { createPortal, flushSync } from "react-dom";
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 import { Calendar as Calendar$1, Check, ChevronDown, ChevronUp, Clock, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen } from "lucide-react";
 // src/lib/cx.ts
@@ -1408,7 +1408,10 @@ var MARGIN = 8;
 function samePlacement(a, b) {
 	return a !== null && a.side === b.side && a.left === b.left && a.top === b.top && a.originX === b.originX && a.originY === b.originY;
 }
-/** Where an open panel goes, from its anchor's corner; follows scroll, resize and its own size. */
+/**
+* Where an open panel goes, from its anchor's corner; follows scroll, resize and its own size. A
+* new size is placed synchronously: React would render after the paint, one frame too late.
+*/
 function usePlacedPanel(anchorRef, panelRef, open, side, align) {
 	const [placed, setPlaced] = useState(null);
 	useLayoutEffect(() => {
@@ -1434,7 +1437,7 @@ function usePlacedPanel(anchorRef, panelRef, open, side, align) {
 			setPlaced((current) => samePlacement(current, relative) ? current : relative);
 		};
 		place();
-		const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(place);
+		const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => flushSync(place));
 		observer?.observe(panel);
 		observer?.observe(anchor);
 		view.addEventListener("resize", place);

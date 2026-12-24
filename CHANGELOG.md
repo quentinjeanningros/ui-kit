@@ -9,6 +9,8 @@
 - In the calendar, the 1st of another month no longer has the month's name above it: every day is
   a plain number, and colour alone tells the month in view. Today and the chosen day keep the weight
   of the other days, so no day moves when its state changes.
+- A menu or popover whose content changes size while open moves in the same frame: it no longer
+  shows for one frame at its old place.
 
 ## 0.14.0
 

@@ -1,4 +1,5 @@
 import { type RefObject, useLayoutEffect, useState } from "react";
+import { flushSync } from "react-dom";
 import { type PanelAlign, type PanelSide, type PlacedPanel, placePanel } from "../lib/placement";
 
 /** From the anchor, and from the window edge. */
@@ -16,7 +17,10 @@ function samePlacement(a: PlacedPanel | null, b: PlacedPanel): boolean {
   );
 }
 
-/** Where an open panel goes, from its anchor's corner; follows scroll, resize and its own size. */
+/**
+ * Where an open panel goes, from its anchor's corner; follows scroll, resize and its own size. A
+ * new size is placed synchronously: React would render after the paint, one frame too late.
+ */
 export function usePlacedPanel(
   anchorRef: RefObject<HTMLElement | null>,
   panelRef: RefObject<HTMLElement | null>,
@@ -47,7 +51,8 @@ export function usePlacedPanel(
       setPlaced((current) => (samePlacement(current, relative) ? current : relative));
     };
     place();
-    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(place);
+    const observer =
+      typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => flushSync(place));
     observer?.observe(panel);
     observer?.observe(anchor);
     view.addEventListener("resize", place);
