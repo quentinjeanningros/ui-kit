@@ -19,7 +19,8 @@ export interface RowDragOptions {
 /**
  * Rows pulled up and down by the mouse, a finger or a pen. The pointer is captured from the press,
  * so a quick move cannot leave the column; the browser then aims the click at the column, not at
- * the row, which is why a press in place comes through `onPress`.
+ * the row, which is why a press in place comes through `onPress`. A move with no button down means
+ * the release was missed, as when a context menu opens over the press: the drag is cancelled.
  */
 export declare function useRowDrag<T extends HTMLElement>({ rowHeight, grab, onPress, onDrag, onDrop, onCancel, }: RowDragOptions): {
     dragging: boolean;
@@ -28,7 +29,7 @@ export declare function useRowDrag<T extends HTMLElement>({ rowHeight, grab, onP
         onPointerDown: (event: PointerEvent<T>) => void;
         onPointerMove: (event: PointerEvent<T>) => void;
         onPointerUp: (event: PointerEvent<T>) => void;
-        onPointerCancel: () => void;
+        onPointerCancel: (event: PointerEvent<T>) => void;
         /** A row loses a finger's implicit capture to the column as a drag begins: that is no end. */
         onLostPointerCapture: (event: PointerEvent<T>) => void;
     };

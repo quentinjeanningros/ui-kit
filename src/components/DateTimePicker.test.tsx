@@ -214,6 +214,22 @@ describe("DateTimePicker", () => {
     expect(texts()).toEqual(["Sun 28 Mar 2027", "03:30"]);
   });
 
+  test.each([
+    { from: "01:30", instant: "2027-03-28T00:30:00Z", rows: 1 },
+    { from: "04:30", instant: "2027-03-28T02:30:00Z", rows: -2 },
+  ])("a column dragged from $from never settles on the skipped hour", ({ instant, rows }) => {
+    document.documentElement.dataset.motion = "reduced";
+    render(<Sheet value={new Date(instant)} />);
+    const hours = screen.getByRole("listbox", { name: "Hour" });
+    const at = (clientY: number) => ({ pointerId: 1, buttons: 1, clientY });
+    fireEvent.pointerDown(hours, at(0));
+    fireEvent.pointerMove(hours, at(-36 * rows));
+    fireEvent.pointerUp(hours, { ...at(-36 * rows), buttons: 0 });
+    delete document.documentElement.dataset.motion;
+    expect(chosen("Hour")).toBe("03");
+    expect(screen.queryByText(/The clocks skip/)).toBeNull();
+  });
+
   test("12 hours: AM and PM in the field and in a column of their own", () => {
     render(<Sheet value={CHRISTMAS_EVE} locale="en-US" />);
     expect(input("time").value).toBe("8:00 AM");

@@ -130,7 +130,7 @@ export function TimeColumn({
       const still = reducedMotion();
       const glide = still ? 0 : clamp(speed * GLIDE_MS, -MAX_GLIDE_ROWS, MAX_GLIDE_ROWS);
       const from = within(at);
-      const drop = nearest(from + glide - drawn.turn);
+      const drop = nearest(within(from + glide) - drawn.turn);
       const picked = valueAt(drop);
       const same = picked === value;
       const turn = same ? drawn.turn + drop : drawn.turn;
@@ -144,8 +144,22 @@ export function TimeColumn({
       });
       if (picked !== undefined && !same) onPick(picked);
     },
-    onCancel: () => setDrawn((current) => ({ ...current, slides: "glide" })),
+    onCancel: () => {
+      const still = reducedMotion();
+      setDrawn((current) => ({
+        ...current,
+        at: still ? current.turn : current.at,
+        slides: "glide",
+      }));
+    },
   });
+
+  /** A slide that ended, or was cut by reduced motion, not one replaced by the next. */
+  const settle = () => {
+    const strip = stripRef.current;
+    if (!strip || Math.abs(slidRows(strip) - drawn.turn) > 0.01) return;
+    setDrawn((current) => ({ ...current, at: current.turn }));
+  };
 
   const step = (direction: 1 | -1) => {
     for (let offset = 1; offset < size; offset += 1) {
@@ -215,7 +229,8 @@ export function TimeColumn({
         className="uk-time__strip"
         data-slides={dragging ? undefined : drawn.slides}
         style={{ transform: `translateY(${-(dragging ? drawn.at : drawn.turn) * ROW_HEIGHT}px)` }}
-        onTransitionEnd={() => setDrawn((current) => ({ ...current, at: current.turn }))}
+        onTransitionEnd={settle}
+        onTransitionCancel={settle}
       >
         {turns.map((turn) => {
           const offset = turn - drawn.turn;

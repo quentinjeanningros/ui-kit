@@ -1784,7 +1784,8 @@ var SPEED_MS = 100;
 /**
 * Rows pulled up and down by the mouse, a finger or a pen. The pointer is captured from the press,
 * so a quick move cannot leave the column; the browser then aims the click at the column, not at
-* the row, which is why a press in place comes through `onPress`.
+* the row, which is why a press in place comes through `onPress`. A move with no button down means
+* the release was missed, as when a context menu opens over the press: the drag is cancelled.
 */
 function useRowDrag({ rowHeight, grab, onPress, onDrag, onDrop, onCancel }) {
 	const [dragging, setDragging] = useState(false);
@@ -1794,8 +1795,8 @@ function useRowDrag({ rowHeight, grab, onPress, onDrag, onDrop, onCancel }) {
 		drag.current = null;
 		setDragging(false);
 	};
-	const cancel = () => {
-		if (!drag.current) return;
+	const cancel = (event) => {
+		if (drag.current?.pointerId !== event.pointerId) return;
 		end();
 		onCancel();
 	};
@@ -1825,6 +1826,7 @@ function useRowDrag({ rowHeight, grab, onPress, onDrag, onDrop, onCancel }) {
 			onPointerMove: (event) => {
 				const state = drag.current;
 				if (state?.pointerId !== event.pointerId) return;
+				if (event.buttons === 0) return cancel(event);
 				if (!state.moved && Math.abs(event.clientY - state.startY) < 3) return;
 				state.moved = true;
 				state.trail = state.trail.filter(({ time }) => event.timeStamp - time <= SPEED_MS);
@@ -1848,7 +1850,7 @@ function useRowDrag({ rowHeight, grab, onPress, onDrag, onDrop, onCancel }) {
 			onPointerCancel: cancel,
 			/** A row loses a finger's implicit capture to the column as a drag begins: that is no end. */
 			onLostPointerCapture: (event) => {
-				if (event.target === event.currentTarget) cancel();
+				if (event.target === event.currentTarget) cancel(event);
 			}
 		}
 	};
@@ -1956,7 +1958,7 @@ function TimeColumn({ label, value, valueAt, size, format, isOff, onPick }) {
 			const still = reducedMotion();
 			const glide = still ? 0 : clamp(speed * GLIDE_MS, -8, MAX_GLIDE_ROWS);
 			const from = within(at);
-			const drop = nearest(from + glide - drawn.turn);
+			const drop = nearest(within(from + glide) - drawn.turn);
 			const picked = valueAt(drop);
 			const same = picked === value;
 			const turn = same ? drawn.turn + drop : drawn.turn;
@@ -1970,11 +1972,24 @@ function TimeColumn({ label, value, valueAt, size, format, isOff, onPick }) {
 			});
 			if (picked !== void 0 && !same) onPick(picked);
 		},
-		onCancel: () => setDrawn((current) => ({
-			...current,
-			slides: "glide"
-		}))
+		onCancel: () => {
+			const still = reducedMotion();
+			setDrawn((current) => ({
+				...current,
+				at: still ? current.turn : current.at,
+				slides: "glide"
+			}));
+		}
 	});
+	/** A slide that ended, or was cut by reduced motion, not one replaced by the next. */
+	const settle = () => {
+		const strip = stripRef.current;
+		if (!strip || Math.abs(slidRows(strip) - drawn.turn) > .01) return;
+		setDrawn((current) => ({
+			...current,
+			at: current.turn
+		}));
+	};
 	const step = (direction) => {
 		for (let offset = 1; offset < size; offset += 1) {
 			const next = valueAt(offset * direction);
@@ -2035,10 +2050,8 @@ function TimeColumn({ label, value, valueAt, size, format, isOff, onPick }) {
 			className: "uk-time__strip",
 			"data-slides": dragging ? void 0 : drawn.slides,
 			style: { transform: `translateY(${-(dragging ? drawn.at : drawn.turn) * ROW_HEIGHT}px)` },
-			onTransitionEnd: () => setDrawn((current) => ({
-				...current,
-				at: current.turn
-			})),
+			onTransitionEnd: settle,
+			onTransitionCancel: settle,
 			children: turns.map((turn) => {
 				const offset = turn - drawn.turn;
 				const row = valueAt(offset);

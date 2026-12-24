@@ -129,6 +129,7 @@ function pointer(target: Element, kind: string, y: number, time: number, init: o
     cancelable: true,
     pointerId: 1,
     button: 0,
+    buttons: kind === "up" || kind === "cancel" ? 0 : 1,
     clientY: y,
     ...init,
   });
@@ -275,5 +276,124 @@ describe("Dragging a time column", () => {
     pointer(column("Hour"), "up", 90, 2000);
     press("Hour", "ArrowDown");
     expect(input().value).toBe("09:00");
+  });
+
+  test("a quick release takes AM to PM and back, as a slow one does", () => {
+    open({ locale: "en-US" });
+    drag("AM / PM", 1, 25);
+    expect(input().value).toBe("8:00 PM");
+    drag("AM / PM", -1, 25);
+    expect(input().value).toBe("8:00 AM");
+  });
+
+  test("a second finger neither moves nor ends the drag of the first", () => {
+    open();
+    const second = { pointerId: 2, pointerType: "touch" };
+    pointer(column("Hour"), "down", 90, 0);
+    pointer(column("Hour"), "move", 90 - ROW, 500);
+    pointer(row("Hour", "10"), "down", 150, 600, second);
+    pointer(row("Hour", "10"), "move", 0, 700, second);
+    pointer(row("Hour", "10"), "cancel", 0, 800, second);
+    fireEvent(
+      column("Hour"),
+      new PointerEvent("lostpointercapture", { bubbles: true, pointerId: 2 }),
+    );
+    expect(strip("Hour")?.style.transform).toBe("translateY(-36px)");
+    pointer(column("Hour"), "move", 90 - 2 * ROW, 1000);
+    pointer(column("Hour"), "up", 90 - 2 * ROW, 2000);
+    expect(onChange).toHaveBeenCalledExactlyOnceWith("10:00");
+  });
+
+  test("losing the capture of the pointer goes back", () => {
+    open();
+    pointer(column("Hour"), "down", 90, 0);
+    pointer(column("Hour"), "move", 0, 100);
+    fireEvent(
+      column("Hour"),
+      new PointerEvent("lostpointercapture", { bubbles: true, pointerId: 1 }),
+    );
+    expect(strip("Hour")?.style.transform).toBe("translateY(0px)");
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  test("a move with nothing pressed ends a drag whose release was missed", () => {
+    open();
+    pointer(column("Hour"), "down", 90, 0);
+    pointer(column("Hour"), "move", 20, 100);
+    pointer(column("Hour"), "move", 0, 200, { buttons: 0 });
+    expect(strip("Hour")?.style.transform).toBe("translateY(0px)");
+    expect(onChange).not.toHaveBeenCalled();
+    press("Hour", "ArrowDown");
+    expect(input().value).toBe("09:00");
+  });
+
+  describe("draws no more rows than at rest", () => {
+    const rows = () => column("Hour").querySelectorAll(".uk-time__row").length;
+    const pull = () => {
+      pointer(column("Hour"), "down", 90, 0);
+      pointer(column("Hour"), "move", 90 - 5 * ROW, 100);
+    };
+
+    test("after a drag cancelled under reduced motion", () => {
+      document.documentElement.dataset.motion = "reduced";
+      open();
+      const rest = rows();
+      pull();
+      pointer(column("Hour"), "cancel", 0, 200);
+      for (let step = 0; step < 5; step += 1) press("Hour", "ArrowUp");
+      expect(rows()).toBe(rest);
+    });
+
+    test.each(["transitionend", "transitioncancel"])("after a glide, on %s", (kind) => {
+      open();
+      const rest = rows();
+      drag("Hour", 2, 25);
+      expect(rows()).toBeGreaterThan(rest);
+      const target = strip("Hour");
+      if (target) fireEvent(target, new Event(kind, { bubbles: true }));
+      expect(rows()).toBe(rest);
+    });
+  });
+
+  test("a value changed from outside during a drag keeps the rows under the pointer", () => {
+    const { rerender } = render(<TimeField label="Send at" value="08:00" onChange={onChange} />);
+    fireEvent.click(input());
+    pointer(column("Hour"), "down", 90, 0);
+    pointer(column("Hour"), "move", 90 - 3 * ROW, 500);
+    expect(middle("Hour")).toBe("11");
+    rerender(<TimeField label="Send at" value="09:00" onChange={onChange} />);
+    expect(middle("Hour")).toBe("11");
+    pointer(column("Hour"), "up", 90 - 3 * ROW, 2000);
+    expect(onChange).toHaveBeenCalledExactlyOnceWith("11:00");
+  });
+
+  test("a minimum that moves during a drag counts at the release", () => {
+    const { rerender } = render(<TimeField label="Send at" value="15:00" onChange={onChange} />);
+    fireEvent.click(input());
+    pointer(column("Hour"), "down", 90, 0);
+    pointer(column("Hour"), "move", 90 + 3 * ROW, 500);
+    rerender(<TimeField label="Send at" value="15:00" min="13:05" onChange={onChange} />);
+    pointer(column("Hour"), "up", 90 + 3 * ROW, 2000);
+    expect(onChange).toHaveBeenCalledExactlyOnceWith("13:05");
+  });
+
+  test("with no time left, a column comes back to where it was", () => {
+    open({ value: "23:58", min: "23:59" });
+    drag("Minute", 3);
+    expect(onChange).not.toHaveBeenCalled();
+    expect(strip("Minute")?.style.transform).toBe("translateY(0px)");
+  });
+
+  test("a drag cut short by the popover closing leaves nothing behind", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    open();
+    pointer(column("Hour"), "down", 90, 0);
+    pointer(column("Hour"), "move", 0, 100);
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByRole("dialog")).toBeNull();
+    pointer(document.body, "up", 0, 200);
+    expect(onChange).not.toHaveBeenCalled();
+    expect(error).not.toHaveBeenCalled();
+    error.mockRestore();
   });
 });
