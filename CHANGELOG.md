@@ -22,6 +22,11 @@
 - A menu or popover whose content changes size while open moves in the same frame: it no longer
   shows for one frame at its old place.
 
+## 0.16.0
+
+- `SkeletonLine`, `SkeletonAvatar`, `SkeletonBlock` and `Skeleton`: quiet shapes for content that is still loading, with one dithered band moving across all of them together. It stands still with reduced motion and pauses off screen.
+- `SkeletonGate`: shows the skeleton only after 200 ms, then for at least 300 ms, and fades the content in; an error takes its place. Screen readers hear a busy region, not the shapes.
+
 ## 0.15.0
 
 - Time columns can be dragged with the mouse, a finger or a pen. They glide a little and settle on the nearest time that can be chosen; with reduced motion they settle at once.
