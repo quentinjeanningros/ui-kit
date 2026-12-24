@@ -2,8 +2,6 @@
 
 ## Unreleased
 
-- `Checkbox`: a square 16px box, off, on or partly on (`indeterminate`), with an optional label and
-  a second line under it (`description`).
 - `SkeletonLine`, `SkeletonAvatar` and `SkeletonBlock`: placeholders for what the network has not
   sent yet, in any layout, with one dithered band sweeping across them all. The band only moves by
   `transform`, stops off screen and in a hidden page, and is absent under reduced motion.
@@ -23,6 +21,10 @@
 - A second finger on a slider or number field no longer takes over or ends the drag of the first.
 - A menu or popover whose content changes size while open moves in the same frame: it no longer
   shows for one frame at its old place.
+
+## 0.17.0
+
+- `Checkbox`: off, on or partly on (`indeterminate`), alone with an `ariaLabel` or in a clickable row with a label and a description. It is a native checkbox, so the keyboard and screen readers work as usual, and it stands still with reduced motion.
 
 ## 0.16.0
 
