@@ -1,4 +1,5 @@
 export { Button, type ButtonProps, IconButton, type IconButtonProps } from "./components/Button";
+export { Checkbox, type CheckboxProps } from "./components/Checkbox";
 export { ColorField, type ColorFieldProps } from "./components/ColorField";
 export { ColorPicker, type ColorPickerProps, DEFAULT_SWATCHES } from "./components/ColorPicker";
 export { DateField, type DateFieldProps } from "./components/DateField";

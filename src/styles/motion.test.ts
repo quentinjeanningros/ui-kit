@@ -27,6 +27,7 @@ describe("Reduced motion styles", () => {
     expect(rules).toHaveLength(mediaBlocks.length);
     expect(rules).toEqual([
       ":is(.uk-switch, .uk-switch__thumb) { transition: none; }",
+      ":is(.uk-checkbox, .uk-checkbox__tick, .uk-checkbox__dash) { transition: none; }",
       ".uk-popover__panel { animation: uk-popover-fade var(--duration-exit) linear; }",
       ":is(.uk-calendar__weeks, .uk-calendar__years) { scroll-behavior: auto; }",
       ".uk-time__strip[data-slides] { transition: none; }",

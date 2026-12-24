@@ -2,6 +2,7 @@ import { Moon, Sun } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
 import {
   Button,
+  Checkbox,
   ColorPicker,
   DebugDock,
   FieldHint,
@@ -25,6 +26,8 @@ import { ToolbarDemo } from "./ToolbarDemo";
 import { TooltipDemo } from "./TooltipDemo";
 
 type Theme = "dark" | "light";
+
+const FOLDERS = ["Inbox", "Work / Clients", "Work / Invoices", "Newsletters"];
 
 function initialTheme(): Theme {
   const asked = new URLSearchParams(location.search).get("theme");
@@ -71,6 +74,8 @@ export function App() {
   const [scale, setScale] = useState(1);
   const [snap, setSnap] = useState(true);
   const [hideBoxes, setHideBoxes] = useState(false);
+  const [folders, setFolders] = useState([true, true, false, false]);
+  const allFolders = folders.every(Boolean);
   const pageWidth = useViewportWidth();
 
   useEffect(() => {
@@ -168,6 +173,36 @@ export function App() {
                 <div className="sc-row">
                   <Switch ariaLabel="Snap, alone" checked={snap} onChange={setSnap} />
                   <Switch ariaLabel="Disabled, alone" checked={false} disabled onChange={setSnap} />
+                </div>
+              </Section>
+              <Section title="Checkboxes">
+                <Checkbox
+                  label="maya@gmail.com"
+                  description={`${folders.filter(Boolean).length} of ${folders.length} folders`}
+                  checked={allFolders}
+                  indeterminate={!allFolders && folders.some(Boolean)}
+                  onChange={(next) => setFolders(folders.map(() => next))}
+                />
+                <div className="sc-indent">
+                  {FOLDERS.map((name, index) => (
+                    <Checkbox
+                      key={name}
+                      label={name}
+                      checked={folders[index] ?? false}
+                      onChange={(next) => setFolders(folders.with(index, next))}
+                    />
+                  ))}
+                </div>
+                <Checkbox
+                  label="Star"
+                  description="Gmail only"
+                  checked={false}
+                  disabled
+                  onChange={setSnap}
+                />
+                <div className="sc-row">
+                  <Checkbox ariaLabel="Snap box, alone" checked={snap} onChange={setSnap} />
+                  <Checkbox ariaLabel="Disabled box, alone" checked disabled onChange={setSnap} />
                 </div>
               </Section>
               <Section title="Closed section" defaultOpen={false}>

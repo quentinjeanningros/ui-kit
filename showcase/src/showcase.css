@@ -194,6 +194,18 @@ code {
   background: var(--color-accent-hover);
 }
 
+.sc-force-hover .uk-checkbox-row:not([aria-disabled]) > .uk-checkbox,
+.sc-force-active .uk-checkbox-row:not([aria-disabled]) > .uk-checkbox {
+  background: var(--color-field-hover);
+  box-shadow: inset 0 0 0 1.5px var(--color-text-muted);
+}
+
+.sc-force-hover .uk-checkbox-row:not([aria-disabled]) > .uk-checkbox[data-checked],
+.sc-force-active .uk-checkbox-row:not([aria-disabled]) > .uk-checkbox[data-checked] {
+  background: var(--color-accent-hover);
+  box-shadow: none;
+}
+
 .sc-force-hover .uk-slider__fill,
 .sc-force-active .uk-slider__fill {
   background: var(--color-field-active);
@@ -258,12 +270,19 @@ code {
   box-shadow: inset 0 0 0 1px var(--color-focus);
 }
 
-.sc-force-focus .uk-switch-row:not([aria-disabled]) > .uk-switch {
+.sc-force-focus .uk-switch-row:not([aria-disabled]) > .uk-switch,
+.sc-force-focus .uk-checkbox-row:not([aria-disabled]) > .uk-checkbox {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
 
 /* Components */
+.sc-indent {
+  display: flex;
+  flex-direction: column;
+  padding-left: calc(16px + 10px);
+}
+
 .sc-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(288px, 1fr));

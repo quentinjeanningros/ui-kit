@@ -19,6 +19,7 @@
 @import "./components/SelectField.css";
 @import "./components/SegmentedControl.css";
 @import "./components/Switch.css";
+@import "./components/Checkbox.css";
 @import "./components/ColorField.css";
 @import "./components/ColorPicker.css";
 @import "./components/ReadoutRow.css";

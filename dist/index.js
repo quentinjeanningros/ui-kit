@@ -400,6 +400,72 @@ function IconButton({ label, icon, variant = "ghost", title, ref, shortcut, tool
 		children: icon
 	}), tip.tooltip] });
 }
+// src/components/Checkbox.tsx
+/**
+* On / off / partly on box, on a native checkbox, so Space toggles it and a click anywhere on
+* the row does too.
+*/
+function Checkbox({ label, description, ariaLabel, checked, indeterminate = false, disabled = false, onChange }) {
+	const id = useId();
+	const labelId = `${id}-label`;
+	const descriptionId = `${id}-description`;
+	const input = useRef(null);
+	const on = checked && !indeterminate;
+	useLayoutEffect(() => {
+		if (input.current) input.current.indeterminate = indeterminate;
+	});
+	const box = /* @__PURE__ */ jsxs("span", {
+		className: "uk-checkbox",
+		"data-checked": on || indeterminate || void 0,
+		"data-mixed": indeterminate || void 0,
+		children: [/* @__PURE__ */ jsx("input", {
+			ref: input,
+			id,
+			type: "checkbox",
+			className: "uk-checkbox__native",
+			checked: on,
+			"aria-checked": indeterminate ? "mixed" : checked,
+			"aria-label": label ? void 0 : ariaLabel,
+			"aria-labelledby": label ? labelId : void 0,
+			"aria-describedby": label && description ? descriptionId : void 0,
+			disabled,
+			onChange: (event) => {
+				const next = event.currentTarget.checked;
+				event.currentTarget.indeterminate = indeterminate;
+				onChange(next);
+			}
+		}), /* @__PURE__ */ jsxs("svg", {
+			className: "uk-checkbox__mark",
+			viewBox: "0 0 16 16",
+			"aria-hidden": "true",
+			children: [/* @__PURE__ */ jsx("path", {
+				className: "uk-checkbox__tick",
+				d: "M3.5 8.2l3 3 6-6.4"
+			}), /* @__PURE__ */ jsx("path", {
+				className: "uk-checkbox__dash",
+				d: "M4.5 8h7"
+			})]
+		})]
+	});
+	if (!label) return box;
+	return /* @__PURE__ */ jsxs("label", {
+		htmlFor: id,
+		className: "uk-checkbox-row",
+		"aria-disabled": disabled || void 0,
+		children: [box, /* @__PURE__ */ jsxs("span", {
+			className: "uk-checkbox-row__text",
+			children: [/* @__PURE__ */ jsx("span", {
+				id: labelId,
+				className: "uk-checkbox-row__label",
+				children: label
+			}), description && /* @__PURE__ */ jsx("span", {
+				id: descriptionId,
+				className: "uk-checkbox-row__description",
+				children: description
+			})]
+		})]
+	});
+}
 // src/hooks/useDismiss.ts
 var openLayers = /* @__PURE__ */ new Set();
 /** True when another open layer sits inside this one, e.g. a popover in a popover. */
@@ -3495,4 +3561,4 @@ function ToolbarDivider() {
 		"aria-orientation": "vertical"
 	});
 }
-export { Button, ColorField, ColorPicker, DEFAULT_SWATCHES, DateField, DateTimeField, DateTimePicker, DebugDock, FieldGrid, FieldHint, IconButton, Menu, MenuItem, MenuLabel, MenuSeparator, NumberField, Panel, Popover, ReadoutRow, SKELETON_DELAY, SKELETON_FADE, SKELETON_MIN, ScrubNumber, Section, SegmentedControl, SelectField, Skeleton, SkeletonAvatar, SkeletonBlock, SkeletonGate, SkeletonLine, SliderField, Switch, TOOLTIP_DELAY, TOOLTIP_GRACE, TextAreaField, TextField, TimeField, Toolbar, ToolbarDivider, Tooltip, hexToHsv, hsvToHex, normalizeHex, useDismiss, useNumberScrub, usePopoverClose, useTooltip };
+export { Button, Checkbox, ColorField, ColorPicker, DEFAULT_SWATCHES, DateField, DateTimeField, DateTimePicker, DebugDock, FieldGrid, FieldHint, IconButton, Menu, MenuItem, MenuLabel, MenuSeparator, NumberField, Panel, Popover, ReadoutRow, SKELETON_DELAY, SKELETON_FADE, SKELETON_MIN, ScrubNumber, Section, SegmentedControl, SelectField, Skeleton, SkeletonAvatar, SkeletonBlock, SkeletonGate, SkeletonLine, SliderField, Switch, TOOLTIP_DELAY, TOOLTIP_GRACE, TextAreaField, TextField, TimeField, Toolbar, ToolbarDivider, Tooltip, hexToHsv, hsvToHex, normalizeHex, useDismiss, useNumberScrub, usePopoverClose, useTooltip };

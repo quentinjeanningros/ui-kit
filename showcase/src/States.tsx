@@ -2,6 +2,7 @@ import { Plus } from "lucide-react";
 import type { ReactNode } from "react";
 import {
   Button,
+  Checkbox,
   ColorField,
   DateField,
   DateTimeField,
@@ -180,6 +181,22 @@ const CONTROLS: readonly Control[] = [
     name: "Switch on",
     render: (disabled) => (
       <Switch label="Hide image boxes" checked disabled={disabled} onChange={noop} />
+    ),
+  },
+  {
+    name: "Checkbox off",
+    render: (disabled) => (
+      <Checkbox label="Star" checked={false} disabled={disabled} onChange={noop} />
+    ),
+  },
+  {
+    name: "Checkbox on",
+    render: (disabled) => <Checkbox label="Read" checked disabled={disabled} onChange={noop} />,
+  },
+  {
+    name: "Checkbox partly on",
+    render: (disabled) => (
+      <Checkbox label="All" checked={false} indeterminate disabled={disabled} onChange={noop} />
     ),
   },
   {

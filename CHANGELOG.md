@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- `Checkbox`: a square 16px box, off, on or partly on (`indeterminate`), with an optional label and
+  a second line under it (`description`).
 - `SkeletonLine`, `SkeletonAvatar` and `SkeletonBlock`: placeholders for what the network has not
   sent yet, in any layout, with one dithered band sweeping across them all. The band only moves by
   `transform`, stops off screen and in a hidden page, and is absent under reduced motion.

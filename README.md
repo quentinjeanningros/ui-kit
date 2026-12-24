@@ -90,6 +90,23 @@ Motion follows the system's reduced-motion setting. For an app-level setting tha
 `document.documentElement.dataset.motion` to `"full"` or `"reduced"`; remove it to follow the system
 again.
 
+### Checkbox
+
+```tsx
+<Checkbox
+  label="maya@gmail.com"
+  description="2 of 5 folders"
+  checked={all}
+  indeterminate={some && !all}
+  onChange={selectAll}
+/>
+<Checkbox ariaLabel="Select the message" checked={selected} onChange={setSelected} />
+```
+
+`Checkbox` is controlled, like `Switch`. `indeterminate` shows the box as partly on
+(`aria-checked="mixed"`) whatever `checked` says, and a click then calls `onChange(true)`: the app
+turns everything under it on. The whole row is clickable. Without a `label`, give it an `ariaLabel`.
+
 ### Dates and times
 
 ```tsx
